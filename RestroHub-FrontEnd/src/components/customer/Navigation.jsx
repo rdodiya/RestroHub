@@ -44,7 +44,7 @@ const Navigation = () => {
         { label: "About", href: "#about" },
         { label: "Menu", href: "#menu" },
         { label: "Gallery", href: "#gallery" },
-        { label: "Reservations", href: "#reservations" },
+        // { label: "Reservations", href: "#reservations" }, // Table reservation disabled in this version
         { label: "Contact", href: "#contact" }
     ];
 

@@ -87,10 +87,11 @@ const HeroSection = () => {
                             {hero.ctaPrimary.label}
                         </a>
                     )}
-                    {hero.ctaSecondary?.label && (
+                    {/* Table reservation disabled in this version - hide secondary CTA if it links to reservations */}
+                    {hero.ctaSecondary?.label && hero.ctaSecondary.href && hero.ctaSecondary.href !== '#reservations' && (
                         <a
-                            href={hero.ctaSecondary.href || '#reservations'}
-                            onClick={(e) => handleCtaClick(e, hero.ctaSecondary.href || '#reservations')}
+                            href={hero.ctaSecondary.href}
+                            onClick={(e) => handleCtaClick(e, hero.ctaSecondary.href)}
                             className="btn btn-outline"
                         >
                             {hero.ctaSecondary.label}

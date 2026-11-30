@@ -110,40 +110,41 @@ const QuickActions = () => {
       return;
     }
 
+    if (targetAudience === 'custom' && !customPhone.trim()) {
+      toast.error('Please enter recipient phone number');
+      return;
+    }
+
     try {
       setIsSendingBroadcast(true);
 
-      // If custom phone provided, send to that phone
-      let recipientCount = 1;
-      if (targetAudience === 'custom') {
-        if (!customPhone.trim()) {
-          toast.error('Please enter recipient phone number');
-          return;
-        }
+      const branchToUse = effectiveBranchId;
+      const payload = {
+        branchId: branchToUse ? Number(branchToUse) : null,
+        message: broadcastMessage.trim(),
+        targetAudience: targetAudience,
+        customPhone: targetAudience === 'custom' ? customPhone.trim() : null,
+      };
+
+      const res = await api.post('/secure/api/v1/whatsapp/broadcast', payload);
+      const data = res.data || {};
+
+      if (data.success) {
+        toast.success(data.message || `Broadcast sent to ${data.sentCount || 1} customer(s)!`, {
+          icon: '📢',
+          duration: 4000,
+        });
+        setIsBroadcastOpen(false);
       } else {
-        // Collect active branch customer count
-        const branchToUse = effectiveBranchId;
-        try {
-          const res = await api.get(`/secure/api/v1/orders/branch/${branchToUse}/active`);
-          const orders = Array.isArray(res.data) ? res.data : [];
-          const phones = new Set(orders.map((o) => o.customerPhone).filter(Boolean));
-          recipientCount = Math.max(phones.size, 1);
-        } catch {
-          recipientCount = 1;
-        }
+        toast(data.message || 'WhatsApp broadcast dispatched (service not configured)', {
+          icon: 'ℹ️',
+          duration: 4000,
+        });
+        setIsBroadcastOpen(false);
       }
-
-      // Simulate sending broadcast
-      await new Promise((resolve) => setTimeout(resolve, 800));
-
-      toast.success(`Broadcast announcement sent to ${recipientCount} customer(s)!`, {
-        icon: '📢',
-        duration: 4000,
-      });
-      setIsBroadcastOpen(false);
     } catch (err) {
       console.error('Failed to send broadcast:', err);
-      toast.error('Failed to dispatch broadcast');
+      toast.error(err.response?.data?.message || 'Failed to dispatch broadcast');
     } finally {
       setIsSendingBroadcast(false);
     }

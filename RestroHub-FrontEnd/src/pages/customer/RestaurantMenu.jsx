@@ -9,7 +9,7 @@ import HeroSection from '@components/customer/HeroSection.jsx';
 import AboutSection from '@components/customer/AboutSection.jsx';
 import MenuSection from '@components/customer/MenuSection.jsx';
 import GallerySection from '@components/customer/GallerySection.jsx';
-import ReservationsSection from '@components/customer/ReservationsSection.jsx';
+// import ReservationsSection from '@components/customer/ReservationsSection.jsx'; // Table reservation disabled in this version
 import ContactSection from '@components/customer/ContactSection.jsx';
 import Footer from '@components/customer/Footer.jsx';
 import ServiceFAB from '@components/customer/ServiceFAB.jsx';
@@ -43,7 +43,8 @@ const AppContent = () => {
                 <MenuSection />
                 <GallerySection />
                 <ServiceFAB />
-                <ReservationsSection />
+                {/* Table reservation disabled in this version - hidden from customer */}
+                {/* <ReservationsSection /> */}
                 <ContactSection />
             </main>
             <Footer />
