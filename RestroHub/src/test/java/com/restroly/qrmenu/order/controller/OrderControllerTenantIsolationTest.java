@@ -3,6 +3,7 @@ package com.restroly.qrmenu.order.controller;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -16,6 +17,7 @@ import com.restroly.qrmenu.payment.service.PaymentService;
 import com.restroly.qrmenu.restaurant.entity.Restaurant;
 import com.restroly.qrmenu.security.AccessGuard;
 import com.restroly.qrmenu.security.JwtTokenProvider;
+import com.restroly.qrmenu.security.spam.TurnstileVerifier;
 import com.restroly.qrmenu.user.entity.Role;
 import com.restroly.qrmenu.user.entity.User;
 import com.restroly.qrmenu.user.entity.UserRoleRestaurant;
@@ -57,13 +59,14 @@ class OrderControllerTenantIsolationTest {
   @MockBean private UserRepository userRepository;
   @MockBean private BranchRepository branchRepository;
   @MockBean private EntityManager entityManager;
+  @MockBean private TurnstileVerifier turnstileVerifier;
 
   @BeforeEach
   void tenants() {
     branch(10L, 1L);
     branch(20L, 2L);
     linkToRestaurant1("admin@rest-a.com", "ROLE_ADMIN");
-    linkToRestaurant1("mu@rest-a.com", "ROLE_MANAGER_USER");
+    linkToRestaurant1("staff@rest-a.com", "ROLE_STAFF");
 
     OrderItemResponse item =
         OrderItemResponse.builder()
@@ -103,8 +106,8 @@ class OrderControllerTenantIsolationTest {
   }
 
   @Test
-  @WithMockUser(username = "mu@rest-a.com", roles = "MANAGER_USER")
-  void managerUserGetsOrdersWithoutFinancialFields() throws Exception {
+  @WithMockUser(username = "staff@rest-a.com", roles = "STAFF")
+  void staffGetsOrdersWithoutFinancialFields() throws Exception {
     mvc.perform(get(OWN_BRANCH))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].orderId").value(100))
@@ -112,6 +115,12 @@ class OrderControllerTenantIsolationTest {
         .andExpect(jsonPath("$[0].paymentLink").doesNotExist())
         .andExpect(jsonPath("$[0].items[0].unitPrice").doesNotExist())
         .andExpect(jsonPath("$[0].items[0].subtotal").doesNotExist());
+  }
+
+  @Test
+  @WithMockUser(username = "staff@rest-a.com", roles = "STAFF")
+  void staffCanAdvanceOrdersInOwnBranch() throws Exception {
+    mvc.perform(put(OWN_BRANCH + "/mark-all-ready")).andExpect(status().isOk());
   }
 
   @Test
