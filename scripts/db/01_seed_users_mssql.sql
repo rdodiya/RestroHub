@@ -11,7 +11,7 @@
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
-DECLARE @password_hash NVARCHAR(255) = N'$2a$10$fAVABOc/J/vQSIosm4Osy.OHWq6UdnJ4lV/3Xak7lUvzqyR/y.ev6';
+DECLARE @password_hash NVARCHAR(255) = N'$2a$10$aplPIUdfvxPbXxMm5SYRv.UxZsSX.Oadj/Azv03MVLAgdpsrXr4hu';
 
 BEGIN TRY
     BEGIN TRANSACTION;

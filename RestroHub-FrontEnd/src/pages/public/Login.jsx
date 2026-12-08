@@ -330,9 +330,11 @@ const Login = () => {
 
           {/* ─────────── RIGHT PANEL ─────────── */}
           <div className="w-full xl:w-1/2">
-            <div className="w-full px-6 py-12 sm:px-14 lg:px-20 xl:py-20">
+            <div className="w-full px-6 py-6 sm:px-14 sm:py-12 lg:px-20 xl:py-20">
               {/* Theme Toggle */}
-              <div className="mb-4 flex justify-end">
+              {/* Mobile: logo and theme toggle share one row (the logo used to sit in its own block) */}
+              <div className="mb-4 flex items-center justify-between xl:justify-end">
+                <span className="text-2xl font-bold text-blue-600 xl:hidden">🍽️ Restroly</span>
                 <button
                   onClick={toggle}
                   aria-label="Toggle dark mode"
@@ -371,11 +373,6 @@ const Login = () => {
                   )}
                 </button>
               </div>
-              {/* Mobile-only logo */}
-              <div className="mb-8 flex items-center justify-center xl:hidden">
-                <span className="text-2xl font-bold text-blue-600">🍽️ Restroly</span>
-              </div>
-
               <Link
                 to="/"
                 className="mb-4 inline-flex items-center text-sm text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-300 gap-2"
@@ -387,7 +384,7 @@ const Login = () => {
               <p className="mb-1 text-sm font-medium text-gray-500 dark:text-gray-400">
                 Welcome back!
               </p>
-              <h2 className="mb-8 text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">
+              <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white sm:mb-8 sm:text-3xl">
                 Sign In to Restroly
               </h2>
 
@@ -443,7 +440,7 @@ const Login = () => {
                       name="password"
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="current-password"
-                      placeholder="Minimum 8 characters; include uppercase, lowercase, number, special character"
+                      placeholder="Enter your password"
                       disabled={isLoading}
                       value={formik.values.password}
                       onChange={formik.handleChange}
@@ -480,7 +477,7 @@ const Login = () => {
                   </label>
                   <Link
                     to="/forgot-password"
-                    className="text-sm text-blue-600 hover:underline dark:text-blue-400"
+                    className="inline-flex items-center text-sm text-blue-600 hover:underline dark:text-blue-400"
                   >
                     Forgot Password?
                   </Link>

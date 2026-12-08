@@ -551,3 +551,29 @@ input[type='password']::-ms-clear {
 .dark .admin-content .text-purple-900 {
   color: rgb(216 180 254) !important;
 }
+
+/* Touch targets: on touch devices every control is at least 44px, the minimum for a thumb. */
+@media (pointer: coarse) {
+  button,
+  [role='button'],
+  summary,
+  select,
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not(
+      [type='file']
+    ) {
+    min-height: 44px;
+  }
+  button {
+    min-width: 44px;
+  }
+  /* Link-shaped controls: sidebar rows, link buttons and the customer mobile menu. */
+  aside a,
+  a.inline-flex,
+  .nav-mobile-link {
+    min-height: 44px;
+  }
+  .nav-mobile-link {
+    display: inline-flex;
+    align-items: center;
+  }
+}

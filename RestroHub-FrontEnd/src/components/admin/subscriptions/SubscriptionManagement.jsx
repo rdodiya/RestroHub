@@ -84,7 +84,9 @@ const SubscriptionManagement = () => {
     if (!query) return plans;
     return plans.filter((plan) =>
       [plan.name, plan.description, plan.billingCycle].some((value) =>
-        String(value || '').toLowerCase().includes(query)
+        String(value || '')
+          .toLowerCase()
+          .includes(query)
       )
     );
   }, [plans, planSearch]);
@@ -94,7 +96,9 @@ const SubscriptionManagement = () => {
     if (!query) return features;
     return features.filter((feature) =>
       [feature.featureKey, feature.displayName, feature.description].some((value) =>
-        String(value || '').toLowerCase().includes(query)
+        String(value || '')
+          .toLowerCase()
+          .includes(query)
       )
     );
   }, [features, featureSearch]);
@@ -266,7 +270,9 @@ const SubscriptionManagement = () => {
     }
     setAssignmentLoading(true);
     try {
-      const response = await api.get(`/secure/api/v1/restaurant/${assignment.restaurantId}/subscription`);
+      const response = await api.get(
+        `/secure/api/v1/restaurant/${assignment.restaurantId}/subscription`
+      );
       setRestaurantSubscription(pickData(response));
     } catch (error) {
       setRestaurantSubscription(null);
@@ -296,7 +302,7 @@ const SubscriptionManagement = () => {
         </button>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-2 overflow-x-auto pb-1">
         {[
           ['plans', 'Plans'],
           ['features', 'Features'],
@@ -306,7 +312,7 @@ const SubscriptionManagement = () => {
             key={value}
             type="button"
             onClick={() => setActiveTab(value)}
-            className={`rounded-md px-4 py-2 text-sm font-medium transition ${
+            className={`shrink-0 whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium transition ${
               activeTab === value
                 ? 'bg-blue-600 text-white'
                 : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
@@ -320,18 +326,30 @@ const SubscriptionManagement = () => {
       {loading ? (
         <div className="grid gap-4 lg:grid-cols-3">
           {[1, 2, 3].map((item) => (
-            <div key={item} className="h-40 animate-pulse rounded-lg border border-gray-200 bg-gray-100" />
+            <div
+              key={item}
+              className="h-40 animate-pulse rounded-lg border border-gray-200 bg-gray-100"
+            />
           ))}
         </div>
       ) : (
         <>
           {activeTab === 'plans' && (
             <div className="grid gap-6 xl:grid-cols-[minmax(320px,420px)_1fr]">
-              <form onSubmit={savePlan} className="space-y-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+              <form
+                onSubmit={savePlan}
+                className="space-y-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm"
+              >
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-lg font-semibold text-gray-900">{editingPlanId ? 'Edit Plan' : 'Create Plan'}</h2>
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    {editingPlanId ? 'Edit Plan' : 'Create Plan'}
+                  </h2>
                   {editingPlanId && (
-                    <button type="button" onClick={resetPlanForm} className="rounded-md p-2 text-gray-500 hover:bg-gray-100">
+                    <button
+                      type="button"
+                      onClick={resetPlanForm}
+                      className="rounded-md p-2 text-gray-500 hover:bg-gray-100"
+                    >
                       <X className="h-4 w-4" />
                     </button>
                   )}
@@ -345,7 +363,9 @@ const SubscriptionManagement = () => {
                 />
                 <textarea
                   value={planForm.description}
-                  onChange={(event) => setPlanForm({ ...planForm, description: event.target.value })}
+                  onChange={(event) =>
+                    setPlanForm({ ...planForm, description: event.target.value })
+                  }
                   placeholder="Description"
                   rows={3}
                   className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
@@ -363,7 +383,9 @@ const SubscriptionManagement = () => {
                   />
                   <select
                     value={planForm.billingCycle}
-                    onChange={(event) => setPlanForm({ ...planForm, billingCycle: event.target.value })}
+                    onChange={(event) =>
+                      setPlanForm({ ...planForm, billingCycle: event.target.value })
+                    }
                     className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
                   >
                     <option value="MONTHLY">Monthly</option>
@@ -375,7 +397,9 @@ const SubscriptionManagement = () => {
                   <input
                     type="checkbox"
                     checked={planForm.isActive}
-                    onChange={(event) => setPlanForm({ ...planForm, isActive: event.target.checked })}
+                    onChange={(event) =>
+                      setPlanForm({ ...planForm, isActive: event.target.checked })
+                    }
                     className="h-4 w-4 rounded border-gray-300"
                   />
                   Active
@@ -426,7 +450,11 @@ const SubscriptionManagement = () => {
                   disabled={saving}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
                 >
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                  {saving ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Plus className="h-4 w-4" />
+                  )}
                   {editingPlanId ? 'Update Plan' : 'Create Plan'}
                 </button>
               </form>
@@ -443,32 +471,52 @@ const SubscriptionManagement = () => {
                 </div>
                 <div className="grid gap-4 lg:grid-cols-2">
                   {filteredPlans.map((plan) => (
-                    <div key={plan.id} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+                    <div
+                      key={plan.id}
+                      className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
+                    >
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <h3 className="text-base font-semibold text-gray-900">{plan.name}</h3>
                           <p className="mt-1 text-sm text-gray-600">{plan.description}</p>
                         </div>
-                        <span className={`rounded-full px-2 py-1 text-xs font-medium ${plan.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                        <span
+                          className={`rounded-full px-2 py-1 text-xs font-medium ${plan.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}
+                        >
                           {plan.isActive !== false ? 'Active' : 'Inactive'}
                         </span>
                       </div>
                       <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-gray-700">
                         <span className="rounded-md bg-gray-100 px-2 py-1">Rs. {plan.price}</span>
-                        <span className="rounded-md bg-gray-100 px-2 py-1">{plan.billingCycle}</span>
+                        <span className="rounded-md bg-gray-100 px-2 py-1">
+                          {plan.billingCycle}
+                        </span>
                       </div>
                       <div className="mt-4 flex flex-wrap gap-2">
                         {(plan.features || []).map((feature) => (
-                          <span key={feature.id || feature.featureId} className="rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700">
+                          <span
+                            key={feature.id || feature.featureId}
+                            className="rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700"
+                          >
                             {feature.featureKey}: {feature.featureValue}
                           </span>
                         ))}
                       </div>
                       <div className="mt-4 flex justify-end gap-2">
-                        <button type="button" onClick={() => editPlan(plan)} className="rounded-md border border-gray-300 p-2 text-gray-600 hover:bg-gray-50">
+                        <button
+                          type="button"
+                          onClick={() => editPlan(plan)}
+                          className="rounded-md border border-gray-300 p-2 text-gray-600 hover:bg-gray-50"
+                        >
                           <Edit2 className="h-4 w-4" />
                         </button>
-                        <button type="button" onClick={() => setConfirmTarget({ type: 'plan', id: plan.id, name: plan.name })} className="rounded-md border border-red-200 p-2 text-red-600 hover:bg-red-50">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmTarget({ type: 'plan', id: plan.id, name: plan.name })
+                          }
+                          className="rounded-md border border-red-200 p-2 text-red-600 hover:bg-red-50"
+                        >
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
@@ -481,32 +529,47 @@ const SubscriptionManagement = () => {
 
           {activeTab === 'features' && (
             <div className="grid gap-6 xl:grid-cols-[minmax(320px,420px)_1fr]">
-              <form onSubmit={saveFeature} className="space-y-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+              <form
+                onSubmit={saveFeature}
+                className="space-y-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm"
+              >
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-lg font-semibold text-gray-900">{editingFeatureId ? 'Edit Feature' : 'Create Feature'}</h2>
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    {editingFeatureId ? 'Edit Feature' : 'Create Feature'}
+                  </h2>
                   {editingFeatureId && (
-                    <button type="button" onClick={resetFeatureForm} className="rounded-md p-2 text-gray-500 hover:bg-gray-100">
+                    <button
+                      type="button"
+                      onClick={resetFeatureForm}
+                      className="rounded-md p-2 text-gray-500 hover:bg-gray-100"
+                    >
                       <X className="h-4 w-4" />
                     </button>
                   )}
                 </div>
                 <input
                   value={featureForm.featureKey}
-                  onChange={(event) => setFeatureForm({ ...featureForm, featureKey: event.target.value })}
+                  onChange={(event) =>
+                    setFeatureForm({ ...featureForm, featureKey: event.target.value })
+                  }
                   required
                   placeholder="Feature key"
                   className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
                 />
                 <input
                   value={featureForm.displayName}
-                  onChange={(event) => setFeatureForm({ ...featureForm, displayName: event.target.value })}
+                  onChange={(event) =>
+                    setFeatureForm({ ...featureForm, displayName: event.target.value })
+                  }
                   required
                   placeholder="Display name"
                   className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
                 />
                 <textarea
                   value={featureForm.description}
-                  onChange={(event) => setFeatureForm({ ...featureForm, description: event.target.value })}
+                  onChange={(event) =>
+                    setFeatureForm({ ...featureForm, description: event.target.value })
+                  }
                   placeholder="Description"
                   rows={3}
                   className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
@@ -515,7 +578,9 @@ const SubscriptionManagement = () => {
                   <input
                     type="checkbox"
                     checked={featureForm.isActive}
-                    onChange={(event) => setFeatureForm({ ...featureForm, isActive: event.target.checked })}
+                    onChange={(event) =>
+                      setFeatureForm({ ...featureForm, isActive: event.target.checked })
+                    }
                     className="h-4 w-4 rounded border-gray-300"
                   />
                   Active
@@ -525,7 +590,11 @@ const SubscriptionManagement = () => {
                   disabled={saving}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
                 >
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                  {saving ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Plus className="h-4 w-4" />
+                  )}
                   {editingFeatureId ? 'Update Feature' : 'Create Feature'}
                 </button>
               </form>
@@ -542,20 +611,41 @@ const SubscriptionManagement = () => {
                 </div>
                 <div className="grid gap-4 lg:grid-cols-2">
                   {filteredFeatures.map((feature) => (
-                    <div key={feature.id} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+                    <div
+                      key={feature.id}
+                      className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
+                    >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <h3 className="text-base font-semibold text-gray-900">{feature.displayName}</h3>
-                          <p className="mt-1 text-sm font-medium text-blue-600">{feature.featureKey}</p>
+                          <h3 className="text-base font-semibold text-gray-900">
+                            {feature.displayName}
+                          </h3>
+                          <p className="mt-1 text-sm font-medium text-blue-600">
+                            {feature.featureKey}
+                          </p>
                           <p className="mt-2 text-sm text-gray-600">{feature.description}</p>
                         </div>
                         {feature.isActive !== false && <Check className="h-5 w-5 text-green-600" />}
                       </div>
                       <div className="mt-4 flex justify-end gap-2">
-                        <button type="button" onClick={() => editFeature(feature)} className="rounded-md border border-gray-300 p-2 text-gray-600 hover:bg-gray-50">
+                        <button
+                          type="button"
+                          onClick={() => editFeature(feature)}
+                          className="rounded-md border border-gray-300 p-2 text-gray-600 hover:bg-gray-50"
+                        >
                           <Edit2 className="h-4 w-4" />
                         </button>
-                        <button type="button" onClick={() => setConfirmTarget({ type: 'feature', id: feature.id, name: feature.displayName })} className="rounded-md border border-red-200 p-2 text-red-600 hover:bg-red-50">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmTarget({
+                              type: 'feature',
+                              id: feature.id,
+                              name: feature.displayName,
+                            })
+                          }
+                          className="rounded-md border border-red-200 p-2 text-red-600 hover:bg-red-50"
+                        >
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
@@ -568,11 +658,16 @@ const SubscriptionManagement = () => {
 
           {activeTab === 'assignment' && (
             <div className="grid gap-6 lg:grid-cols-[minmax(320px,420px)_1fr]">
-              <form onSubmit={assignPlan} className="space-y-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+              <form
+                onSubmit={assignPlan}
+                className="space-y-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm"
+              >
                 <h2 className="text-lg font-semibold text-gray-900">Assign Plan</h2>
                 <input
                   value={assignment.restaurantId}
-                  onChange={(event) => setAssignment({ ...assignment, restaurantId: event.target.value })}
+                  onChange={(event) =>
+                    setAssignment({ ...assignment, restaurantId: event.target.value })
+                  }
                   required
                   min="1"
                   type="number"
@@ -594,7 +689,9 @@ const SubscriptionManagement = () => {
                 </select>
                 <input
                   value={assignment.durationInMonths}
-                  onChange={(event) => setAssignment({ ...assignment, durationInMonths: event.target.value })}
+                  onChange={(event) =>
+                    setAssignment({ ...assignment, durationInMonths: event.target.value })
+                  }
                   required
                   min="1"
                   type="number"
@@ -605,7 +702,9 @@ const SubscriptionManagement = () => {
                   <input
                     type="checkbox"
                     checked={assignment.isAutoRenew}
-                    onChange={(event) => setAssignment({ ...assignment, isAutoRenew: event.target.checked })}
+                    onChange={(event) =>
+                      setAssignment({ ...assignment, isAutoRenew: event.target.checked })
+                    }
                     className="h-4 w-4 rounded border-gray-300"
                   />
                   Auto renew
@@ -616,7 +715,11 @@ const SubscriptionManagement = () => {
                     disabled={assignmentLoading}
                     className="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
                   >
-                    {assignmentLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
+                    {assignmentLoading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <ShieldCheck className="h-4 w-4" />
+                    )}
                     Assign
                   </button>
                   <button
@@ -635,16 +738,37 @@ const SubscriptionManagement = () => {
                 {restaurantSubscription ? (
                   <div className="mt-4 space-y-3 text-sm text-gray-700">
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <p><span className="font-medium text-gray-900">Restaurant:</span> {restaurantSubscription.restaurantId}</p>
-                      <p><span className="font-medium text-gray-900">Status:</span> {restaurantSubscription.status}</p>
-                      <p><span className="font-medium text-gray-900">Plan:</span> {restaurantSubscription.plan?.name}</p>
-                      <p><span className="font-medium text-gray-900">Auto renew:</span> {restaurantSubscription.isAutoRenew ? 'Yes' : 'No'}</p>
-                      <p><span className="font-medium text-gray-900">Start:</span> {restaurantSubscription.startDate || '-'}</p>
-                      <p><span className="font-medium text-gray-900">End:</span> {restaurantSubscription.endDate || '-'}</p>
+                      <p>
+                        <span className="font-medium text-gray-900">Restaurant:</span>{' '}
+                        {restaurantSubscription.restaurantId}
+                      </p>
+                      <p>
+                        <span className="font-medium text-gray-900">Status:</span>{' '}
+                        {restaurantSubscription.status}
+                      </p>
+                      <p>
+                        <span className="font-medium text-gray-900">Plan:</span>{' '}
+                        {restaurantSubscription.plan?.name}
+                      </p>
+                      <p>
+                        <span className="font-medium text-gray-900">Auto renew:</span>{' '}
+                        {restaurantSubscription.isAutoRenew ? 'Yes' : 'No'}
+                      </p>
+                      <p>
+                        <span className="font-medium text-gray-900">Start:</span>{' '}
+                        {restaurantSubscription.startDate || '-'}
+                      </p>
+                      <p>
+                        <span className="font-medium text-gray-900">End:</span>{' '}
+                        {restaurantSubscription.endDate || '-'}
+                      </p>
                     </div>
                     <div className="flex flex-wrap gap-2 pt-2">
                       {(restaurantSubscription.plan?.features || []).map((feature) => (
-                        <span key={feature.id || feature.featureId} className="rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700">
+                        <span
+                          key={feature.id || feature.featureId}
+                          className="rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700"
+                        >
                           {feature.featureKey}: {feature.featureValue}
                         </span>
                       ))}
@@ -663,9 +787,7 @@ const SubscriptionManagement = () => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-4">
           <div className="w-full max-w-md rounded-lg bg-white p-5 shadow-xl">
             <h2 className="text-lg font-semibold text-gray-900">Confirm delete</h2>
-            <p className="mt-2 text-sm text-gray-600">
-              Delete {confirmTarget.name}?
-            </p>
+            <p className="mt-2 text-sm text-gray-600">Delete {confirmTarget.name}?</p>
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
