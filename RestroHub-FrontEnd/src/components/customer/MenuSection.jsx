@@ -10,286 +10,268 @@ import { Plus, ShoppingBag } from 'lucide-react';
 // ============================================
 
 const VegDot = ({ isVeg, size = 'sm' }) => (
-    <span
-        className={`veg-dot veg-dot-${size} ${isVeg ? 'veg' : 'non-veg'}`}
-        title={isVeg ? 'Vegetarian' : 'Non-Vegetarian'}
-        aria-label={isVeg ? 'Vegetarian' : 'Non-Vegetarian'}
-    >
-        <span className="veg-dot-inner" />
-    </span>
+  <span
+    className={`veg-dot veg-dot-${size} ${isVeg ? 'veg' : 'non-veg'}`}
+    title={isVeg ? 'Vegetarian' : 'Non-Vegetarian'}
+    aria-label={isVeg ? 'Vegetarian' : 'Non-Vegetarian'}
+  >
+    <span className="veg-dot-inner" />
+  </span>
 );
 
 const FoodDetailModal = ({ item, onClose, onAddToCart }) => {
-    // Close on Escape key
-    useEffect(() => {
-        const handleKey = (e) => {
-            if (e.key === 'Escape') onClose();
-        };
-        window.addEventListener('keydown', handleKey);
-        // Lock background scroll while modal is open
-        const prevOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-        return () => {
-            window.removeEventListener('keydown', handleKey);
-            document.body.style.overflow = prevOverflow;
-        };
-    }, [onClose]);
+  // Close on Escape key
+  useEffect(() => {
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    // Lock background scroll while modal is open
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [onClose]);
 
-    if (!item) return null;
+  if (!item) return null;
 
-    const isUnavailable = item.isAvailable === false;
+  const isUnavailable = item.isAvailable === false;
 
-    return (
-        <div
-            className="food-modal-backdrop"
-            onClick={onClose}
-            role="dialog"
-            aria-modal="true"
-            aria-label={item.name}
-        >
-            <div className="food-modal" onClick={(e) => e.stopPropagation()}>
-                <button className="food-modal-close" onClick={onClose} aria-label="Close">
-                    ✕
-                </button>
+  return (
+    <div
+      className="food-modal-backdrop"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.name}
+    >
+      <div className="food-modal" onClick={(e) => e.stopPropagation()}>
+        <button className="food-modal-close" onClick={onClose} aria-label="Close">
+          ✕
+        </button>
 
-                {item.image && (
-                    <div className="food-modal-image">
-                        <img src={item.image} alt={item.name} />
-                        {isUnavailable && (
-                            <span className="sold-out-badge sold-out-badge-lg">Sold Out</span>
-                        )}
-                    </div>
-                )}
+        {item.image && (
+          <div className="food-modal-image">
+            <img src={item.image} alt={item.name} />
+            {isUnavailable && <span className="sold-out-badge sold-out-badge-lg">Sold Out</span>}
+          </div>
+        )}
 
-                <div className="food-modal-body">
-                    <div className="food-modal-name-row">
-                        <VegDot isVeg={item.isVeg} size="lg" />
-                        <h3 className="food-modal-name font-heading">{item.name}</h3>
-                    </div>
+        <div className="food-modal-body">
+          <div className="food-modal-name-row">
+            <VegDot isVeg={item.isVeg} size="lg" />
+            <h3 className="food-modal-name font-heading">{item.name}</h3>
+          </div>
 
-                    {item.description && (
-                        <p className="food-modal-description">{item.description}</p>
-                    )}
+          {item.description && <p className="food-modal-description">{item.description}</p>}
 
-                    <div className="food-modal-meta">
-                        <span className={`food-modal-veg-label ${item.isVeg ? 'veg' : 'non-veg'}`}>
-                            {item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}
-                        </span>
-                        {isUnavailable && (
-                            <span className="food-modal-status">Currently Unavailable</span>
-                        )}
-                    </div>
+          <div className="food-modal-meta">
+            <span className={`food-modal-veg-label ${item.isVeg ? 'veg' : 'non-veg'}`}>
+              {item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}
+            </span>
+            {isUnavailable && <span className="food-modal-status">Currently Unavailable</span>}
+          </div>
 
-                    <div className="flex items-center justify-between mt-4">
-                        <p className="food-modal-price font-heading">
-                            {item.price === 'varies' ? item.price : `₹${Number(item.price).toFixed(2)}`}
-                        </p>
-                        {!isUnavailable && onAddToCart && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    onAddToCart(item);
-                                    onClose();
-                                }}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-bold text-sm shadow transition"
-                            >
-                                <Plus className="w-4 h-4" />
-                                Add to Order
-                            </button>
-                        )}
-                    </div>
-                </div>
-            </div>
+          <div className="flex items-center justify-between mt-4">
+            <p className="food-modal-price font-heading">
+              {item.price === 'varies' ? item.price : `₹${Number(item.price).toFixed(2)}`}
+            </p>
+            {!isUnavailable && onAddToCart && (
+              <button
+                type="button"
+                onClick={() => {
+                  onAddToCart(item);
+                  onClose();
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-bold text-sm shadow transition"
+              >
+                <Plus className="w-4 h-4" />
+                Add to Order
+              </button>
+            )}
+          </div>
         </div>
-    );
+      </div>
+    </div>
+  );
 };
 
 const MenuSection = () => {
-    const { siteData } = useSiteData();
-    const { addToCart, totalItemsCount, totalAmount, setIsCartOpen, tableInfo } = useCustomerOrder();
-    const [activeCategory, setActiveCategory] = useState(null);
-    const [selectedItem, setSelectedItem] = useState(null);
+  const { siteData } = useSiteData();
+  const { addToCart, totalItemsCount, totalAmount, setIsCartOpen, tableInfo } = useCustomerOrder();
+  const [activeCategory, setActiveCategory] = useState(null);
+  const [selectedItem, setSelectedItem] = useState(null);
 
-    const menu = siteData?.menu || {};
+  const menu = siteData?.menu || {};
 
-    // Safely extract category names list
-    const categoryList = (menu.categories || []).map((cat) =>
-        typeof cat === 'string' ? cat : cat?.name || `Category ${cat?.categoryId || ''}`
-    );
+  // Safely extract category names list
+  const categoryList = (menu.categories || []).map((cat) =>
+    typeof cat === 'string' ? cat : cat?.name || `Category ${cat?.categoryId || ''}`
+  );
 
-    // Set initial active category
-    useEffect(() => {
-        if (categoryList.length > 0 && (!activeCategory || !categoryList.includes(activeCategory))) {
-            setActiveCategory(categoryList[0]);
-        }
-    }, [categoryList, activeCategory]);
+  // Set initial active category
+  useEffect(() => {
+    if (categoryList.length > 0 && (!activeCategory || !categoryList.includes(activeCategory))) {
+      setActiveCategory(categoryList[0]);
+    }
+  }, [categoryList, activeCategory]);
 
-    const openItem = useCallback((item) => setSelectedItem(item), []);
-    const closeItem = useCallback(() => setSelectedItem(null), []);
+  const openItem = useCallback((item) => setSelectedItem(item), []);
+  const closeItem = useCallback(() => setSelectedItem(null), []);
 
-    if (!siteData) return null;
+  if (!siteData) return null;
 
-    // Safely resolve items for activeCategory
-    const getItemsForActiveCategory = () => {
-        if (!activeCategory) return [];
-        if (menu.items && menu.items[activeCategory]) {
-            return menu.items[activeCategory];
-        }
-        if (Array.isArray(menu.categories)) {
-            const foundCategory = menu.categories.find(
-                (c) => typeof c === 'object' && (c.name === activeCategory || String(c.categoryId) === String(activeCategory))
-            );
-            if (foundCategory && Array.isArray(foundCategory.foods)) {
-                return foundCategory.foods.map((f) => ({
-                    id: f.foodId ?? f.id,
-                    foodId: f.foodId ?? f.id,
-                    name: f.name,
-                    description: f.description,
-                    image: f.imageUrl || f.image,
-                    price: f.price,
-                    isVeg: f.isVeg,
-                    isAvailable: f.isAvailable,
-                }));
-            }
-        }
-        return [];
-    };
+  // Safely resolve items for activeCategory
+  const getItemsForActiveCategory = () => {
+    if (!activeCategory) return [];
+    if (menu.items && menu.items[activeCategory]) {
+      return menu.items[activeCategory];
+    }
+    if (Array.isArray(menu.categories)) {
+      const foundCategory = menu.categories.find(
+        (c) =>
+          typeof c === 'object' &&
+          (c.name === activeCategory || String(c.categoryId) === String(activeCategory))
+      );
+      if (foundCategory && Array.isArray(foundCategory.foods)) {
+        return foundCategory.foods.map((f) => ({
+          id: f.foodId ?? f.id,
+          foodId: f.foodId ?? f.id,
+          name: f.name,
+          description: f.description,
+          image: f.imageUrl || f.image,
+          price: f.price,
+          isVeg: f.isVeg,
+          isAvailable: f.isAvailable,
+        }));
+      }
+    }
+    return [];
+  };
 
-    const items = getItemsForActiveCategory();
+  const items = getItemsForActiveCategory();
 
-    return (
-        <section id="how-it-works" className="menu section relative">
-            <div className="container">
-                {/* Header */}
-                <div className="menu-header">
-                    <p className="section-subtitle">{menu.subtitle || "Explore our dishes"}</p>
-                    <h2 className="section-title font-heading">{menu.title || "Our Menu"}</h2>
+  return (
+    <section id="menu" className="menu section relative">
+      <div className="container">
+        {/* Header */}
+        <div className="menu-header">
+          <p className="section-subtitle">{menu.subtitle || 'Explore our dishes'}</p>
+          <h2 className="section-title font-heading">{menu.title || 'Our Menu'}</h2>
+        </div>
+
+        {/* Category Tabs */}
+        <div className="menu-tabs">
+          {categoryList.map((category) => (
+            <button
+              key={category}
+              onClick={() => setActiveCategory(category)}
+              className={`menu-tab ${activeCategory === category ? 'active' : ''}`}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
+        {/* Menu Items */}
+        <div className="menu-grid">
+          {items.map((item, index) => (
+            <div
+              key={item.id ?? index}
+              className={`menu-item fade-in ${item.isAvailable === false ? 'unavailable' : ''}`}
+              style={{ animationDelay: `${index * 0.1}s` }}
+            >
+              {item.image && (
+                <div className="menu-item-image cursor-pointer" onClick={() => openItem(item)}>
+                  <img src={item.image} alt={item.name} loading="lazy" />
+                  {item.isAvailable === false && <span className="sold-out-badge">Sold Out</span>}
                 </div>
+              )}
 
-                {/* Category Tabs */}
-                <div className="menu-tabs">
-                    {categoryList.map((category) => (
-                        <button
-                            key={category}
-                            onClick={() => setActiveCategory(category)}
-                            className={`menu-tab ${activeCategory === category ? 'active' : ''}`}
-                        >
-                            {category}
-                        </button>
-                    ))}
+              <div className="menu-item-body">
+                <div className="menu-item-content cursor-pointer" onClick={() => openItem(item)}>
+                  <div className="menu-item-name-row">
+                    <VegDot isVeg={item.isVeg} />
+                    <h3 className="menu-item-name font-heading">{item.name}</h3>
+                  </div>
+                  {item.description && <p className="menu-item-description">{item.description}</p>}
                 </div>
-
-                {/* Menu Items */}
-                <div className="menu-grid">
-                    {items.map((item, index) => (
-                        <div
-                            key={item.id ?? index}
-                            className={`menu-item fade-in ${item.isAvailable === false ? 'unavailable' : ''}`}
-                            style={{ animationDelay: `${index * 0.1}s` }}
-                        >
-                            {item.image && (
-                                <div
-                                    className="menu-item-image cursor-pointer"
-                                    onClick={() => openItem(item)}
-                                >
-                                    <img src={item.image} alt={item.name} loading="lazy" />
-                                    {item.isAvailable === false && (
-                                        <span className="sold-out-badge">Sold Out</span>
-                                    )}
-                                </div>
-                            )}
-
-                            <div className="menu-item-body">
-                                <div
-                                    className="menu-item-content cursor-pointer"
-                                    onClick={() => openItem(item)}
-                                >
-                                    <div className="menu-item-name-row">
-                                        <VegDot isVeg={item.isVeg} />
-                                        <h3 className="menu-item-name font-heading">{item.name}</h3>
-                                    </div>
-                                    {item.description && (
-                                        <p className="menu-item-description">{item.description}</p>
-                                    )}
-                                </div>
-                                <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100 dark:border-gray-800">
-                                    <p className="menu-item-price font-heading">
-                                        {item.price === 'varies' ? item.price : `₹${Number(item.price).toFixed(2)}`}
-                                    </p>
-                                    {item.isAvailable !== false && (
-                                        <button
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                addToCart(item);
-                                            }}
-                                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-md text-xs font-bold shadow-xs transition"
-                                        >
-                                            <Plus className="w-3.5 h-3.5" />
-                                            Add
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-
-                    {items.length === 0 && (
-                        <p className="menu-empty">No items available in this category yet.</p>
-                    )}
+                <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100 dark:border-gray-800">
+                  <p className="menu-item-price font-heading">
+                    {item.price === 'varies' ? item.price : `₹${Number(item.price).toFixed(2)}`}
+                  </p>
+                  {item.isAvailable !== false && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        addToCart(item);
+                      }}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-md text-xs font-bold shadow-xs transition"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add
+                    </button>
+                  )}
                 </div>
+              </div>
+            </div>
+          ))}
 
-                {/* Download Menu Button */}
-                <div className="menu-footer">
-                    <a href="#" className="btn btn-outline-accent">
-                        Download Full Menu
-                    </a>
-                </div>
+          {items.length === 0 && (
+            <p className="menu-empty">No items available in this category yet.</p>
+          )}
+        </div>
+
+        {/* Download Menu Button */}
+        <div className="menu-footer">
+          <a href="#" className="btn btn-outline-accent">
+            Download Full Menu
+          </a>
+        </div>
+      </div>
+
+      {/* Food Detail Modal */}
+      {selectedItem && (
+        <FoodDetailModal item={selectedItem} onClose={closeItem} onAddToCart={addToCart} />
+      )}
+
+      {/* Floating Table Order Bar */}
+      {totalItemsCount > 0 && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-lg">
+          <button
+            onClick={() => setIsCartOpen(true)}
+            className="w-full bg-gradient-to-r from-orange-600 to-amber-600 text-white px-5 py-3.5 rounded-2xl shadow-xl hover:shadow-2xl flex items-center justify-between transition-transform transform active:scale-98"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="bg-white/20 p-2 rounded-xl">
+                <ShoppingBag className="w-5 h-5 text-white" />
+              </div>
+              <div className="text-left">
+                <span className="font-bold text-sm block leading-tight">
+                  {totalItemsCount} item{totalItemsCount > 1 ? 's' : ''} added
+                </span>
+                {tableInfo?.tableNumber && (
+                  <span className="text-xs text-orange-100 font-medium">
+                    For Table #{tableInfo.tableNumber}
+                  </span>
+                )}
+              </div>
             </div>
 
-            {/* Food Detail Modal */}
-            {selectedItem && (
-                <FoodDetailModal
-                    item={selectedItem}
-                    onClose={closeItem}
-                    onAddToCart={addToCart}
-                />
-            )}
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-base">₹{totalAmount.toFixed(2)}</span>
+              <span className="bg-white text-orange-700 text-xs font-extrabold px-3 py-1.5 rounded-xl uppercase tracking-wider">
+                View Order →
+              </span>
+            </div>
+          </button>
+        </div>
+      )}
 
-            {/* Floating Table Order Bar */}
-            {totalItemsCount > 0 && (
-                <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-lg">
-                    <button
-                        onClick={() => setIsCartOpen(true)}
-                        className="w-full bg-gradient-to-r from-orange-600 to-amber-600 text-white px-5 py-3.5 rounded-2xl shadow-xl hover:shadow-2xl flex items-center justify-between transition-transform transform active:scale-98"
-                    >
-                        <div className="flex items-center gap-2.5">
-                            <div className="bg-white/20 p-2 rounded-xl">
-                                <ShoppingBag className="w-5 h-5 text-white" />
-                            </div>
-                            <div className="text-left">
-                                <span className="font-bold text-sm block leading-tight">
-                                    {totalItemsCount} item{totalItemsCount > 1 ? 's' : ''} added
-                                </span>
-                                {tableInfo?.tableNumber && (
-                                    <span className="text-xs text-orange-100 font-medium">
-                                        For Table #{tableInfo.tableNumber}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            <span className="font-bold text-base">₹{totalAmount.toFixed(2)}</span>
-                            <span className="bg-white text-orange-700 text-xs font-extrabold px-3 py-1.5 rounded-xl uppercase tracking-wider">
-                                View Order →
-                            </span>
-                        </div>
-                    </button>
-                </div>
-            )}
-
-            <style>{`
+      <style>{`
                 .menu {
                     background-color: var(--color-bg-primary);
                 }
@@ -739,8 +721,8 @@ const MenuSection = () => {
                     color:var(--color-primary);
                 }
             `}</style>
-        </section>
-    );
+    </section>
+  );
 };
 
 export default MenuSection;

@@ -381,6 +381,36 @@ input[type='password']::-ms-clear {
 .dark .admin-content .bg-gray-200 {
   background-color: rgb(55 65 81) !important;
 }
+/* Translucent light fills (bg-white/95, bg-gray-50/60 ...) are separate classes the rules above
+   miss, which left pale panel headers with unreadable light text. */
+.dark .admin-content [class*='bg-white/'],
+.dark .admin-content [class*='bg-gray-50/'] {
+  background-color: rgb(31 41 55 / 0.95) !important;
+}
+/* Pale gradient panels (from-blue-50 to-indigo-50 ...) are background-image, so the bg-* rules
+   above never touch them: flatten them to a soft tint. */
+.dark
+  .admin-content
+  :is(
+    [class~='from-blue-50'],
+    [class~='from-green-50'],
+    [class~='from-gray-50'],
+    [class*='from-blue-50/']
+  ) {
+  background-image: none !important;
+  background-color: rgb(59 130 246 / 0.12) !important;
+}
+/* Neutral borders: without this the light gray-100/200/300 borders show as bright white outlines. */
+.dark .admin-content .border-gray-50,
+.dark .admin-content .border-gray-100,
+.dark .admin-content .border-gray-200,
+.dark .admin-content .border-gray-300 {
+  border-color: rgb(55 65 81) !important; /* gray-700 */
+}
+.dark .admin-content .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+.dark .admin-content .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgb(55 65 81) !important;
+}
 .dark .admin-content .bg-red-50 {
   background-color: rgb(239 68 68 / 0.12) !important;
 }

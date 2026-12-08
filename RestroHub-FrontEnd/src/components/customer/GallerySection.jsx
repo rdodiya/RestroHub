@@ -7,74 +7,70 @@ import { useSiteData } from '@context/SiteContext.jsx';
 // ============================================
 
 const GallerySection = () => {
-    const { siteData } = useSiteData();
-    const [selectedImage, setSelectedImage] = useState(null);
+  const { siteData } = useSiteData();
+  const [selectedImage, setSelectedImage] = useState(null);
 
-    if (!siteData) return null;
+  if (!siteData) return null;
 
-    const { gallery } = siteData;
+  const { gallery } = siteData;
 
-    // Get grid class based on span type
-    const getSpanClass = (span) => {
-        switch (span) {
-            case 'large':
-                return 'gallery-item-large';
-            case 'wide':
-                return 'gallery-item-wide';
-            default:
-                return '';
-        }
-    };
+  // Get grid class based on span type
+  const getSpanClass = (span) => {
+    switch (span) {
+      case 'large':
+        return 'gallery-item-large';
+      case 'wide':
+        return 'gallery-item-wide';
+      default:
+        return '';
+    }
+  };
 
-    return (
-        <section id="features" className="gallery section">
-            <div className="container">
-                {/* Header */}
-                <div className="gallery-header">
-                    <p className="section-subtitle">{gallery.subtitle}</p>
-                    <h2 className="section-title font-heading">{gallery.title}</h2>
-                </div>
+  return (
+    <section id="gallery" className="gallery section">
+      <div className="container">
+        {/* Header */}
+        <div className="gallery-header">
+          <p className="section-subtitle">{gallery.subtitle}</p>
+          <h2 className="section-title font-heading">{gallery.title}</h2>
+        </div>
 
-                {/* Gallery Grid */}
-                <div className="gallery-grid">
-                    {gallery.images.map((image, index) => (
-                        <div 
-                            key={index} 
-                            className={`gallery-item ${getSpanClass(image.span)}`}
-                            onClick={() => setSelectedImage(image)}
-                        >
-                            <img 
-                                src={image.src} 
-                                alt={image.alt}
-                                loading="lazy"
-                            />
-                            <div className="gallery-item-overlay">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
-                                </svg>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+        {/* Gallery Grid */}
+        <div className="gallery-grid">
+          {gallery.images.map((image, index) => (
+            <div
+              key={index}
+              className={`gallery-item ${getSpanClass(image.span)}`}
+              onClick={() => setSelectedImage(image)}
+            >
+              <img src={image.src} alt={image.alt} loading="lazy" />
+              <div className="gallery-item-overlay">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                </svg>
+              </div>
             </div>
+          ))}
+        </div>
+      </div>
 
-            {/* Lightbox */}
-            {selectedImage && (
-                <div className="lightbox" onClick={() => setSelectedImage(null)}>
-                    <button className="lightbox-close" aria-label="Close">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                    <img 
-                        src={selectedImage.src} 
-                        alt={selectedImage.alt}
-                        onClick={(e) => e.stopPropagation()}
-                    />
-                </div>
-            )}
+      {/* Lightbox */}
+      {selectedImage && (
+        <div className="lightbox" onClick={() => setSelectedImage(null)}>
+          <button className="lightbox-close" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+          <img
+            src={selectedImage.src}
+            alt={selectedImage.alt}
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
 
-            <style>{`
+      <style>{`
                 .gallery {
                     background-color: var(--color-bg-secondary);
                 }
@@ -217,8 +213,8 @@ const GallerySection = () => {
                     height: 28px;
                 }
             `}</style>
-        </section>
-    );
+    </section>
+  );
 };
 
 export default GallerySection;

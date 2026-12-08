@@ -1,81 +1,76 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useSiteData } from '@context/SiteContext.jsx';
 
 const Navigation = () => {
-    const { siteData } = useSiteData();
-    const navigate = useNavigate();
-    const [scrolled, setScrolled] = useState(false);
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { siteData } = useSiteData();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-    // Navbar background change on scroll
-    useEffect(() => {
-        const handleScroll = () => {
-            setScrolled(window.scrollY > 50);
-        };
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
-    if (!siteData) return null;
-
-    const handleLogoClick = (e) => {
-        e.preventDefault();
-        navigate('/');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        setMobileMenuOpen(false);
+  // Navbar background change on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
     };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
-    const NAV_ITEMS = [
-        { label: "Home", href: "#hero" },
-        { label: "About", href: "#about" },
-        { label: "Menu", href: "#menu" },
-        { label: "Gallery", href: "#gallery" },
-        { label: "Reservations", href: "#reservations" },
-        { label: "Contact", href: "#contact" }
-    ];
+  if (!siteData) return null;
 
-    return (
-        <nav className={`nav ${scrolled ? 'nav-scrolled' : ''}`}>
-            <div className="nav-container">
-                <Link to="/" className="nav-logo" onClick={handleLogoClick}>
-                    {siteData.navigation?.logo ? (
-                        <img src={siteData.navigation.logo} alt={siteData.navigation?.name || 'Restaurant'} />
-                    ) : (
-                        siteData.navigation?.name || 'Restroly'
-                    )}
-                </Link>
+  const handleLogoClick = (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setMobileMenuOpen(false);
+  };
 
-                <div className="nav-links">
-                    {NAV_ITEMS.map(item => (
-                        <a key={item.href} href={item.href} className="nav-link">
-                            {item.label}
-                        </a>
-                    ))}
-                </div>
+  const NAV_ITEMS = [
+    { label: 'Home', href: '#hero' },
+    { label: 'About', href: '#about' },
+    { label: 'Menu', href: '#menu' },
+    { label: 'Gallery', href: '#gallery' },
+    { label: 'Reservations', href: '#reservations' },
+    { label: 'Contact', href: '#contact' },
+  ];
 
-                <button
-                    className="nav-mobile-btn"
-                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                >
-                    {mobileMenuOpen ? "✕" : "☰"}
-                </button>
-            </div>
+  return (
+    <nav className={`nav ${scrolled ? 'nav-scrolled' : ''}`}>
+      <div className="nav-container">
+        <Link to="/" className="nav-logo" onClick={handleLogoClick}>
+          {siteData.navigation?.logo ? (
+            <img src={siteData.navigation.logo} alt={siteData.navigation?.name || 'Restaurant'} />
+          ) : (
+            siteData.navigation?.name || 'Restroly'
+          )}
+        </Link>
 
-            <div className={`nav-mobile-menu ${mobileMenuOpen ? 'open' : ''}`}>
-                {NAV_ITEMS.map(item => (
-                    <a
-                        key={item.href}
-                        href={item.href}
-                        className="nav-mobile-link"
-                        onClick={() => setMobileMenuOpen(false)}
-                    >
-                        {item.label}
-                    </a>
-                ))}
-            </div>
+        <div className="nav-links">
+          {NAV_ITEMS.map((item) => (
+            <a key={item.href} href={item.href} className="nav-link">
+              {item.label}
+            </a>
+          ))}
+        </div>
 
-            <style>{`
+        <button className="nav-mobile-btn" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+          {mobileMenuOpen ? '✕' : '☰'}
+        </button>
+      </div>
+
+      <div className={`nav-mobile-menu ${mobileMenuOpen ? 'open' : ''}`}>
+        {NAV_ITEMS.map((item) => (
+          <a
+            key={item.href}
+            href={item.href}
+            className="nav-mobile-link"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
+
+      <style>{`
                 .nav {
                     position: fixed;
                     top: 0;
@@ -256,8 +251,8 @@ const Navigation = () => {
                     color: var(--color-primary-hover);
                 }
             `}</style>
-        </nav>
-    );
+    </nav>
+  );
 };
 
 export default Navigation;

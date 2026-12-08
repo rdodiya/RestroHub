@@ -42,13 +42,13 @@ const StatCard = ({
 
   return (
     <div
-      className={`rounded-2xl p-6 shadow-sm border ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
+      className={`rounded-2xl p-4 sm:p-6 shadow-sm border ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
     >
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-3 sm:mb-4">
         <div
-          className={`w-12 h-12 rounded-xl flex items-center justify-center ${colorClasses[color]}`}
+          className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center ${colorClasses[color]}`}
         >
-          <Icon className="w-6 h-6" />
+          <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
         </div>
 
         {change && (
@@ -65,7 +65,7 @@ const StatCard = ({
 
       <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{title}</p>
 
-      <p className={`text-2xl font-bold ${isDark ? 'text-gray-100' : 'text-gray-800'}`}>
+      <p className={`text-xl sm:text-2xl font-bold ${isDark ? 'text-gray-100' : 'text-gray-800'}`}>
         {value}
         {subtitle && (
           <span
@@ -200,7 +200,7 @@ const StatsSection = () => {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
       {CARDS.filter((c) => stats?.[c.key] != null).map(({ key, fmt, ...card }) => (
         <StatCard key={key} {...card} value={fmt ? fmt(stats[key]) : stats[key]} />
       ))}

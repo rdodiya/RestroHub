@@ -177,11 +177,11 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
           </button>
 
           {/* Branch Selector */}
-          <div className="hidden sm:block ml-4">
+          <div className="ml-1 sm:ml-4">
             <select
               value={selectedBranchId}
               onChange={(e) => handleBranchChange(e.target.value)}
-              className={`rounded-lg border px-3 py-1.5 text-sm outline-none transition-colors ${
+              className={`max-w-[7.5rem] truncate rounded-lg border py-1.5 pl-3 pr-8 text-sm outline-none transition-colors sm:max-w-[12rem] ${
                 isDark
                   ? 'border-gray-600 bg-gray-700 text-gray-200 focus:border-blue-500'
                   : 'border-gray-200 bg-gray-50 text-gray-700 focus:border-blue-300'

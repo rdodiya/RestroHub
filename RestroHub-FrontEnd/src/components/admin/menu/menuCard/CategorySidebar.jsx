@@ -91,12 +91,12 @@ const CategorySidebar = ({
         {loading ? (
           <AdminSkeleton variant="category" />
         ) : (
-          <div className="space-y-2">
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible lg:px-0 lg:pb-0">
             {categories.map((cat) => (
               <button
                 key={cat.categoryId}
                 onClick={() => onCategoryChange(cat.categoryId)}
-                className={`w-full flex items-center justify-between p-3 rounded-xl transition-all ${
+                className={`flex shrink-0 items-center justify-between gap-3 whitespace-nowrap p-3 rounded-xl transition-all lg:w-full ${
                   selectedCategory === cat.categoryId
                     ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
                     : isDark
