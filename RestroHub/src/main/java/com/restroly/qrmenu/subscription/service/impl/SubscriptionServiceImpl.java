@@ -200,7 +200,9 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         .map(this::mapToDto)
         .orElseThrow(
             () ->
-                new RuntimeException(
+                // 404 (not a bare RuntimeException/500): the client treats "no plan" as the free
+                // plan.
+                new com.restroly.qrmenu.exception.ResourceNotFoundException(
                     "No active subscription found for restaurant id: " + restaurantId));
   }
 

@@ -481,14 +481,17 @@ export const SiteProvider = ({ children }) => {
   }, [siteData, slug, applyTheme]);
 
   const fetchSlug = async () => {
-    debugger;
     try {
       const response = await api.get('/secure/api/v1/users/fetchRestaurantId');
       const data = response.data || {};
+      // URL-safe slug ("Kashi's Cafe" -> "kashis-cafe"); the raw name broke the site-config lookup.
       const resolvedSlug = data.restaurantName
         ? data.restaurantName
-        : //.trim().toLowerCase().replace(/\s+/g, '-')
-          data.restaurantId
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+        : data.restaurantId
           ? String(data.restaurantId)
           : 'rajkot-dhaba';
 

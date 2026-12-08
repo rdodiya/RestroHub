@@ -202,7 +202,9 @@ const ThemeSelector = () => {
         );
         setIsFreePlan(!!sub?.plan?.name?.toLowerCase().includes('free'));
       } catch (err) {
-        console.warn('Failed to fetch subscription for template restrictions', err);
+        // 404 = restaurant has no active plan: the server then allows default templates only.
+        if (err.response?.status === 404) setIsFreePlan(true);
+        else console.warn('Failed to fetch subscription for template restrictions', err);
       }
     })();
   }, []);
