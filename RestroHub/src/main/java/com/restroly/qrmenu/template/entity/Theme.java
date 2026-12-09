@@ -4,9 +4,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.hibernate.type.SqlTypes;
 
 // -------------------------
 // Theme (generic tokens)
@@ -108,8 +106,7 @@ public class Theme {
 
   // ========== Additional Styles (JSON for flexibility) ==========
 
-  @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
-  @Column(name = "custom_styles")
+  @Column(name = "custom_styles", length = 32600)
   private String customStylesJson; // Additional CSS variables or styles
 
   // ========== Status ==========
