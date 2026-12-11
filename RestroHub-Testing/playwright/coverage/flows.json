@@ -17,9 +17,14 @@
   },
   {
     "id": "6.3",
-    "name": "Flow 6.3",
-    "status": "gap",
-    "tests": []
+    "name": "Super admin area",
+    "status": "covered",
+    "tests": [
+      "tests/superadmin/registrations.spec.ts",
+      "tests/superadmin/roles.spec.ts",
+      "tests/superadmin/subscriptions.spec.ts",
+      "tests/superadmin/access.spec.ts"
+    ]
   },
   {
     "id": "6.4",

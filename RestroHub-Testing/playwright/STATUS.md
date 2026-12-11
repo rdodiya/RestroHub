@@ -9,6 +9,7 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Task 4: tenant bootstrap, teardown, sweep (DB-assisted where the UI has no control)
 - Task 5: shared fixtures and stubs (console guard, generic error check, nasty inputs, Google/Cloudinary/UPI stubs)
 - Task 6a: flow 6.1 login and session (tests/login-session; 5 expected-fail findings, 1 fixme)
+- Task 6b: flow 6.3 super admin area (tests/superadmin; 2 expected-fail findings, 1 fixme)
 
 ## Remaining
 - Task 6: login/session, super admin, role visibility
@@ -31,6 +32,8 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Backend sends real mail during runs; start it with `SPRING_MAIL_HOST=smtp.example.com` to skip.
 - Login/register/forgot-password are rate-limited to 10 POSTs per minute per IP; tests queue behind `src/support/authGate.ts`.
 - 6.1 findings: F6.1-1 no return-to after login; F6.1-2 session loss redirects with no message; F6.1-3 forgot-password reveals unknown emails; F6.1-4 padded email not trimmed; F6.1-5 tokenless API calls get 403 not 401, so no auto-redirect.
+- 6.3 findings: F6.3-1 last Admin of a restaurant can be revoked; F6.3-2 no max plan duration, overflow shows a generic 409 message.
+- Subscription screen has no end-date control (months only) and owners have no screen showing their plan; the owner view is checked through the API.
 
 ## Product findings (tests tagged expected-fail, not fixed)
 - F6.1-1 medium: no return-to-original-page after login
@@ -40,3 +43,6 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - F6.1-5 medium: missing token gives 403 not 401, so api.js never redirects
 - Auth endpoints allow 10 POSTs/min per IP; use `authGate()` before calling them outside page objects
 - Admin header profile button has no accessible name (a11y)
+- F6.3-1 medium: role revoke has no last-admin guard (restaurant can be left without an owner)
+- F6.3-2 low: plan duration has no upper bound; a huge value returns a generic 409 "Data integrity violation"
+- Role management form labels are not linked to their selects, and the Subscriptions assignment form has no labels at all (a11y)
