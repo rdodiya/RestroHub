@@ -111,11 +111,11 @@ Tasks map to TESTING-PRD section 10 milestones 1-5 and 7 (Track A part). Milesto
 - Produces: fixtures `asRole(role: 'SUPER_ADMIN'|'ADMIN'|'MANAGER'|'STAFF'): Promise<Page>` using `.auth/<role>.json`; `tenant: { restaurantName; branchName; branchId; slug; users: Record<Role,{email;password}> }` written to `.auth/tenant.json`; a second tenant `tenantB` (owner only) for isolation tests.
 - Flow (document the real UI order while implementing, then freeze it): create users through `/register` (+ approve in `/admin/registration-requests` as super admin) -> create restaurant/branch via the super admin screens -> link user+restaurant+branch+role in `/admin/role-management` -> log in as each actor and save state. Names `autotest-<runid>-<role>@...` (use a reserved non-deliverable domain, e.g. `example.test`).
 
-- [ ] **Step 1: Write failing test:** setup project asserts each of the four actors can log in and lands on a role-appropriate page; teardown test (`tests/setup/cleanup.check.spec.ts`, `@smoke`) asserts after `sweep` zero `autotest-` rows remain in registrations, roles and branches lists.
-- [ ] **Step 2:** Run `npx playwright test --project=setup`. Expected: FAIL.
-- [ ] **Step 3:** Implement page objects and bootstrap; teardown deactivates/deletes through the UI in reverse order and tolerates already-missing items; `sweep` filters list search by `autotest-` and removes everything matching (never anything else).
-- [ ] **Step 4:** Run twice in a row, then `npm run sweep`. Expected: both runs PASS with no manual cleanup; sweep reports 0 leftovers. Also add the secrets-scan test (Review Focus 1): after a run, grep `reports/` and `.auth/` text for the password value; expect 0 hits outside `.auth` JWTs, and `.auth` is git-ignored (`git check-ignore .auth/x`).
-- [ ] **Step 5:** Commit `feat(testing): UI bootstrap, teardown and sweep`.
+- [x] **Step 1: Write failing test:** setup project asserts each of the four actors can log in and lands on a role-appropriate page; teardown test (`tests/setup/cleanup.check.spec.ts`, `@smoke`) asserts after `sweep` zero `autotest-` rows remain in registrations, roles and branches lists.
+- [x] **Step 2:** Run `npx playwright test --project=setup`. Expected: FAIL.
+- [x] **Step 3:** Implement page objects and bootstrap; teardown deactivates/deletes through the UI in reverse order and tolerates already-missing items; `sweep` filters list search by `autotest-` and removes everything matching (never anything else).
+- [x] **Step 4:** Run twice in a row, then `npm run sweep`. Expected: both runs PASS with no manual cleanup; sweep reports 0 leftovers. Also add the secrets-scan test (Review Focus 1): after a run, grep `reports/` and `.auth/` text for the password value; expect 0 hits outside `.auth` JWTs, and `.auth` is git-ignored (`git check-ignore .auth/x`).
+- [x] **Step 5:** Commit `feat(testing): UI bootstrap, teardown and sweep`.
 
 ### Task 5: Shared fixtures: console guard, no-login-redirect, nasty data, stubs (M3 prerequisite)
 
