@@ -112,3 +112,8 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Medium: price change after add-to-cart charges the new price with no notice (F6.9-2); category lists capped at 10 (F6.5-2); no order status transition rules (F6.6-1); Average Order Value card never renders (F6.6-7); dashboard feed uses the default branch (F6.6-5); plan end date ignored by the template gate (F6.7-2)
 - Low: duplicate category names, cancelled orders hidden, staff see Rs 0, mixed money formats, raw-minute KDS ages, locked templates give no explanation, no waiter-call feedback
 - Intermittent: React duplicate-key warning on /admin/orders (F6.6-9)
+
+## Pending verification (backend went down during the run)
+- Tasks 8a (tests/profile) and 8b (tests/branches-tables) are written and committed but their final edits have NOT been run twice in a row, and `npm run sweep` has not been run after them.
+- To verify once the backend is healthy: `RH_SUITE=full npx playwright test tests/profile tests/branches-tables --workers=2` (twice), then `npm run sweep`.
+- Findings so far: F6.2-1..3, F6.4-1..6 (header branch selector lists only the first 10 branches is the most important).
