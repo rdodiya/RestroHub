@@ -55,6 +55,7 @@ export function deleteAutotestRows(runId?: string): { users: number; restaurants
     DELETE FROM t_registration_request_master WHERE user_id IN (SELECT id FROM @u);
     DELETE FROM t_branch_master WHERE branch_id IN (SELECT id FROM @b);
     DELETE FROM t_address_master WHERE address_id IN (SELECT a FROM @b);
+    DELETE FROM t_restaurant_subscription_master WHERE restaurant_id IN (SELECT id FROM @r);
     DELETE FROM t_restaurant_master WHERE rest_id IN (SELECT id FROM @r);
     DELETE FROM t_usr_master WHERE user_id IN (SELECT id FROM @u);
     COMMIT;

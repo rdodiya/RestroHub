@@ -23,6 +23,20 @@ export class RegistrationsPage {
     await expect(row).toHaveCount(0);
   }
 
+  refreshButton() { return this.page.getByRole('button', { name: 'Refresh' }); }
+  emptyMessage() { return this.page.getByText('No pending requests.'); }
+  toast(text: string | RegExp) { return this.page.getByRole('status').filter({ hasText: text }); }
+
+  async approveButton(email: string) { return this.rows(`(${email})`).getByRole('button', { name: 'Approve' }); }
+
+  /** Opens the reason box, types the note and confirms. Does not wait for the outcome. */
+  async rejectOne(email: string, note?: string) {
+    const row = this.rows(`(${email})`);
+    await row.getByRole('button', { name: 'Reject' }).click();
+    if (note) await row.getByPlaceholder('Reason (optional, included in the email)').fill(note);
+    await row.getByRole('button', { name: 'Confirm reject' }).click();
+  }
+
   /** Rejecting blocks login ("Your registration was rejected"); it is the only removal the UI offers. */
   async rejectAll(match: RegExp): Promise<number> {
     await this.goto();
