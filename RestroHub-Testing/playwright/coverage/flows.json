@@ -34,9 +34,13 @@
   },
   {
     "id": "6.5",
-    "name": "Flow 6.5",
-    "status": "gap",
-    "tests": []
+    "name": "Menu, categories and food",
+    "status": "covered",
+    "tests": [
+      "tests/menu/menus.spec.ts",
+      "tests/menu/categories.spec.ts",
+      "tests/menu/foods.spec.ts"
+    ]
   },
   {
     "id": "6.6",

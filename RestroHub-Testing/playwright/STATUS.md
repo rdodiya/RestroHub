@@ -12,9 +12,10 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Task 6b: flow 6.3 super admin area (tests/superadmin; 2 expected-fail findings, 1 fixme)
 
 - Task 6c: flow 6.10 cross-tenant and role visibility (tests/role-visibility; 3 expected-fail findings, 2 fixme)
+- Task 7a: flow 6.5 menu, categories and food (tests/menu; 6 expected-fail findings, 3 fixme)
 
 ## Remaining
-- Task 7: menu, orders, kitchen, subscription gates, public ordering
+- Task 7b-7d: orders and kitchen, subscription gates, public ordering
 - Task 8: profile, branches/tables, website preview, section 5 conventions
 - Task 9: responsive, dark mode, accessibility, cross-browser
 - Task 10: reporting polish, CI, acceptance check
@@ -39,6 +40,13 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - 6.10 findings: F6.10-1 foods/categories shared across restaurants; F6.10-2 MANAGER sees Add Branch (server answers 403); header search box is not wired to anything
 
 ## Product findings (tests tagged expected-fail, not fixed)
+- F6.5-1 low: adding a category with a name that already exists creates a second identical category
+- F6.5-2 medium: the category sidebar and the food form's category list load only page 0 (10 categories, by name) with no paging; with 11+ categories the rest are unreachable
+- F6.5-3 high on SQL Server: deleting a food item answers 500 (@SQLDelete "SET is_delete = true"; SQL Server has no `true` literal); the item stays. PostgreSQL is fine
+- F6.5-4 medium on SQL Server: emoji and Arabic text in menu/category/food names are stored as "?" (varchar columns)
+- KNOWN_ISSUES: re-create a menu on a branch after deleting it returns 409 (one menu per branch, soft delete keeps the key)
+- Menu one-per-branch: tests create a fresh branch per menu
+- Menu/food/category form labels are not tied to their inputs (a11y); the menu card's delete button has no accessible name
 - F6.10-1 high (security): a brand-new restaurant's Menus page lists foods and categories of other restaurants (no tenant owner on Category/Food)
 - F6.10-2 low: MANAGER sees "Add Branch" on /admin/store/branches although branches are owner-only (PRD 2.3); submit is refused with 403 and the page only logs "Save failed" 
 - F6.1-1 medium: no return-to-original-page after login
@@ -53,6 +61,8 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Role management form labels are not linked to their selects, and the Subscriptions assignment form has no labels at all (a11y)
 
 ## Gaps (Track B)
+- Category rename, reorder and delete (with foods inside): the UI has no such controls (fixme in tests/menu/categories.spec.ts)
+- Food image upload to Cloudinary: the backend uploads, so only the form side (type/size checks, preview, cancel, failed save) is driven; the real upload is Track B
 - Owner's plan reflected after a super admin plan change: no owner screen (test.fixme in tests/superadmin/subscriptions.spec.ts)
 - Role assignment for a non-existent user id: the form only offers existing users (test.fixme in tests/superadmin/roles.spec.ts)
 - Admin API refuses ADMIN/MANAGER/STAFF with 403 (UI side is covered: redirect and no data served)
