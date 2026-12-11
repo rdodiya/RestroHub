@@ -11,9 +11,12 @@
   },
   {
     "id": "6.2",
-    "name": "Flow 6.2",
-    "status": "gap",
-    "tests": []
+    "name": "Profile and change password",
+    "status": "covered",
+    "tests": [
+      "tests/profile/profile.spec.ts",
+      "tests/profile/password.spec.ts"
+    ]
   },
   {
     "id": "6.3",
@@ -28,9 +31,18 @@
   },
   {
     "id": "6.4",
-    "name": "Flow 6.4",
-    "status": "gap",
-    "tests": []
+    "name": "Restaurant, branches and tables",
+    "status": "covered",
+    "tests": [
+      "tests/branches-tables/branches.spec.ts",
+      "tests/branches-tables/tables.spec.ts",
+      "tests/branches-tables/selector.spec.ts"
+    ],
+    "gaps": [
+      "Branch deactivate/restore: no UI control (only soft delete)",
+      "Bulk table add: no UI",
+      "Free-plan caps on branches/tables: no limit exists in the product"
+    ]
   },
   {
     "id": "6.5",

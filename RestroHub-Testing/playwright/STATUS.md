@@ -17,6 +17,9 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Task 7c: flow 6.7 subscription gates (tests/subscription; 2 expected-fail findings)
 - Task 7d: flow 6.9 public customer site and ordering (tests/public-ordering; 10 expected-fail checks (9 findings), 2 fixme)
 
+- Task 8a: flow 6.2 profile and change password (tests/profile; 3 expected-fail findings)
+- Task 8b: flow 6.4 branches, tables and header branch selector (tests/branches-tables; 7 expected-fail findings, 3 fixme)
+
 - Task 7a-7d: menu (6.5), orders/kitchen/dashboard (6.6), subscription gates (6.7), public ordering (6.9)
 
 ## Remaining
@@ -47,6 +50,15 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - 6.10 findings: F6.10-1 foods/categories shared across restaurants; F6.10-2 MANAGER sees Add Branch (server answers 403); header search box is not wired to anything
 
 ## Product findings (tests tagged expected-fail, not fixed)
+- F6.2-1 low: change password accepts a password with no uppercase/number/special character (card text says they are required; form and server only check length 8)
+- F6.2-2 low: a new password equal to the current one is accepted
+- F6.2-3 medium on SQL Server: non-Latin characters in the profile name are stored as "?" (same cause as F6.5-4)
+- F6.4-1 low: two branches with the same name can be created (the selector then shows the same label twice)
+- F6.4-2 medium on SQL Server: branch names with emoji or non-Latin text are stored as "?"
+- F6.4-3 low: table number 0 can be created although 0 is the Counter QR
+- F6.4-4 low: the "Download QRs" button only shows "not available yet" (single-table PNG download works)
+- F6.4-5 low: a long unbroken branch name overflows its card (heading grows to ~2300px) instead of truncating
+- F6.4-6 medium: the header branch selector lists only the first 10 branches (no page size requested), so branch 11+ cannot be selected
 - F6.5-1 low: adding a category with a name that already exists creates a second identical category
 - F6.5-2 medium: the category sidebar and the food form's category list load only page 0 (10 categories, by name) with no paging; with 11+ categories the rest are unreachable
 - F6.5-3 high on SQL Server: deleting a food item answers 500 (@SQLDelete "SET is_delete = true"; SQL Server has no `true` literal); the item stays. PostgreSQL is fine
@@ -68,6 +80,9 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Role management form labels are not linked to their selects, and the Subscriptions assignment form has no labels at all (a11y)
 
 ## Gaps (Track B)
+- Branch deactivate/restore: the menu entry and power button are commented out in BranchCard; only soft delete exists (test.fixme in tests/branches-tables/branches.spec.ts)
+- Bulk table add: the tables page adds one table per submit (test.fixme in tests/branches-tables/tables.spec.ts)
+- Free-plan caps on branches and tables: no limit exists in the code, so there is no upgrade message to test (test.fixme, both files)
 - Public page search: the diner page has category tabs only, no search box (test.fixme in tests/public-ordering/menu.spec.ts)
 - Diner order status tracking: the page shows a confirmation only, no status screen (test.fixme in tests/public-ordering/order.spec.ts)
 - Reservations: no server endpoint exists (see F6.9-8); only the form checks are driven
