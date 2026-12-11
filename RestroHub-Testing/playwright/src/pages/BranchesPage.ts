@@ -38,6 +38,21 @@ export class BranchesPage {
     return Number(body.branchId ?? body.data?.branchId);
   }
 
+  /** Fills and submits the add form; returns the HTTP status the browser got (no parsing). */
+  async tryCreate(name: string): Promise<number> {
+    await this.goto();
+    await this.page.getByRole('button', { name: 'Add Branch' }).first().click();
+    const dialog = this.page.getByRole('dialog');
+    await dialog.getByPlaceholder('e.g., Main Branch, Downtown Outlet').fill(name);
+    await dialog.getByPlaceholder('Street address, building number').fill('1 Test Street');
+    await dialog.getByPlaceholder('e.g., Mumbai').fill('Mumbai');
+    await dialog.getByPlaceholder('e.g., Maharashtra').fill('Maharashtra');
+    await dialog.getByPlaceholder('e.g., 400001').fill('400001');
+    const sent = this.page.waitForResponse((r) => r.request().method() === 'POST' && /\/secure\/api\/v1\/branches$/.test(r.url()));
+    await dialog.getByRole('button', { name: 'Add Branch' }).click();
+    return (await sent).status();
+  }
+
   async deleteAll(match: RegExp): Promise<number> {
     await this.goto();
     let n = 0;
