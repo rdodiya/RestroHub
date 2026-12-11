@@ -44,13 +44,22 @@ export function markEmailVerified(email: string): void {
   if (n !== '1') throw new Error(`markEmailVerified(${email}) updated ${n} rows, expected 1`);
 }
 
-/** Gap: no UI delete for users/restaurants (branches only soft-delete). Hard-deletes autotest rows. */
-export function deleteAutotestRows(runId?: string): { users: number; restaurants: number; branches: number } {
+/** Gap: no UI delete for users, restaurants, categories; branches and menus only soft-delete. Hard-deletes autotest rows. */
+export function deleteAutotestRows(runId?: string): { users: number; restaurants: number; branches: number; menus: number; categories: number; foods: number } {
   const p = like(runId);
   const out = sql(`SET XACT_ABORT ON; BEGIN TRAN;
     DECLARE @u TABLE (id bigint); INSERT @u SELECT user_id FROM t_usr_master WHERE user_email LIKE '${p}' AND user_email LIKE '%@example.test';
     DECLARE @r TABLE (id bigint); INSERT @r SELECT rest_id FROM t_restaurant_master WHERE name LIKE '${p}';
     DECLARE @b TABLE (id bigint, a bigint); INSERT @b SELECT branch_id, address_id FROM t_branch_master WHERE rest_id IN (SELECT id FROM @r) OR name LIKE '${p}';
+    DECLARE @m TABLE (id bigint); INSERT @m SELECT menu_id FROM t_menu_master WHERE menu_name LIKE '${p}' OR branch_id IN (SELECT id FROM @b);
+    DECLARE @c TABLE (id bigint); INSERT @c SELECT category_id FROM t_category_master WHERE name LIKE '${p}';
+    DECLARE @f TABLE (id bigint); INSERT @f SELECT food_id FROM t_food_master WHERE name LIKE '${p}' OR category_id IN (SELECT id FROM @c);
+    UPDATE t_branch_master SET menu_id = NULL WHERE menu_id IN (SELECT id FROM @m);
+    DELETE FROM t_menu_category_rel WHERE menu_id IN (SELECT id FROM @m) OR category_id IN (SELECT id FROM @c);
+    DELETE FROM t_rel_menu_cat WHERE menu_id IN (SELECT id FROM @m) OR category_id IN (SELECT id FROM @c);
+    DELETE FROM t_menu_master WHERE menu_id IN (SELECT id FROM @m);
+    DELETE FROM t_food_master WHERE food_id IN (SELECT id FROM @f);
+    DELETE FROM t_category_master WHERE category_id IN (SELECT id FROM @c);
     DELETE FROM t_usr_role_restaurant_rel WHERE user_id IN (SELECT id FROM @u) OR restaurant_id IN (SELECT id FROM @r);
     DELETE FROM t_registration_request_master WHERE user_id IN (SELECT id FROM @u);
     DELETE FROM t_branch_master WHERE branch_id IN (SELECT id FROM @b);
@@ -59,9 +68,9 @@ export function deleteAutotestRows(runId?: string): { users: number; restaurants
     DELETE FROM t_restaurant_master WHERE rest_id IN (SELECT id FROM @r);
     DELETE FROM t_usr_master WHERE user_id IN (SELECT id FROM @u);
     COMMIT;
-    SELECT CONCAT((SELECT COUNT(*) FROM @u), ',', (SELECT COUNT(*) FROM @r), ',', (SELECT COUNT(*) FROM @b));`);
-  const [users, restaurants, branches] = out.split(',').map(Number);
-  return { users, restaurants, branches };
+    SELECT CONCAT((SELECT COUNT(*) FROM @u), ',', (SELECT COUNT(*) FROM @r), ',', (SELECT COUNT(*) FROM @b), ',', (SELECT COUNT(*) FROM @m), ',', (SELECT COUNT(*) FROM @c), ',', (SELECT COUNT(*) FROM @f));`);
+  const [users, restaurants, branches, menus, categories, foods] = out.split(',').map(Number);
+  return { users, restaurants, branches, menus, categories, foods };
 }
 
 /** Remaining autotest users + restaurants + branches (any run). */
@@ -69,7 +78,10 @@ export function countAutotestRows(): number {
   const p = like();
   return Number(sql(`SELECT (SELECT COUNT(*) FROM t_usr_master WHERE user_email LIKE '${p}')
     + (SELECT COUNT(*) FROM t_restaurant_master WHERE name LIKE '${p}')
-    + (SELECT COUNT(*) FROM t_branch_master WHERE name LIKE '${p}');`));
+    + (SELECT COUNT(*) FROM t_branch_master WHERE name LIKE '${p}')
+    + (SELECT COUNT(*) FROM t_menu_master WHERE menu_name LIKE '${p}')
+    + (SELECT COUNT(*) FROM t_category_master WHERE name LIKE '${p}')
+    + (SELECT COUNT(*) FROM t_food_master WHERE name LIKE '${p}');`));
 }
 
 /** Setup for lock/deactivate login tests: the UI has no control to lock or deactivate a user. */
