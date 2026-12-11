@@ -70,11 +70,11 @@ Tasks map to TESTING-PRD section 10 milestones 1-5 and 7 (Track A part). Milesto
 **Interfaces:**
 - Produces: `loadEnv(raw: NodeJS.ProcessEnv): Env` where `Env = { saEmail; saPassword; webUrl: URL; suite: 'smoke'|'regression'|'full'; browsers: ('chromium'|'firefox'|'webkit')[]; allowWrites: boolean; testUserPassword: string; allowedHosts: string[]; runId: string; live: boolean }`. Throws `EnvError` with the list of problems (all problems at once, never echoing secret values).
 
-- [ ] **Step 1: Write failing tests** in `env.test.ts` (Node `node --test` via `tsx`): missing `RH_SA_EMAIL` throws and message names the var but not any value; `RH_WEB_URL=https://example.com` without `RH_ALLOWED_HOSTS` throws "host not allowed"; `http://localhost:3001` passes; `allowWrites` defaults true on localhost, false elsewhere even when allowed host; `RH_SUITE=bogus` throws; `runId` matches `/^[a-z0-9]{8}$/`; `testUserPassword` generated when absent and satisfies upper+lower+digit+symbol, length >= 12.
-- [ ] **Step 2:** Run `npx tsx --test src/config/env.test.ts`. Expected: FAIL (module missing).
-- [ ] **Step 3:** Implement `loadEnv` in `src/config/env.ts` with plain TypeScript (no zod). Add `npm i -D @playwright/test @axe-core/playwright dotenv tsx typescript` and `npx playwright install` per `RH_BROWSERS`. `playwright.config.ts` reads `loadEnv`, defines projects `setup` (testMatch `tests/setup/*.setup.ts`) and one project per browser depending on `setup`, `reporter` list (html, junit, json into `reports/<runid>/`), `retries: process.env.CI ? 1 : 0`, `trace: 'retain-on-failure'`, `video: 'retain-on-failure'`, `screenshot: 'only-on-failure'`, `grep` built from `RH_SUITE` (smoke: `@smoke`; regression: `@smoke|@regression`; full: all).
-- [ ] **Step 4:** Run the same command. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(testing): playwright skeleton and env validation`.
+- [x] **Step 1: Write failing tests** in `env.test.ts` (Node `node --test` via `tsx`): missing `RH_SA_EMAIL` throws and message names the var but not any value; `RH_WEB_URL=https://example.com` without `RH_ALLOWED_HOSTS` throws "host not allowed"; `http://localhost:3001` passes; `allowWrites` defaults true on localhost, false elsewhere even when allowed host; `RH_SUITE=bogus` throws; `runId` matches `/^[a-z0-9]{8}$/`; `testUserPassword` generated when absent and satisfies upper+lower+digit+symbol, length >= 12.
+- [x] **Step 2:** Run `npx tsx --test src/config/env.test.ts`. Expected: FAIL (module missing).
+- [x] **Step 3:** Implement `loadEnv` in `src/config/env.ts` with plain TypeScript (no zod). Add `npm i -D @playwright/test @axe-core/playwright dotenv tsx typescript` and `npx playwright install` per `RH_BROWSERS`. `playwright.config.ts` reads `loadEnv`, defines projects `setup` (testMatch `tests/setup/*.setup.ts`) and one project per browser depending on `setup`, `reporter` list (html, junit, json into `reports/<runid>/`), `retries: process.env.CI ? 1 : 0`, `trace: 'retain-on-failure'`, `video: 'retain-on-failure'`, `screenshot: 'only-on-failure'`, `grep` built from `RH_SUITE` (smoke: `@smoke`; regression: `@smoke|@regression`; full: all).
+- [x] **Step 4:** Run the same command. Expected: PASS.
+- [x] **Step 5:** Commit `feat(testing): playwright skeleton and env validation`.
 
 ### Task 2: Redaction and report plumbing (M1)
 
@@ -83,11 +83,11 @@ Tasks map to TESTING-PRD section 10 milestones 1-5 and 7 (Track A part). Milesto
 **Interfaces:**
 - Produces: `redact(input: string, secrets: string[]): string` replacing each secret and any JWT-shaped token (`eyJ...\.....\.....`) and `Authorization: Bearer ...` with `[REDACTED]`. `reporter.ts` default-exports a Playwright `Reporter` that writes `reports/<runid>/findings.json` (`{ test, flow, priority, severity, step, area: 'frontend'|'backend' }`) and `coverage.md` from `coverage/flows.json`.
 
-- [ ] **Step 1: Write failing tests:** `redact('pw=Hunter2!x', ['Hunter2!x'])` has no `Hunter2`; a JWT string and `Bearer abc.def.ghi` are masked; empty secrets array does not throw; a secret that is a regex metacharacter string (`a+b(`) is still masked.
-- [ ] **Step 2:** Run `npx tsx --test src/config/redact.test.ts`. Expected: FAIL.
-- [ ] **Step 3:** Implement `redact` (escape secrets before building the regex). Reporter: severity from priority tag (`@p0` Critical/High, `@p1` Medium, `@p2` Low); area `backend` if the failing step's last observed response status >= 500, else `frontend`. Post-run, scrub `reports/<runid>` text files (html, json, xml) with `redact`; videos/traces cannot be scrubbed so the login page object must type the password via `fill` only and tests for login use the `@sensitive` tag which sets `trace: 'off', video: 'off'` for that file.
-- [ ] **Step 4:** Run tests. Expected: PASS. Add a review-focus test later in Task 4 for the full report scan.
-- [ ] **Step 5:** Commit `feat(testing): redaction and findings reporter`.
+- [x] **Step 1: Write failing tests:** `redact('pw=Hunter2!x', ['Hunter2!x'])` has no `Hunter2`; a JWT string and `Bearer abc.def.ghi` are masked; empty secrets array does not throw; a secret that is a regex metacharacter string (`a+b(`) is still masked.
+- [x] **Step 2:** Run `npx tsx --test src/config/redact.test.ts`. Expected: FAIL.
+- [x] **Step 3:** Implement `redact` (escape secrets before building the regex). Reporter: severity from priority tag (`@p0` Critical/High, `@p1` Medium, `@p2` Low); area `backend` if the failing step's last observed response status >= 500, else `frontend`. Post-run, scrub `reports/<runid>` text files (html, json, xml) with `redact`; videos/traces cannot be scrubbed so the login page object must type the password via `fill` only and tests for login use the `@sensitive` tag which sets `trace: 'off', video: 'off'` for that file.
+- [x] **Step 4:** Run tests. Expected: PASS. Add a review-focus test later in Task 4 for the full report scan.
+- [x] **Step 5:** Commit `feat(testing): redaction and findings reporter`.
 
 ### Task 3: Startup checks, super admin login, live mode (M1)
 
