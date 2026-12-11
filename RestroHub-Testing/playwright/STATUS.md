@@ -7,9 +7,9 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Task 2: redaction, findings reporter
 - Task 3: startup checks, login page, live mode
 - Task 4: tenant bootstrap, teardown, sweep (DB-assisted where the UI has no control)
+- Task 5: shared fixtures and stubs (console guard, generic error check, nasty inputs, Google/Cloudinary/UPI stubs)
 
 ## Remaining
-- Task 5: shared fixtures and stubs
 - Task 6: login/session, super admin, role visibility
 - Task 7: menu, orders, kitchen, subscription gates, public ordering
 - Task 8: profile, branches/tables, website preview, section 5 conventions

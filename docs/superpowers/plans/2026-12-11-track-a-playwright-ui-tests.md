@@ -124,11 +124,11 @@ Tasks map to TESTING-PRD section 10 milestones 1-5 and 7 (Track A part). Milesto
 **Interfaces:**
 - Produces: auto fixture `consoleGuard` failing a test on `console.error`/`pageerror`/unhandled rejection unless message matches an allow-list in `src/support/allowlist.ts`; `assertNoLoginRedirect(page)` (URL not `/login`, no login form visible); `expectGenericError(page)` (asserts text "Something went wrong. Please try again." and absence of `Exception`, `at com.`, `stack`); `nasty: string[]` (`<script>alert(1)</script>`, `' OR 1=1 --`, `"quoted"`, emoji, RTL text, 300-char string, whitespace-only); `stubs.cloudinary(page)`, `stubs.googleOAuth(page)`, `stubs.upi(page)` via `page.route`.
 
-- [ ] **Step 1: Write failing tests:** a tiny spec against `/login` that injects a `console.error` and expects the guard to fail it (use `test.fail()`), and one that renders each `nasty` string into the login email field and asserts no `dialog` event fires.
-- [ ] **Step 2:** Run. Expected: FAIL.
-- [ ] **Step 3:** Implement. Allow-list starts empty; every entry needs a comment with a reason.
-- [ ] **Step 4:** Run. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(testing): shared fixtures and stubs`.
+- [x] **Step 1: Write failing tests:** a tiny spec against `/login` that injects a `console.error` and expects the guard to fail it (use `test.fail()`), and one that renders each `nasty` string into the login email field and asserts no `dialog` event fires.
+- [x] **Step 2:** Run. Expected: FAIL.
+- [x] **Step 3:** Implement. Allow-list starts empty; every entry needs a comment with a reason.
+- [x] **Step 4:** Run. Expected: PASS.
+- [x] **Step 5:** Commit `feat(testing): shared fixtures and stubs`.
 
 ### Task 6: P0 flows, login/session and role visibility (M3, flows 6.1, 6.3, 6.10)
 
