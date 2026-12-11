@@ -25,6 +25,7 @@ const grep = { smoke: /@smoke/, regression: /@smoke|@regression/, full: undefine
 export default defineConfig({
   testDir: './tests',
   globalSetup: './src/support/globalSetup.ts',
+  globalTeardown: './src/support/globalTeardown.ts',
   workers: env.live ? 1 : undefined,
   grep,
   retries: process.env.CI ? 1 : 0,

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test:unit": "tsx --test \"src/**/*.test.ts\"",
-    "test": "playwright test"
+    "test": "playwright test",
+    "sweep": "tsx src/support/sweep.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
