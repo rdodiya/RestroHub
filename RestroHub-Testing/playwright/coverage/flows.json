@@ -64,9 +64,13 @@
   },
   {
     "id": "6.10",
-    "name": "Flow 6.10",
-    "status": "gap",
-    "tests": []
+    "name": "Cross-tenant and role visibility",
+    "status": "covered",
+    "tests": [
+      "tests/role-visibility/tenant-isolation.spec.ts",
+      "tests/role-visibility/permissions.spec.ts",
+      "tests/role-visibility/role-change.spec.ts"
+    ]
   },
   {
     "id": "6.11",

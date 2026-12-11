@@ -11,8 +11,9 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Task 6a: flow 6.1 login and session (tests/login-session; 5 expected-fail findings, 1 fixme)
 - Task 6b: flow 6.3 super admin area (tests/superadmin; 2 expected-fail findings, 1 fixme)
 
+- Task 6c: flow 6.10 cross-tenant and role visibility (tests/role-visibility; 3 expected-fail findings, 2 fixme)
+
 ## Remaining
-- Task 6: login/session, super admin, role visibility
 - Task 7: menu, orders, kitchen, subscription gates, public ordering
 - Task 8: profile, branches/tables, website preview, section 5 conventions
 - Task 9: responsive, dark mode, accessibility, cross-browser
@@ -35,7 +36,11 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - 6.3 findings: F6.3-1 last Admin of a restaurant can be revoked; F6.3-2 no max plan duration, overflow shows a generic 409 message.
 - Subscription screen has no end-date control (months only); owners have no screen showing their plan.
 
+- 6.10 findings: F6.10-1 foods/categories shared across restaurants; F6.10-2 MANAGER sees Add Branch (server answers 403); header search box is not wired to anything
+
 ## Product findings (tests tagged expected-fail, not fixed)
+- F6.10-1 high (security): a brand-new restaurant's Menus page lists foods and categories of other restaurants (no tenant owner on Category/Food)
+- F6.10-2 low: MANAGER sees "Add Branch" on /admin/store/branches although branches are owner-only (PRD 2.3); submit is refused with 403 and the page only logs "Save failed" 
 - F6.1-1 medium: no return-to-original-page after login
 - F6.1-2 low: session loss redirects to /login with no message
 - F6.1-3 high (security): forgot-password for unknown email reveals "No account found" (account enumeration)
@@ -51,3 +56,5 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Owner's plan reflected after a super admin plan change: no owner screen (test.fixme in tests/superadmin/subscriptions.spec.ts)
 - Role assignment for a non-existent user id: the form only offers existing users (test.fixme in tests/superadmin/roles.spec.ts)
 - Admin API refuses ADMIN/MANAGER/STAFF with 403 (UI side is covered: redirect and no data served)
+- Owner sees no other tenant's users: no user list screen for owners (fixme in tests/role-visibility/tenant-isolation.spec.ts)
+- STAFF sees no money fields on orders: needs an order; no UI to create one for tenant A (fixme in tests/role-visibility/permissions.spec.ts); server-side stripping is Track B
