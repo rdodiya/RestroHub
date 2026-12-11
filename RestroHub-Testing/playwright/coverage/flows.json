@@ -57,9 +57,11 @@
   },
   {
     "id": "6.7",
-    "name": "Flow 6.7",
-    "status": "gap",
-    "tests": []
+    "name": "Subscription, plans and upgrade gates",
+    "status": "covered",
+    "tests": [
+      "tests/subscription/website-plans.spec.ts"
+    ]
   },
   {
     "id": "6.8",

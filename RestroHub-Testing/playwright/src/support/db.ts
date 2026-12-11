@@ -149,3 +149,16 @@ export function seedOrder(o: { branchId: number; tableNumber: number; foodName: 
     SELECT @@ROWCOUNT; COMMIT;`);
   if (n !== '1') throw new Error(`seedOrder inserted ${n} detail rows, expected 1`);
 }
+
+/**
+ * Gap: the assignment form takes months only, so a plan cannot be created already expired. Moves the
+ * end date of an autotest restaurant's subscription into the past and optionally sets its status
+ * (what an expiry job would write: EXPIRED). Autotest restaurants only.
+ */
+export function expireSubscription(restaurantName: string, status?: 'EXPIRED'): void {
+  const r = must(restaurantName);
+  const n = sql(`UPDATE s SET end_date = DATEADD(day, -2, SYSDATETIME())${status ? `, status = '${status}'` : ''}
+    FROM t_restaurant_subscription_master s JOIN t_restaurant_master rs ON rs.rest_id = s.restaurant_id
+    WHERE rs.name = '${r}' AND s.status = 'ACTIVE'; SELECT @@ROWCOUNT;`);
+  if (n !== '1') throw new Error(`expireSubscription(${r}) updated ${n} rows, expected 1`);
+}

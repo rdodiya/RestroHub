@@ -13,9 +13,11 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 
 - Task 6c: flow 6.10 cross-tenant and role visibility (tests/role-visibility; 3 expected-fail findings, 2 fixme)
 - Task 7a: flow 6.5 menu, categories and food (tests/menu; 6 expected-fail findings, 3 fixme)
+- Task 7b: flow 6.6 orders, kitchen, dashboard (tests/orders)
+- Task 7c: flow 6.7 subscription gates (tests/subscription; 2 expected-fail findings)
 
 ## Remaining
-- Task 7c-7d: subscription gates, public ordering
+- Task 7d: public ordering
 - Task 8: profile, branches/tables, website preview, section 5 conventions
 - Task 9: responsive, dark mode, accessibility, cross-browser
 - Task 10: reporting polish, CI, acceptance check
@@ -72,3 +74,7 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Owner sees no other tenant's users: no user list screen for owners (fixme in tests/role-visibility/tenant-isolation.spec.ts)
 - Server refuses order quantity 0, negative or absurd: the form has no quantity field (test.fixme in tests/orders/admin-order.spec.ts)
 - STAFF money masking is server side (covered in the UI as: no real prices shown, but see F6.6-3)
+- F6.7-1 low: a locked template (Free/no plan) is a disabled button with an "Upgrade" badge; no message and no path to plans, and owners have no plans screen
+- F6.7-2 medium: the gate checks subscription status = ACTIVE only; nothing sets EXPIRED and end_date is ignored, so an ended plan keeps premium templates
+- 6.7 notes: no plan = Free works (builder opens in ~2 s; the earlier "hang over 2 minutes" was not reproduced); a refused save (403 UPGRADE_REQUIRED) shows the server text, stays on the page; a premium template saved while Paid stays applied after a downgrade (only locked in the picker)
+- 6.7 DB-assisted: publishTestSite (site for the builder) and expireSubscription (UI takes months only, cannot create an expired plan)

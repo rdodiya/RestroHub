@@ -52,7 +52,7 @@ export async function expectGenericError(page: Page) {
 
 // The real Google GSI script logs console errors on /login (no client id in dev, iframe policy
 // violations), so it is stubbed on every guarded page instead of allow-listing broad messages.
-async function guard(page: Page, errors: string[]) {
+export async function guard(page: Page, errors: string[]) {
   await stubs.googleOAuth(page);
   const add = (m: string) => { if (!allowlist.some((r) => r.test(m))) errors.push(m); };
   page.on('console', (m) => m.type() === 'error' && add(`console.error: ${m.text()}`));
