@@ -97,11 +97,11 @@ Tasks map to TESTING-PRD section 10 milestones 1-5 and 7 (Track A part). Milesto
 - Consumes: `loadEnv` (Task 1).
 - Produces: `LoginPage` with `goto()`, `login(email, password)`, `expectLoggedInAs(role)`, `errorMessage(): Locator`. `live.ts`: `liveStep(page, label)` that, when `RH_LIVE=1`, logs the label and awaits `page.pause()` only if `RH_LIVE_PAUSE=1`; config adds `headless:false, launchOptions.slowMo = 250` when `RH_LIVE=1` and forces `workers: 1`.
 
-- [ ] **Step 1: Write failing test** `superadmin-login.spec.ts` tagged `@smoke @p0 @sensitive`: logs in with env creds, expects URL `/admin/dashboard` (or the admin area) and a visible role-based nav landmark; a second test enters a wrong password and expects an inline message while URL stays `/login`.
-- [ ] **Step 2:** Run `npx playwright test tests/smoke --project=chromium`. Expected: FAIL (no LoginPage yet).
-- [ ] **Step 3:** Implement `LoginPage` using `getByPlaceholder('Enter email or username')`, `getByPlaceholder('Enter your password')`, `getByRole('button', { name: /sign in|login/i })` (confirm the exact button label in `Login.jsx` while implementing). `globalSetup` calls `loadEnv`, probes `RH_WEB_URL` with a plain HTTP GET (reachability only, not an app assertion), exits with a clear message otherwise. Live mode: if `RH_SA_EMAIL`/`RH_SA_PASSWORD` are absent and `RH_LIVE=1` and stdin is a TTY, prompt once (password not echoed) and keep in memory only.
-- [ ] **Step 4:** Run with local app up. Expected: PASS; `reports/<runid>/index.html` exists.
-- [ ] **Step 5:** Commit `feat(testing): startup checks, login page object, live mode`.
+- [x] **Step 1: Write failing test** `superadmin-login.spec.ts` tagged `@smoke @p0 @sensitive`: logs in with env creds, expects URL `/admin/dashboard` (or the admin area) and a visible role-based nav landmark; a second test enters a wrong password and expects an inline message while URL stays `/login`.
+- [x] **Step 2:** Run `npx playwright test tests/smoke --project=chromium`. Expected: FAIL (no LoginPage yet).
+- [x] **Step 3:** Implement `LoginPage` using `getByPlaceholder('Enter email or username')`, `getByPlaceholder('Enter your password')`, `getByRole('button', { name: /sign in|login/i })` (confirm the exact button label in `Login.jsx` while implementing). `globalSetup` calls `loadEnv`, probes `RH_WEB_URL` with a plain HTTP GET (reachability only, not an app assertion), exits with a clear message otherwise. Live mode: if `RH_SA_EMAIL`/`RH_SA_PASSWORD` are absent and `RH_LIVE=1` and stdin is a TTY, prompt once (password not echoed) and keep in memory only.
+- [x] **Step 4:** Run with local app up. Expected: PASS; `reports/<runid>/index.html` exists.
+- [x] **Step 5:** Commit `feat(testing): startup checks, login page object, live mode`.
 
 ### Task 4: Bootstrap tenant and users through the UI, plus cleanup (M2)
 
