@@ -1,7 +1,6 @@
 import { test, expect, forgetExpected4xx, statePath } from '../../src/support/fixtures';
 import { RolesPage } from '../../src/pages/RolesPage';
 import { RegistrationsPage } from '../../src/pages/RegistrationsPage';
-import { apiAs } from '../../src/support/apiAs';
 import { signUpVerified, testRestaurant, testEmail } from '../../src/support/signup';
 
 // @sensitive: passwords are typed during sign-up
@@ -96,21 +95,8 @@ test.describe('role management @p0 @sensitive @flow-6.3', () => {
     await expect(roles.rows(testEmail(USER))).toHaveCount(0);
   });
 
-  test('a user id that does not exist is refused by the API and creates nothing', async ({ asRole, consoleGuard }) => {
-    const page = await asRole('SUPER_ADMIN');
-    const roles = new RolesPage(page);
-    await roles.goto();
-    const list = await apiAs(page, 'GET', '/secure/api/v1/admin/role-assignments');
-    const sample = list.body.find((a: { restaurantName: string }) => a.restaurantName === restaurant());
-    const res = await apiAs(page, 'POST', '/secure/api/v1/admin/role-assignments',
-      { userId: 987654321, restaurantId: sample.restaurantId, roleId: sample.roleId });
-    expect(res.status).toBe(404);
-    expect(JSON.stringify(res.body)).toMatch(/User not found/);
-    expect(JSON.stringify(res.body)).not.toMatch(/Exception|at com\./);
-    const after = await apiAs(page, 'GET', '/secure/api/v1/admin/role-assignments');
-    expect(after.body).toHaveLength(list.body.length);
-    forgetExpected4xx(consoleGuard);
-  });
+  // The form only offers existing users, so a non-existent user id cannot be sent from the UI.
+  test.fixme('a user id that does not exist is refused and creates nothing (no UI; covered by Track B API tests)', async () => {});
 
   test('search and filters narrow the list; nothing found shows the empty message', async ({ asRole }) => {
     const roles = new RolesPage(await asRole('SUPER_ADMIN'));

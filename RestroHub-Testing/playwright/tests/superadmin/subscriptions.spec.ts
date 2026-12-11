@@ -1,8 +1,6 @@
 import { test, expect, forgetExpected4xx, statePath } from '../../src/support/fixtures';
 import { SubscriptionsPage } from '../../src/pages/SubscriptionsPage';
 import { RegistrationsPage } from '../../src/pages/RegistrationsPage';
-import { LoginPage } from '../../src/pages/LoginPage';
-import { apiAs } from '../../src/support/apiAs';
 import { signUpVerified, testRestaurant, testEmail } from '../../src/support/signup';
 
 // @sensitive: passwords are typed
@@ -20,11 +18,14 @@ test.describe('subscription management @p0 @sensitive @flow-6.3', () => {
     await signUpVerified(browser, OWNER, restaurant());
     const sa = await browser.newPage({ baseURL: new URL(process.env.RH_WEB_URL!).origin, storageState: statePath('SUPER_ADMIN') });
     await new RegistrationsPage(sa).approve(testEmail(OWNER));
-    await sa.goto('/admin/dashboard');
-    const rest = await apiAs(sa, 'GET', '/secure/api/v1/admin/restaurants');
-    restId = rest.body.find((r: { name: string }) => r.name === restaurant()).id;
-    const p = await apiAs(sa, 'GET', '/secure/api/v1/admin/subscriptions/plans');
-    plans = (p.body.data ?? p.body).filter((x: { isActive: boolean }) => x.isActive !== false)
+    // read the ids from the browser's own list requests (no direct API calls)
+    const restReq = sa.waitForResponse((r) => r.url().endsWith('/secure/api/v1/admin/restaurants'));
+    await sa.goto('/admin/role-management');
+    restId = (await (await restReq).json()).find((r: { name: string }) => r.name === restaurant()).id;
+    const planReq = sa.waitForResponse((r) => r.url().endsWith('/secure/api/v1/admin/subscriptions/plans'));
+    await sa.goto('/admin/subscriptions');
+    const body = await (await planReq).json();
+    plans = (body.data ?? body).filter((x: { isActive: boolean }) => x.isActive !== false)
       .sort((a: { price: number }, b: { price: number }) => a.price - b.price);
     await sa.close();
   });
@@ -147,26 +148,6 @@ test.describe('subscription management @p0 @sensitive @flow-6.3', () => {
     forgetExpected4xx(consoleGuard);
   });
 
-  test('the change is reflected for the owner of that restaurant', async ({ asRole, browser, baseURL }) => {
-    const page = await asRole('SUPER_ADMIN');
-    const subs = new SubscriptionsPage(page);
-    await subs.goto();
-    await subs.openAssignment();
-    const target = plans[plans.length - 1];
-    await subs.assign(restId, target.name);
-    await expect(subs.toast('Plan assigned').last()).toBeVisible();
-
-    const ctx = await browser.newContext({ baseURL });
-    const ownerPage = await ctx.newPage();
-    const login = new LoginPage(ownerPage);
-    await login.goto();
-    await login.login(testEmail(OWNER), process.env.RH_TEST_USER_PASSWORD!);
-    await login.expectLoggedInAs('ADMIN');
-    const mine = await apiAs(ownerPage, 'GET', `/secure/api/v1/restaurant/${restId}/subscription`);
-    expect(mine.status).toBe(200);
-    const sub = mine.body.data ?? mine.body;
-    expect(sub.plan.name).toBe(target.name);
-    expect(sub.status).toBe('ACTIVE');
-    await ctx.close();
-  });
+  // Owners have no screen that shows their plan, so this can only be checked through the API.
+  test.fixme('the change is reflected for the owner of that restaurant (no UI; covered by Track B API tests)', async () => {});
 });

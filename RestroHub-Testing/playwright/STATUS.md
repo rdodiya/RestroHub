@@ -33,7 +33,7 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Login/register/forgot-password are rate-limited to 10 POSTs per minute per IP; tests queue behind `src/support/authGate.ts`.
 - 6.1 findings: F6.1-1 no return-to after login; F6.1-2 session loss redirects with no message; F6.1-3 forgot-password reveals unknown emails; F6.1-4 padded email not trimmed; F6.1-5 tokenless API calls get 403 not 401, so no auto-redirect.
 - 6.3 findings: F6.3-1 last Admin of a restaurant can be revoked; F6.3-2 no max plan duration, overflow shows a generic 409 message.
-- Subscription screen has no end-date control (months only) and owners have no screen showing their plan; the owner view is checked through the API.
+- Subscription screen has no end-date control (months only); owners have no screen showing their plan.
 
 ## Product findings (tests tagged expected-fail, not fixed)
 - F6.1-1 medium: no return-to-original-page after login
@@ -46,3 +46,8 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - F6.3-1 medium: role revoke has no last-admin guard (restaurant can be left without an owner)
 - F6.3-2 low: plan duration has no upper bound; a huge value returns a generic 409 "Data integrity violation"
 - Role management form labels are not linked to their selects, and the Subscriptions assignment form has no labels at all (a11y)
+
+## Gaps (Track B)
+- Owner's plan reflected after a super admin plan change: no owner screen (test.fixme in tests/superadmin/subscriptions.spec.ts)
+- Role assignment for a non-existent user id: the form only offers existing users (test.fixme in tests/superadmin/roles.spec.ts)
+- Admin API refuses ADMIN/MANAGER/STAFF with 403 (UI side is covered: redirect and no data served)
