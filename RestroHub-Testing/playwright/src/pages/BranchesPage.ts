@@ -1,3 +1,4 @@
+import { openPage } from '../support/settle';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 // /admin/store/branches (Branches.jsx, BranchFormModal.jsx, BranchCard.jsx). Lists the branches of
@@ -9,7 +10,7 @@ export class BranchesPage {
   constructor(private page: Page) {}
 
   async goto() {
-    await this.page.goto('/admin/store/branches', { waitUntil: 'networkidle' });
+    await openPage(this.page, '/admin/store/branches');
   }
 
   /** Active (not soft-deleted) branch cards whose name matches. */
@@ -66,5 +67,35 @@ export class BranchesPage {
       n++;
     }
     return n;
+  }
+
+  // ---- form-level helpers for the edge-case specs ----
+  dialog() { return this.page.getByRole('dialog'); }
+  toast(text: string | RegExp) { return this.page.getByRole('status').filter({ hasText: text }).first(); }
+  nameInput() { return this.dialog().getByPlaceholder('e.g., Main Branch, Downtown Outlet'); }
+  submitButton() { return this.dialog().getByRole('button', { name: /^(Add|Update) Branch$/ }); }
+  /** All cards (active or deleted) whose heading matches. */
+  headings(match: RegExp | string) { return this.page.getByRole('heading', { level: 4, name: match }); }
+
+  /** Whole card (header, details, footer) of the branch whose heading matches. */
+  cardRoot(match: RegExp | string) { return this.headings(match).locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]'); }
+
+  async openAdd() {
+    await this.page.getByRole('button', { name: 'Add Branch' }).first().click();
+    await expect(this.dialog().locator('form')).toBeVisible();
+  }
+  /** Fills the address fields with valid values; the name only when given. */
+  async fillForm(name?: string, o: { add1?: string; city?: string; state?: string; postal?: string } = {}) {
+    const d = this.dialog();
+    if (name !== undefined) await this.nameInput().fill(name);
+    await d.getByPlaceholder('Street address, building number').fill(o.add1 ?? '1 Test Street');
+    await d.getByPlaceholder('e.g., Mumbai').fill(o.city ?? 'Mumbai');
+    await d.getByPlaceholder('e.g., Maharashtra').fill(o.state ?? 'Maharashtra');
+    await d.getByPlaceholder('e.g., 400001').fill(o.postal ?? '400001');
+  }
+  /** Opens a card's "more" menu and chooses an entry. */
+  async menu(name: RegExp | string, entry: 'Edit Branch' | 'Delete Branch' | 'Copy Address') {
+    await this.activeCards(name).first().getByRole('button').first().click();
+    await this.page.getByRole('button', { name: entry }).click();
   }
 }

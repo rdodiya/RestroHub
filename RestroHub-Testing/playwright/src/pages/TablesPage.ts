@@ -1,3 +1,4 @@
+import { openPage } from '../support/settle';
 import { expect, type Page } from '@playwright/test';
 
 // /admin/store/branches/:branchId/tables (Tables.jsx, TableFormModal.jsx). Only what the orders
@@ -6,7 +7,7 @@ export class TablesPage {
   constructor(private page: Page) {}
 
   async goto(branchId: number) {
-    await this.page.goto(`/admin/store/branches/${branchId}/tables`, { waitUntil: 'networkidle' });
+    await openPage(this.page, `/admin/store/branches/${branchId}/tables`);
   }
 
   card(number: number) {
@@ -46,5 +47,28 @@ export class TablesPage {
     await expect(dialog).toHaveCount(0);
     const u = new URL(url);
     return u.pathname + u.search;
+  }
+
+  // ---- form-level helpers for the edge-case specs ----
+  dialog() { return this.page.getByRole('dialog'); }
+  toast(text: string | RegExp) { return this.page.getByRole('status').filter({ hasText: text }).first(); }
+  numberInput() { return this.dialog().getByPlaceholder('9'); }
+  capacityInput() { return this.dialog().getByPlaceholder('4'); }
+  submitButton() { return this.dialog().getByRole('button', { name: /^(Add|Update) Table$/ }); }
+  cardBox(number: number) { return this.page.locator('div.overflow-hidden.rounded-2xl').filter({ has: this.card(number) }); }
+
+  async openAdd() {
+    await this.page.getByRole('button', { name: 'Add Table' }).first().click();
+    await expect(this.dialog().locator('form')).toBeVisible();
+  }
+  /** Opens the add form, fills it and presses the button; returns the create/update response when the browser sends one. */
+  async fillAndSubmit(number: string, capacity: string) {
+    await this.numberInput().fill(number);
+    await this.capacityInput().fill(capacity);
+    await this.submitButton().click();
+  }
+  async openEdit(number: number) {
+    await this.cardBox(number).getByTitle('Edit').click();
+    await expect(this.dialog().locator('form')).toBeVisible();
   }
 }
