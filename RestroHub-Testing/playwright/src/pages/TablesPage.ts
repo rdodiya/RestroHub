@@ -27,4 +27,24 @@ export class TablesPage {
     await expect(this.card(number)).toBeVisible();
     return id;
   }
+
+  /** Owner deletes table `number` (the server only deactivates it, so its QR stops working). */
+  async remove(number: number) {
+    this.page.once('dialog', (d) => d.accept());
+    const card = this.page.locator('div.overflow-hidden.rounded-2xl').filter({ has: this.card(number) });
+    await card.getByTitle('Delete').click();
+    await expect(this.card(number)).toHaveCount(0);
+  }
+
+  /** Opens the QR dialog of table `number` (or the Counter QR) and returns the URL it encodes, as a path + query. */
+  async qrUrl(which: number | 'counter'): Promise<string> {
+    if (which === 'counter') await this.page.getByRole('button', { name: 'Counter QR' }).click();
+    else await this.card(which).click();
+    const dialog = this.page.getByRole('dialog');
+    const url = await dialog.locator('p.truncate').filter({ hasText: '/Restrohub/' }).innerText();
+    await this.page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    const u = new URL(url);
+    return u.pathname + u.search;
+  }
 }

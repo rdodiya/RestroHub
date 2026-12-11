@@ -1,38 +1,24 @@
 import { test, expect } from '../../src/support/fixtures';
-import { MenusPage } from '../../src/pages/MenusPage';
 import { OrdersPage } from '../../src/pages/OrdersPage';
 import { KdsPage } from '../../src/pages/KdsPage';
 import { DashboardPage } from '../../src/pages/DashboardPage';
-import { publishTestSite } from '../../src/support/db';
-import { tag, ensureCatalog, tenantInfo, CAT, FOOD_A, PRICE_A } from './shared';
+import { tag, tenantInfo, FOOD_A, PRICE_A } from './shared';
+import { ensureSite } from '../public-ordering/shared';
 import type { Page } from '@playwright/test';
 
 // Flow 6.6, live updates. A diner orders on the real public page (second browser context) and the
 // staff screens must show it without a reload. The public page needs a published site and a menu
 // that holds the category; the UI cannot link a category to a menu nor create a site for a new
 // restaurant, so publishTestSite (db.ts) does both for this autotest restaurant.
-const LIVE_TABLE = 43;
-const MENU = tag('ord-menu');
+const LIVE_TABLE = 51;
 let tableId: number;
 
 test.describe('live orders @p0 @flow-6.6', () => {
   test.beforeAll(async ({ browser, baseURL }) => {
-    const tenant = tenantInfo();
-    const ids = await ensureCatalog(browser, baseURL, tenant);
-    tableId = ids[LIVE_TABLE]!;
-    const ctx = await browser.newContext({ baseURL, storageState: '.auth/ADMIN.json' });
-    try {
-      const page = await ctx.newPage();
-      const menus = new MenusPage(page);
-      await menus.goto();
-      await page.getByRole('banner').getByRole('combobox').selectOption(String(tenant.branchId));
-      await menus.tab('Menus');
-      await page.waitForLoadState('networkidle');
-      if (!(await menus.menuCard(MENU).count())) await menus.createMenu(MENU); // a restarted worker runs this hook again
-    } finally {
-      await ctx.close();
-    }
-    publishTestSite({ restaurantName: tenant.restaurantName, menuName: MENU, categoryName: CAT });
+    test.setTimeout(420_000);
+    // site, menu and every food are made once per run by ensureSite (the server caches the public site on first read)
+    const ids = await ensureSite(browser, baseURL);
+    tableId = ids.dine;
   });
 
   /** The diner, in a context of their own with no login. */

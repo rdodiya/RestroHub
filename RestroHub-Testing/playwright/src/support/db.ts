@@ -59,6 +59,8 @@ export function deleteAutotestRows(runId?: string): { users: number; restaurants
     DELETE FROM t_order_detail WHERE order_id IN (SELECT id FROM @o) OR food_id IN (SELECT id FROM @f);
     DELETE FROM t_order_items WHERE order_id IN (SELECT id FROM @o) OR food_id IN (SELECT id FROM @f);
     DELETE FROM t_order_master WHERE order_id IN (SELECT id FROM @o);
+    DELETE FROM t_service_request_master WHERE branch_id IN (SELECT id FROM @b);
+    DELETE FROM t_upi_link_master WHERE branch_id IN (SELECT id FROM @b);
     DELETE FROM t_table_master WHERE table_id IN (SELECT id FROM @t);
     DELETE FROM t_section_master WHERE site_config_id IN (SELECT id FROM t_site_config WHERE site_id LIKE '${p}');
     DELETE FROM t_site_config WHERE site_id LIKE '${p}';
@@ -130,6 +132,17 @@ export function publishTestSite(o: { restaurantName: string; menuName: string; c
       FROM t_restaurant_master rs, t_menu_master m WHERE rs.name = '${r}' AND m.menu_name = '${m}';
     SELECT @@ROWCOUNT; COMMIT;`);
   if (!n.endsWith('1')) throw new Error(`publishTestSite(${r}) inserted ${n} rows, expected 1`);
+}
+
+/** Gap: no UI links a category to a menu. Adds one more category to an autotest menu (needed for category-filter tests). */
+export function linkMenuCategory(menuName: string, categoryName: string): void {
+  const [m, c] = [must(menuName), must(categoryName)];
+  const n = sql(`INSERT t_menu_category_rel (menu_id, category_id)
+      SELECT m.menu_id, c.category_id FROM t_menu_master m, t_category_master c
+      WHERE m.menu_name = '${m}' AND c.name = '${c}'
+        AND NOT EXISTS (SELECT 1 FROM t_menu_category_rel x WHERE x.menu_id = m.menu_id AND x.category_id = c.category_id);
+    SELECT @@ROWCOUNT;`);
+  if (!['0', '1'].includes(n)) throw new Error(`linkMenuCategory inserted ${n} rows`);
 }
 
 /**

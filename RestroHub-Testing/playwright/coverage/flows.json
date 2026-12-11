@@ -71,9 +71,13 @@
   },
   {
     "id": "6.9",
-    "name": "Flow 6.9",
-    "status": "gap",
-    "tests": []
+    "name": "Public customer site and ordering",
+    "status": "covered",
+    "tests": [
+      "tests/public-ordering/menu.spec.ts",
+      "tests/public-ordering/order.spec.ts",
+      "tests/public-ordering/service.spec.ts"
+    ]
   },
   {
     "id": "6.10",

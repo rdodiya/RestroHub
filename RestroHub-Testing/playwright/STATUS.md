@@ -15,9 +15,9 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Task 7a: flow 6.5 menu, categories and food (tests/menu; 6 expected-fail findings, 3 fixme)
 - Task 7b: flow 6.6 orders, kitchen, dashboard (tests/orders)
 - Task 7c: flow 6.7 subscription gates (tests/subscription; 2 expected-fail findings)
+- Task 7d: flow 6.9 public customer site and ordering (tests/public-ordering; 10 expected-fail checks (9 findings), 2 fixme)
 
 ## Remaining
-- Task 7d: public ordering
 - Task 8: profile, branches/tables, website preview, section 5 conventions
 - Task 9: responsive, dark mode, accessibility, cross-browser
 - Task 10: reporting polish, CI, acceptance check
@@ -66,6 +66,9 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Role management form labels are not linked to their selects, and the Subscriptions assignment form has no labels at all (a11y)
 
 ## Gaps (Track B)
+- Public page search: the diner page has category tabs only, no search box (test.fixme in tests/public-ordering/menu.spec.ts)
+- Diner order status tracking: the page shows a confirmation only, no status screen (test.fixme in tests/public-ordering/order.spec.ts)
+- Reservations: no server endpoint exists (see F6.9-8); only the form checks are driven
 - Category rename, reorder and delete (with foods inside): the UI has no such controls (fixme in tests/menu/categories.spec.ts)
 - Food image upload to Cloudinary: the backend uploads, so only the form side (type/size checks, preview, cancel, failed save) is driven; the real upload is Track B
 - Owner's plan reflected after a super admin plan change: no owner screen (test.fixme in tests/superadmin/subscriptions.spec.ts)
@@ -78,3 +81,9 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - F6.7-2 medium: the gate checks subscription status = ACTIVE only; nothing sets EXPIRED and end_date is ignored, so an ended plan keeps premium templates
 - 6.7 notes: no plan = Free works (builder opens in ~2 s; the earlier "hang over 2 minutes" was not reproduced); a refused save (403 UPGRADE_REQUIRED) shows the server text, stays on the page; a premium template saved while Paid stays applied after a downgrade (only locked in the picker)
 - 6.7 DB-assisted: publishTestSite (site for the builder) and expireSubscription (UI takes months only, cannot create an expired plan)
+
+- 6.9 findings: F6.9-1 high: printed table/counter QR encodes /Restrohub/<numeric restaurant id>/..., the site is looked up by slug, so the page shows built-in demo data; F6.9-2 medium: price changed after add is charged silently (no notice); F6.9-3 high: item set unavailable after add can still be ordered (createOrder does not check availability); F6.9-5 high: Counter QR (tableNumber=0, no tableId) cannot place an order; F6.9-6 high: "Pay via UPI Now" links to the bare VPA (not a upi://pay URL, no amount); F6.9-7 low: waiter/bill requests are not limited (every tap alerts staff); F6.9-8 high: reservations "confirmed" with an invented number, server has no endpoint; F6.9-9 medium: cart drawer X is covered by the site navigation, and "Added" toasts cover the quantity buttons for ~3 s; F6.9-10 low: ServiceFAB logs a React style warning when it closes
+- F6.9-1 variant: unknown or unpublished site shows the demo restaurant (menu, Add buttons) instead of a not-found page
+- 6.9 DB-assisted: publishTestSite + linkMenuCategory (no UI links a category to a menu, no site for a new restaurant); cleanup also removes service requests and UPI links of autotest branches
+- 6.9 skipped (needs keys): real UPI apps (stops at the link, stubs.upi), WhatsApp receipt and mail
+- 6.9 note: ServiceFAB asks /restaurants/1 for the "enabled" flag, whatever the restaurant (hard-coded id 1); not asserted

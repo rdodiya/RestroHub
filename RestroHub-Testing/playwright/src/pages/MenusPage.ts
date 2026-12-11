@@ -148,6 +148,11 @@ export class MenusPage {
     await this.findFood(f.name);
   }
 
+  /** Owner side: the food card shows "Unavailable" (after Hide, or when created unavailable). */
+  async expectUnavailable(name: string) {
+    await expect(this.foodCard(name)).toContainText('Unavailable');
+  }
+
   async deleteFood(name: string) {
     this.page.once('dialog', (d) => d.accept());
     await this.foodCard(name).getByRole('button', { name: `Delete ${name}` }).click();
