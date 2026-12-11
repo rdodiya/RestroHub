@@ -31,3 +31,12 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Backend sends real mail during runs; start it with `SPRING_MAIL_HOST=smtp.example.com` to skip.
 - Login/register/forgot-password are rate-limited to 10 POSTs per minute per IP; tests queue behind `src/support/authGate.ts`.
 - 6.1 findings: F6.1-1 no return-to after login; F6.1-2 session loss redirects with no message; F6.1-3 forgot-password reveals unknown emails; F6.1-4 padded email not trimmed; F6.1-5 tokenless API calls get 403 not 401, so no auto-redirect.
+
+## Product findings (tests tagged expected-fail, not fixed)
+- F6.1-1 medium: no return-to-original-page after login
+- F6.1-2 low: session loss redirects to /login with no message
+- F6.1-3 high (security): forgot-password for unknown email reveals "No account found" (account enumeration)
+- F6.1-4 low: email with leading/trailing spaces is rejected (not trimmed)
+- F6.1-5 medium: missing token gives 403 not 401, so api.js never redirects
+- Auth endpoints allow 10 POSTs/min per IP; use `authGate()` before calling them outside page objects
+- Admin header profile button has no accessible name (a11y)
