@@ -1,3 +1,4 @@
+import { authGate } from '../support/authGate';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 // Pinned from Login.jsx / live probe: submit label is exactly "Sign In" (a Google
@@ -25,6 +26,7 @@ export class LoginPage {
     await this.page.getByPlaceholder('Enter email or username').fill(email);
     await this.page.getByPlaceholder('Enter your password').fill(password);
     if (remember) await this.page.getByRole('checkbox', { name: 'Remember me' }).check();
+    await authGate();
     await this.page.getByRole('button', { name: 'Sign In', exact: true }).click();
   }
 
@@ -38,4 +40,11 @@ export class LoginPage {
   errorMessage(): Locator {
     return this.page.getByRole('status');
   }
+
+  username() { return this.page.getByPlaceholder('Enter email or username'); }
+  password() { return this.page.getByPlaceholder('Enter your password'); }
+  submit() { return this.page.getByRole('button', { name: 'Sign In', exact: true }); }
+  /** Name flips between Show password / Hide password. */
+  passwordToggle() { return this.page.getByRole('button', { name: /^(Show|Hide) password$/ }); }
+  google() { return this.page.getByRole('button', { name: /google/i }).or(this.page.locator('iframe[src*="accounts.google.com"], [data-testid="google-login"]')); }
 }

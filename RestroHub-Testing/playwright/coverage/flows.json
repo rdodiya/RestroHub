@@ -1,9 +1,13 @@
 [
   {
     "id": "6.1",
-    "name": "Flow 6.1",
-    "status": "gap",
-    "tests": []
+    "name": "Login and session",
+    "status": "covered",
+    "tests": [
+      "tests/login-session/login.spec.ts",
+      "tests/login-session/session.spec.ts",
+      "tests/login-session/account.spec.ts"
+    ]
   },
   {
     "id": "6.2",

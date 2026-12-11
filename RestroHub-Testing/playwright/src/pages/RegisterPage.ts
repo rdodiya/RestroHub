@@ -1,3 +1,4 @@
+import { authGate } from '../support/authGate';
 import { expect, type Page } from '@playwright/test';
 
 // Pinned from Register.jsx. Labels are not linked to inputs (no htmlFor), so placeholders and,
@@ -13,6 +14,7 @@ export class RegisterPage {
     await this.page.locator('input[name="password"]').fill(u.password);
     await this.page.locator('input[name="confirmPassword"]').fill(u.password);
     await this.page.getByPlaceholder('My Awesome Restaurant').fill(u.restaurantName);
+    await authGate();
     await this.page.getByRole('button', { name: 'Sign Up', exact: true }).click();
     await expect(this.page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   }

@@ -27,6 +27,16 @@ function readTenant(name: 'tenant' | 'tenantB'): Tenant {
   return t;
 }
 
+/**
+ * Negative cases make the browser log "Failed to load resource ... 4xx" (and axios "status code 4xx"
+ * for polling calls); that is the expected consequence of the case, so drop only those entries.
+ */
+export function forgetExpected4xx(guard: string[]) {
+  for (let i = guard.length - 1; i >= 0; i--) {
+    if (/status of 4\d\d|Request failed with status code 4\d\d/.test(guard[i])) guard.splice(i, 1);
+  }
+}
+
 /** URL is not /login and no login form is visible. */
 export async function assertNoLoginRedirect(page: Page) {
   await expect(page).not.toHaveURL(/\/login/);

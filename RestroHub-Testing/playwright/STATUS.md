@@ -8,6 +8,7 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Task 3: startup checks, login page, live mode
 - Task 4: tenant bootstrap, teardown, sweep (DB-assisted where the UI has no control)
 - Task 5: shared fixtures and stubs (console guard, generic error check, nasty inputs, Google/Cloudinary/UPI stubs)
+- Task 6a: flow 6.1 login and session (tests/login-session; 5 expected-fail findings, 1 fixme)
 
 ## Remaining
 - Task 6: login/session, super admin, role visibility
@@ -28,3 +29,5 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Branch card menu button has no accessible name (a11y finding).
 - Bootstrap takes about 70 seconds per run.
 - Backend sends real mail during runs; start it with `SPRING_MAIL_HOST=smtp.example.com` to skip.
+- Login/register/forgot-password are rate-limited to 10 POSTs per minute per IP; tests queue behind `src/support/authGate.ts`.
+- 6.1 findings: F6.1-1 no return-to after login; F6.1-2 session loss redirects with no message; F6.1-3 forgot-password reveals unknown emails; F6.1-4 padded email not trimmed; F6.1-5 tokenless API calls get 403 not 401, so no auto-redirect.

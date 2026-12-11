@@ -70,3 +70,15 @@ export function countAutotestRows(): number {
     + (SELECT COUNT(*) FROM t_restaurant_master WHERE name LIKE '${p}')
     + (SELECT COUNT(*) FROM t_branch_master WHERE name LIKE '${p}');`));
 }
+
+/** Setup for lock/deactivate login tests: the UI has no control to lock or deactivate a user. */
+export function setUserFlags(email: string, f: { active?: boolean; locked?: boolean }): void {
+  if (!EMAIL.test(email)) throw new Error(`refusing non-autotest email: ${email}`);
+  const sets = [
+    f.active === undefined ? '' : `is_active=${f.active ? 1 : 0}`,
+    f.locked === undefined ? '' : `is_locked=${f.locked ? 1 : 0}`,
+  ].filter(Boolean);
+  if (!sets.length) return;
+  const n = sql(`UPDATE t_usr_master SET ${sets.join(',')} WHERE user_email='${email}'; SELECT @@ROWCOUNT;`);
+  if (n !== '1') throw new Error(`setUserFlags(${email}) updated ${n} rows, expected 1`);
+}

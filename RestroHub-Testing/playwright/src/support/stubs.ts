@@ -15,6 +15,19 @@ export const stubs = {
     await page.route(/https:\/\/accounts\.google\.com\/.*/, (r) =>
       r.fulfill({ contentType: 'application/javascript', body: '/* stubbed google gsi */' }));
   },
+  /**
+   * Fake Google Identity Services: renders a "Sign in with Google" button; a click hands
+   * `credential` to the app ('select') or does nothing ('cancel', like closing the chooser).
+   */
+  async googleSignIn(page: Page, mode: 'select' | 'cancel', credential = 'stub-credential') {
+    const body = `window.google={accounts:{id:{
+      initialize(c){window.__gsi=c},
+      renderButton(el){const b=document.createElement('button');b.type='button';b.textContent='Sign in with Google';
+        b.onclick=()=>{${mode === 'select' ? `window.__gsi.callback({credential:${JSON.stringify(credential)}})` : ''}};el.appendChild(b)},
+      prompt(){},cancel(){},disableAutoSelect(){},revoke(){}}}};`;
+    await page.route(/https:\/\/accounts\.google\.com\/.*/, (r) =>
+      r.fulfill({ contentType: 'application/javascript', body }));
+  },
   /** upi:// is a browser scheme and cannot be routed, so record attempts instead (window.__upiOpened). */
   async upi(page: Page) {
     await page.addInitScript(() => {
