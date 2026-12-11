@@ -15,10 +15,13 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Task 7a: flow 6.5 menu, categories and food (tests/menu; 6 expected-fail findings, 3 fixme)
 
 ## Remaining
-- Task 7b-7d: orders and kitchen, subscription gates, public ordering
+- Task 7c-7d: subscription gates, public ordering
 - Task 8: profile, branches/tables, website preview, section 5 conventions
 - Task 9: responsive, dark mode, accessibility, cross-browser
 - Task 10: reporting polish, CI, acceptance check
+
+## DB-assisted in 6.6
+- Orders specs insert a published site + menu-category link (no UI for either) and back-dated orders (KDS age) via src/support/db.ts; teardown removes orders, tables, sites and themes of autotest rows
 
 ## Skipped (needs keys, code only, not run against the real service)
 - Email verification link (replaced by a DB update in `src/support/db.ts`)
@@ -67,4 +70,5 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Role assignment for a non-existent user id: the form only offers existing users (test.fixme in tests/superadmin/roles.spec.ts)
 - Admin API refuses ADMIN/MANAGER/STAFF with 403 (UI side is covered: redirect and no data served)
 - Owner sees no other tenant's users: no user list screen for owners (fixme in tests/role-visibility/tenant-isolation.spec.ts)
-- STAFF sees no money fields on orders: needs an order; no UI to create one for tenant A (fixme in tests/role-visibility/permissions.spec.ts); server-side stripping is Track B
+- Server refuses order quantity 0, negative or absurd: the form has no quantity field (test.fixme in tests/orders/admin-order.spec.ts)
+- STAFF money masking is server side (covered in the UI as: no real prices shown, but see F6.6-3)
