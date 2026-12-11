@@ -139,11 +139,11 @@ Test names (each `@p0`, mark `@smoke` for the first of each group):
 - `6.3`: registration requests list/approve/reject/empty/approve-twice; role assignment per role, change, remove, duplicate, non-existent user, last-admin guard, search/filter, stat cards equal list counts; non-super-admin cannot reach the three screens.
 - `6.10`: owner A cannot see tenant B's restaurants/branches/orders/menus/users via lists, selectors, search; typing B's ids into `/admin/store/branches/<B-branchId>/tables` shows not-allowed or empty (never B's data); MANAGER/STAFF forbidden controls hidden or disabled and forced URLs refused; STAFF cannot create/edit menu items but sees kitchen/orders; role change takes effect after next login.
 
-- [ ] **Step 1:** Write the group's specs against page objects (failing because pages or behaviour are missing).
-- [ ] **Step 2:** Run `npx playwright test tests/login-session --project=chromium`. Expected: FAIL.
-- [ ] **Step 3:** Implement the missing page-object methods. A product defect (e.g. `AdminRoute` letting `ADMIN` into role-management against the PRD, `/unauthorized` rendering `NotFound`) is NOT fixed here: tag the test `@expected-fail` with the finding id and list it in the final summary.
-- [ ] **Step 4:** Run the three folders. Expected: PASS except tagged expected-fails, which must show as "expected failure" in the report.
-- [ ] **Step 5:** Commit per folder: `test(ui): login and session flows`, etc.
+- [x] **Step 1:** Write the group's specs against page objects (failing because pages or behaviour are missing).
+- [x] **Step 2:** Run `npx playwright test tests/login-session --project=chromium`. Expected: FAIL.
+- [x] **Step 3:** Implement the missing page-object methods. A product defect (e.g. `AdminRoute` letting `ADMIN` into role-management against the PRD, `/unauthorized` rendering `NotFound`) is NOT fixed here: tag the test `@expected-fail` with the finding id and list it in the final summary.
+- [x] **Step 4:** Run the three folders. Expected: PASS except tagged expected-fails, which must show as "expected failure" in the report.
+- [x] **Step 5:** Commit per folder: `test(ui): login and session flows`, etc.
 
 ### Task 7: P0 flows, menu, orders, kitchen, subscription gates, public ordering (M3, flows 6.5, 6.6, 6.7, 6.9)
 
