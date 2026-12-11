@@ -27,6 +27,7 @@ export default defineConfig({
     ['html', { outputFolder: `reports/${env.runId}/html`, open: 'never' }],
     ['junit', { outputFile: `reports/${env.runId}/junit.xml` }],
     ['json', { outputFile: `reports/${env.runId}/results.json` }],
+    ['./src/support/reporter.ts'],
   ],
   use: {
     baseURL: env.webUrl.origin,
