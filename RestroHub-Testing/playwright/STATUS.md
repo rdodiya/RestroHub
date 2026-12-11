@@ -17,6 +17,8 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Task 7c: flow 6.7 subscription gates (tests/subscription; 2 expected-fail findings)
 - Task 7d: flow 6.9 public customer site and ordering (tests/public-ordering; 10 expected-fail checks (9 findings), 2 fixme)
 
+- Task 7a-7d: menu (6.5), orders/kitchen/dashboard (6.6), subscription gates (6.7), public ordering (6.9)
+
 ## Remaining
 - Task 8: profile, branches/tables, website preview, section 5 conventions
 - Task 9: responsive, dark mode, accessibility, cross-browser
@@ -87,3 +89,11 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - 6.9 DB-assisted: publishTestSite + linkMenuCategory (no UI links a category to a menu, no site for a new restaurant); cleanup also removes service requests and UPI links of autotest branches
 - 6.9 skipped (needs keys): real UPI apps (stops at the link, stubs.upi), WhatsApp receipt and mail
 - 6.9 note: ServiceFAB asks /restaurants/1 for the "enabled" flag, whatever the restaurant (hard-coded id 1); not asserted
+
+## Product findings, task 7 (expected-fail tests, not fixed)
+- High: QR codes encode the numeric restaurant id, but the site is looked up by slug, so the QR shows demo data; unknown/unpublished sites show a fake menu (F6.9-1)
+- High: unavailable items still accepted at checkout (F6.9-3); counter QR cannot place an order (F6.9-5); UPI pay link is a bare VPA with no amount (F6.9-6); reservations form shows a fake confirmation (F6.9-8)
+- High on SQL Server: deleting a food returns 500 (F6.5-3); emoji/Arabic text stored as "?" (F6.5-4)
+- Medium: price change after add-to-cart charges the new price with no notice (F6.9-2); category lists capped at 10 (F6.5-2); no order status transition rules (F6.6-1); Average Order Value card never renders (F6.6-7); dashboard feed uses the default branch (F6.6-5); plan end date ignored by the template gate (F6.7-2)
+- Low: duplicate category names, cancelled orders hidden, staff see Rs 0, mixed money formats, raw-minute KDS ages, locked templates give no explanation, no waiter-call feedback
+- Intermittent: React duplicate-key warning on /admin/orders (F6.6-9)

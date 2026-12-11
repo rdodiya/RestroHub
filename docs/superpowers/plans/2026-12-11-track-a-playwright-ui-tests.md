@@ -155,7 +155,7 @@ Key tests (`@p0`):
 - Subscription: owner with no plan behaves as Free (website builder opens, no error page); Free picks a non-default template: upgrade message with path to plans, selection not applied; Paid can pick, downgrade re-locks (plan changes by super admin UI).
 - Public: open QR URL `/Restrohub/<restaurantName>/<branchId>?tableNumber=N` menu loads; counter `tableNumber=0` disables waiter call; invalid table, unknown branch, unpublished site show a friendly page; search/filter/cart; place order with name+mobile only; double-tap submit gives one order; offline during submit shows error then succeeds on retry; item made unavailable between add and submit; service request sent once; UPI link renders and invalid VPA shows an error (stub).
 
-- [ ] **Step 1:** Write each folder's specs; **Step 2:** run, expect FAIL; **Step 3:** implement page objects; **Step 4:** run, expect PASS (expected-fails shown as such); **Step 5:** commit per folder.
+- [x] **Step 1:** Write each folder's specs; **Step 2:** run, expect FAIL; **Step 3:** implement page objects; **Step 4:** run, expect PASS (expected-fails shown as such); **Step 5:** commit per folder.
 
 ### Task 8: Edge-case packs per flow (M4, flows 6.2, 6.4, 6.8 and section 5 conventions)
 
