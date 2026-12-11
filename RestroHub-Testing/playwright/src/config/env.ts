@@ -25,7 +25,15 @@ export class EnvError extends Error {
 
 const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
 const list = (v?: string) => (v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-const bool = (v?: string) => ['1', 'true', 'yes'].includes((v ?? '').trim().toLowerCase());
+// empty/undefined -> fallback; anything other than true/false/1/0 is recorded as a problem
+function bool(name: string, v: string | undefined, fallback: boolean, p: string[]): boolean {
+  const t = (v ?? '').trim().toLowerCase();
+  if (!t) return fallback;
+  if (['true', '1'].includes(t)) return true;
+  if (['false', '0'].includes(t)) return false;
+  p.push(`${name} must be true, false, 1 or 0`);
+  return fallback;
+}
 
 function genPassword(): string {
   const pick = (s: string) => s[randomInt(s.length)];
@@ -45,7 +53,7 @@ export function loadEnv(raw: NodeJS.ProcessEnv): Env {
   if (!saEmail) p.push('RH_SA_EMAIL is required');
   if (!saPassword) p.push('RH_SA_PASSWORD is required');
 
-  const allowedHosts = list(raw.RH_ALLOWED_HOSTS);
+  const allowedHosts = list(raw.RH_ALLOWED_HOSTS).map((h) => h.toLowerCase());
   let webUrl: URL | undefined;
   if (!raw.RH_WEB_URL) p.push('RH_WEB_URL is required');
   else {
@@ -62,7 +70,7 @@ export function loadEnv(raw: NodeJS.ProcessEnv): Env {
   const suite = (raw.RH_SUITE?.trim() || 'smoke') as Suite;
   if (!['smoke', 'regression', 'full'].includes(suite)) p.push('RH_SUITE must be smoke, regression or full');
 
-  const browsers = (list(raw.RH_BROWSERS).length ? list(raw.RH_BROWSERS) : ['chromium']) as Browser[];
+  const browsers = [...new Set(list(raw.RH_BROWSERS).length ? list(raw.RH_BROWSERS) : ['chromium'])] as Browser[];
   if (browsers.some((b) => !['chromium', 'firefox', 'webkit'].includes(b))) {
     p.push('RH_BROWSERS must be a comma list of chromium, firefox, webkit');
   }
@@ -70,19 +78,22 @@ export function loadEnv(raw: NodeJS.ProcessEnv): Env {
   const runId = raw.RH_RUN_ID?.trim() || genRunId();
   if (!/^[a-z0-9]{8}$/.test(runId)) p.push('RH_RUN_ID must match [a-z0-9]{8}');
 
+  const isLocal = !!webUrl && LOCAL.has(webUrl.hostname);
+  const allowWrites = bool('RH_ALLOW_WRITES', raw.RH_ALLOW_WRITES, isLocal, p);
+  const live = bool('RH_LIVE', raw.RH_LIVE, false, p);
+
   if (p.length || !webUrl) throw new EnvError(p);
 
-  const isLocal = LOCAL.has(webUrl.hostname);
   return {
     saEmail,
     saPassword,
     webUrl,
     suite,
     browsers,
-    allowWrites: raw.RH_ALLOW_WRITES?.trim() ? bool(raw.RH_ALLOW_WRITES) : isLocal,
+    allowWrites,
     testUserPassword: raw.RH_TEST_USER_PASSWORD || genPassword(),
     allowedHosts,
     runId,
-    live: bool(raw.RH_LIVE),
+    live,
   };
 }

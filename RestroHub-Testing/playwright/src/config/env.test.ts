@@ -38,3 +38,15 @@ test('generated password is strong', () => {
   const p = loadEnv(base).testUserPassword;
   assert.ok(p.length >= 12 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /\d/.test(p) && /[^A-Za-z0-9]/.test(p));
 });
+test('allowed hosts are lowercased', () => {
+  assert.doesNotThrow(() => loadEnv({ ...base, RH_WEB_URL: 'https://example.com', RH_ALLOWED_HOSTS: 'Example.COM' }));
+});
+test('bad boolean throws, empty uses default', () => {
+  assert.throws(() => loadEnv({ ...base, RH_ALLOW_WRITES: 'maybe' }), /RH_ALLOW_WRITES/);
+  assert.throws(() => loadEnv({ ...base, RH_LIVE: 'yes' }), /RH_LIVE/);
+  assert.equal(loadEnv({ ...base, RH_ALLOW_WRITES: '' }).allowWrites, true);
+  assert.equal(loadEnv({ ...base, RH_ALLOW_WRITES: '0' }).allowWrites, false);
+});
+test('browsers deduped', () => {
+  assert.deepEqual(loadEnv({ ...base, RH_BROWSERS: 'chromium,chromium,firefox' }).browsers, ['chromium', 'firefox']);
+});

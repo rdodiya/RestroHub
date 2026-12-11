@@ -14,6 +14,8 @@ try {
 }
 // share run id with workers so all processes agree
 process.env.RH_RUN_ID = env.runId;
+// generated password must be identical in every worker; never printed
+process.env.RH_TEST_USER_PASSWORD = env.testUserPassword;
 
 const grep = { smoke: /@smoke/, regression: /@smoke|@regression/, full: undefined }[env.suite];
 
@@ -33,7 +35,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'setup', testMatch: 'tests/setup/*.setup.ts' },
+    { name: 'setup', testMatch: 'tests/setup/*.setup.ts', grep: /.*/ },
     ...env.browsers.map((b) => ({
       name: b,
       use: { browserName: b },
