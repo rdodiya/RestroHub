@@ -31,4 +31,23 @@ export class WebsitePage {
   async save() {
     await this.page.getByRole('button', { name: 'Save Changes' }).click();
   }
+
+  // ---- live preview (WebsitePreview.jsx): an iframe of /Restrohub/<slug>/<branchId>?preview=1 ----
+  iframe() { return this.page.locator('iframe[title="Restaurant website preview"]'); }
+  /** The address text in the fake browser bar above the iframe. */
+  addressBar() { return this.page.locator('div.truncate.font-mono'); }
+  device(name: 'Desktop' | 'Tablet' | 'Mobile') { return this.page.getByRole('button', { name }); }
+  viewportBadge() { return this.page.getByText(/^Viewport: /); }
+  reload() { return this.page.getByRole('button', { name: /Reload/ }); }
+  openLiveSite() { return this.page.getByRole('link', { name: /Open Live Site/ }); }
+  async iframeWidth(): Promise<number> { return (await this.iframe().boundingBox())!.width; }
+
+  /** The preview as a Frame (same locator API as a Page, so CustomerMenuPage can drive it). */
+  async frame(): Promise<Page> {
+    await expect(this.iframe()).toBeVisible();
+    const handle = await this.iframe().elementHandle();
+    const frame = (await handle!.contentFrame())!;
+    await frame.waitForLoadState('load');
+    return frame as unknown as Page;
+  }
 }

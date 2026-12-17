@@ -77,9 +77,18 @@
   },
   {
     "id": "6.8",
-    "name": "Flow 6.8",
-    "status": "gap",
-    "tests": []
+    "name": "Website builder live preview",
+    "status": "covered",
+    "tests": [
+      "tests/website-preview/preview.spec.ts",
+      "tests/website-preview/slug.spec.ts"
+    ],
+    "gaps": [
+      "Publish/unpublish: no UI control (is_published is never read or written by the frontend)",
+      "Unsaved-changes prompt: the builder has none (no beforeunload or router blocker)",
+      "Slug for names with spaces/apostrophes/unicode/symbols-only and the unknown-slug fallback: written in slug.spec.ts but test.fixme (unverified, builder stayed blank with a stubbed name lookup)",
+      "Section nav scroll and logo click: written in preview.spec.ts but test.fixme (unverified, timed out in the first run)"
+    ]
   },
   {
     "id": "6.9",

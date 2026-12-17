@@ -23,7 +23,7 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Task 7a-7d: menu (6.5), orders/kitchen/dashboard (6.6), subscription gates (6.7), public ordering (6.9)
 
 ## Remaining
-- Task 8: profile, branches/tables, website preview, section 5 conventions
+- Task 8d: section 5 conventions (tests/conventions)
 - Task 9: responsive, dark mode, accessibility, cross-browser
 - Task 10: reporting polish, CI, acceptance check
 
@@ -117,3 +117,14 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Tasks 8a (tests/profile) and 8b (tests/branches-tables) are written and committed but their final edits have NOT been run twice in a row, and `npm run sweep` has not been run after them.
 - To verify once the backend is healthy: `RH_SUITE=full npx playwright test tests/profile tests/branches-tables --workers=2` (twice), then `npm run sweep`.
 - Findings so far: F6.2-1..3, F6.4-1..6 (header branch selector lists only the first 10 branches is the most important).
+
+## Flow 6.8 website preview (tests/website-preview)
+- The preview is an iframe of /Restrohub/<slug>/<branchId>?preview=1; the public page ignores ?preview=1, so the preview cart is the normal diner cart. Specs reuse the tenant A site published by tests/public-ordering (ensureSite); the iframe is driven through a Frame cast to Page (WebsitePage.frame()).
+- Slug cases (spaces, apostrophe, padded, symbols, accents, emoji) stub GET /secure/api/v1/users/fetchRestaurantId and check the address bar and iframe src; the rule is trim, lowercase, runs of non a-z0-9 to "-", strip edge hyphens ("Kashi's Cafe" gives kashi-s-cafe, the code comment says kashis-cafe).
+- F6.8-1 low: the diner cart is React state only; reloading the preview (or the page) empties it (test.fail)
+- F6.8-2 low (unverified, from reading SiteContext.fetchSlug; test is fixme): a restaurant name with no a-z/0-9 (symbols only, or only non-Latin letters) gives an empty slug; the id fallback runs only when there is no name, so the preview shows "Save your website details to see a preview" (not run). Accented names lose their letters (Café Münch gives caf-m-nch), which can collide.
+- Gaps (test.fixme): publish/unpublish has no UI (is_published is DB-only); no unsaved-changes prompt in the builder.
+- A slug with no published site renders the built-in demo restaurant in the preview (F6.9-1); the admin console logs the failed lookup (allowed in these specs).
+- UNVERIFIED: tests/website-preview/slug.spec.ts is test.fixme. With fetchRestaurantId stubbed to a name that has no published site, the admin builder stayed blank for 30 s in the first run (cause not investigated: possibly the 404 site lookup, possibly the stub). Next step: stub the /sites/<slug>/config call too, or sign up a real restaurant with an awkward name, then drop .fixme and confirm F6.8-2.
+- UNVERIFIED too: preview.spec.ts section-link scroll and logo-click tests are test.fixme; both hit the 90 s test timeout in the first full run (machine was slow, 8 min run; the Contact nav link click inside the iframe is the suspect, .first() may pick a hidden link). Written against Navigation.jsx (nav links are #hero/#about/#menu/#gallery/#reservations/#contact; logo click scrolls to top and preventDefault).
+- Run record: first full run 10 passed, others timed out as above; a second consecutive green run was NOT completed (time limit).
