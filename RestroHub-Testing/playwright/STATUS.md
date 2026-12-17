@@ -22,10 +22,27 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 
 - Task 7a-7d: menu (6.5), orders/kitchen/dashboard (6.6), subscription gates (6.7), public ordering (6.9)
 
-## Remaining
-- Task 8d: section 5 conventions (tests/conventions)
-- Task 9: responsive, dark mode, accessibility, cross-browser
-- Task 10: reporting polish, CI, acceptance check
+- Task 8c: flow 6.8 website preview (tests/website-preview; 8 pass, 1 expected-fail, 11 fixme). PARTLY VERIFIED: the last edit (two tests turned into fixme) was not re-run, and two green runs in a row were not achieved
+
+## Resume here (stopped by time limit, 2026-12-17 21:30 IST)
+Next, in order:
+1. Finish 8c: debug the fixme'd slug cases, unknown-slug fallback, section-nav scroll and logo click in tests/website-preview (see the 6.8 section below), then 2 green runs + `npm run sweep`.
+2. Verify 8a and 8b: `RH_SUITE=full npx playwright test tests/profile tests/branches-tables --workers=2` twice, then `npm run sweep`.
+3. Task 8d: section 5 conventions (tests/conventions).
+4. Task 9: responsive, dark mode, accessibility, cross-browser.
+5. Task 10: reporting polish, CI, acceptance check (`verify:acceptance`), and a README for this folder.
+Commit and push after every task (`git push origin feature/track-a-playwright-ui`).
+
+## How to run Track A locally (SQL Server dev profile)
+Work in the worktree `D:\projects\Restroly\.worktrees\track-a-ui` (branch `feature/track-a-playwright-ui`).
+Needs SQL Server on localhost:1433 (db `testDb`, `sqlcmd` on PATH) and JDK 21.
+1. Backend (from `RestroHub/`, Windows cmd): `set "JAVA_HOME=<path to JDK 21>"` and `set SPRING_MAIL_HOST=smtp.example.com` (stops real mail during runs), then `.\gradlew.bat bootRun`. Wait for "Started RestaurantApplication". Health: `http://localhost:8181/restroly/actuator/health`.
+2. Frontend (from `RestroHub-FrontEnd/`): `npm install` once, then `set "VITE_API_BASE_URL=http://localhost:8181/restroly"` and `npx vite --port 3000 --strictPort`. Keep the quotes: a trailing space in the value turns the API URL into `/restroly%20/...` and every login fails with "Invalid username or password". Port 3000 must be free.
+3. Suite (from `RestroHub-Testing/playwright/`): `npm install` once and `npx playwright install chromium`. Copy `.env.example` to `.env` (git-ignored) and set `RH_SA_EMAIL`, `RH_SA_PASSWORD` (the dev seed super admin from `scripts/db/01_seed_users*.sql`), `RH_WEB_URL=http://localhost:3000`, and `DB_PASSWORD` for the DB-assisted steps. Never commit `.env`.
+4. Run: `npx playwright test tests/smoke --project=chromium` (about 1.5 min, includes the ~70 s tenant bootstrap), or `RH_SUITE=full npx playwright test tests/<folder> --project=chromium`. Reports go to `reports/<runid>/`. Headed and watchable: `RH_LIVE=1`.
+5. Leftovers after a crashed run: `npm run sweep`.
+6. Login/register/forgot-password allow 10 POSTs a minute per IP; the suite queues behind `src/support/authGate.ts`, so do not run several suites in parallel.
+Last known result: `tests/smoke` 4/4 passed (2026-12-17), teardown clean.
 
 ## DB-assisted in 6.6
 - Orders specs insert a published site + menu-category link (no UI for either) and back-dated orders (KDS age) via src/support/db.ts; teardown removes orders, tables, sites and themes of autotest rows
