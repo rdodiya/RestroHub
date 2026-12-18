@@ -54,7 +54,7 @@ public class Menu {
   @Column(name = "day_of_week", length = 100)
   private String dayOfWeek;
 
-  @OneToOne
+  @ManyToOne
   @JoinColumn(name = "branch_id")
   private Branch branch;
 }
