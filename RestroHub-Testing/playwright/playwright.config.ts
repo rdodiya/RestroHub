@@ -24,6 +24,7 @@ const grep = { smoke: /@smoke/, regression: /@smoke|@regression/, full: undefine
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: '**/_selfcheck/**', // seeded failure for verify:acceptance, run with playwright.selfcheck.config.ts
   globalSetup: './src/support/globalSetup.ts',
   globalTeardown: './src/support/globalTeardown.ts',
   workers: env.live ? 1 : undefined,

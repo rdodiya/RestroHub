@@ -6,7 +6,8 @@
   "scripts": {
     "test:unit": "tsx --test \"src/**/*.test.ts\"",
     "test": "playwright test",
-    "sweep": "tsx src/support/sweep.ts"
+    "sweep": "tsx src/support/sweep.ts",
+    "verify:acceptance": "tsx src/support/verifyAcceptance.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
