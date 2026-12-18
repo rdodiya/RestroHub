@@ -1,0 +1,173 @@
+[
+  {
+    "id": "6.1",
+    "name": "Login and session",
+    "status": "covered",
+    "tests": [
+      "tests/login-session/login.spec.ts",
+      "tests/login-session/session.spec.ts",
+      "tests/login-session/account.spec.ts"
+    ]
+  },
+  {
+    "id": "6.2",
+    "name": "Profile and change password",
+    "status": "covered",
+    "tests": [
+      "tests/profile/profile.spec.ts",
+      "tests/profile/password.spec.ts"
+    ]
+  },
+  {
+    "id": "6.3",
+    "name": "Super admin area",
+    "status": "covered",
+    "tests": [
+      "tests/superadmin/registrations.spec.ts",
+      "tests/superadmin/roles.spec.ts",
+      "tests/superadmin/subscriptions.spec.ts",
+      "tests/superadmin/access.spec.ts"
+    ]
+  },
+  {
+    "id": "6.4",
+    "name": "Restaurant, branches and tables",
+    "status": "covered",
+    "tests": [
+      "tests/branches-tables/branches.spec.ts",
+      "tests/branches-tables/tables.spec.ts",
+      "tests/branches-tables/selector.spec.ts"
+    ],
+    "gaps": [
+      "Branch deactivate/restore: no UI control (only soft delete)",
+      "Bulk table add: no UI",
+      "Free-plan caps on branches/tables: no limit exists in the product"
+    ]
+  },
+  {
+    "id": "6.5",
+    "name": "Menu, categories and food",
+    "status": "covered",
+    "tests": [
+      "tests/menu/menus.spec.ts",
+      "tests/menu/categories.spec.ts",
+      "tests/menu/foods.spec.ts"
+    ]
+  },
+  {
+    "id": "6.6",
+    "name": "Orders, kitchen and dashboard",
+    "status": "covered",
+    "tests": [
+      "tests/orders/admin-order.spec.ts",
+      "tests/orders/lifecycle.spec.ts",
+      "tests/orders/board.spec.ts",
+      "tests/orders/kds.spec.ts",
+      "tests/orders/dashboard.spec.ts",
+      "tests/orders/live.spec.ts"
+    ]
+  },
+  {
+    "id": "6.7",
+    "name": "Subscription, plans and upgrade gates",
+    "status": "covered",
+    "tests": [
+      "tests/subscription/website-plans.spec.ts"
+    ]
+  },
+  {
+    "id": "6.8",
+    "name": "Website builder live preview",
+    "status": "covered",
+    "tests": [
+      "tests/website-preview/preview.spec.ts",
+      "tests/website-preview/slug.spec.ts"
+    ],
+    "gaps": [
+      "Publish/unpublish: no UI control (is_published is never read or written by the frontend)",
+      "Unsaved-changes prompt: the builder has none (no beforeunload or router blocker)",
+      "Slug for names with spaces/apostrophes/unicode/symbols-only and the unknown-slug fallback: written in slug.spec.ts but test.fixme (unverified, builder stayed blank with a stubbed name lookup)",
+      "Section nav scroll and logo click: written in preview.spec.ts but test.fixme (unverified, timed out in the first run)"
+    ]
+  },
+  {
+    "id": "6.9",
+    "name": "Public customer site and ordering",
+    "status": "covered",
+    "tests": [
+      "tests/public-ordering/menu.spec.ts",
+      "tests/public-ordering/order.spec.ts",
+      "tests/public-ordering/service.spec.ts"
+    ]
+  },
+  {
+    "id": "6.10",
+    "name": "Cross-tenant and role visibility",
+    "status": "covered",
+    "tests": [
+      "tests/role-visibility/tenant-isolation.spec.ts",
+      "tests/role-visibility/permissions.spec.ts",
+      "tests/role-visibility/role-change.spec.ts"
+    ]
+  },
+  {
+    "id": "6.11",
+    "name": "Responsive layout",
+    "status": "covered",
+    "tests": [
+      "tests/responsive/responsive.spec.ts"
+    ],
+    "gaps": [
+      "Swipe scrolling of tabs and chip rows not automated",
+      "Sticky header covering the focused element not automated"
+    ]
+  },
+  {
+    "id": "6.12",
+    "name": "Dark mode",
+    "status": "covered",
+    "tests": [
+      "tests/theme/theme.spec.ts"
+    ],
+    "gaps": [
+      "Screenshot comparison covers the login page only"
+    ]
+  },
+  {
+    "id": "6.13",
+    "name": "Accessibility",
+    "status": "covered",
+    "tests": [
+      "tests/a11y/axe.spec.ts",
+      "tests/a11y/keyboard.spec.ts"
+    ],
+    "gaps": [
+      "Keyboard-only runs of menu create and custom order not automated",
+      "Customer site (public QR page) not scanned by axe"
+    ]
+  },
+  {
+    "id": "6.14",
+    "name": "Browser and environment robustness",
+    "status": "covered",
+    "tests": [
+      "tests/robustness/robustness.spec.ts"
+    ],
+    "gaps": [
+      "Slow 3G needs a production build (test.fixme against the dev server)",
+      "Firefox, WebKit, Pixel 7 and iPhone 14 run the @smoke set via RH_BROWSERS / RH_MOBILE=1; not run in this session"
+    ]
+  },
+  {
+    "id": "5",
+    "name": "Section 5 conventions (create forms)",
+    "status": "covered",
+    "tests": [
+      "tests/conventions/forms.spec.ts"
+    ],
+    "gaps": [
+      "Menu, category, food, custom order and registration forms: double-submit, nasty text and offline cases live in their own flow folders, not in tests/conventions",
+      "Second tab and slow-network variants not automated"
+    ]
+  }
+]

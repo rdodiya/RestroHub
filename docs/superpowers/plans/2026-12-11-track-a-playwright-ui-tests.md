@@ -70,11 +70,11 @@ Tasks map to TESTING-PRD section 10 milestones 1-5 and 7 (Track A part). Milesto
 **Interfaces:**
 - Produces: `loadEnv(raw: NodeJS.ProcessEnv): Env` where `Env = { saEmail; saPassword; webUrl: URL; suite: 'smoke'|'regression'|'full'; browsers: ('chromium'|'firefox'|'webkit')[]; allowWrites: boolean; testUserPassword: string; allowedHosts: string[]; runId: string; live: boolean }`. Throws `EnvError` with the list of problems (all problems at once, never echoing secret values).
 
-- [ ] **Step 1: Write failing tests** in `env.test.ts` (Node `node --test` via `tsx`): missing `RH_SA_EMAIL` throws and message names the var but not any value; `RH_WEB_URL=https://example.com` without `RH_ALLOWED_HOSTS` throws "host not allowed"; `http://localhost:3001` passes; `allowWrites` defaults true on localhost, false elsewhere even when allowed host; `RH_SUITE=bogus` throws; `runId` matches `/^[a-z0-9]{8}$/`; `testUserPassword` generated when absent and satisfies upper+lower+digit+symbol, length >= 12.
-- [ ] **Step 2:** Run `npx tsx --test src/config/env.test.ts`. Expected: FAIL (module missing).
-- [ ] **Step 3:** Implement `loadEnv` in `src/config/env.ts` with plain TypeScript (no zod). Add `npm i -D @playwright/test @axe-core/playwright dotenv tsx typescript` and `npx playwright install` per `RH_BROWSERS`. `playwright.config.ts` reads `loadEnv`, defines projects `setup` (testMatch `tests/setup/*.setup.ts`) and one project per browser depending on `setup`, `reporter` list (html, junit, json into `reports/<runid>/`), `retries: process.env.CI ? 1 : 0`, `trace: 'retain-on-failure'`, `video: 'retain-on-failure'`, `screenshot: 'only-on-failure'`, `grep` built from `RH_SUITE` (smoke: `@smoke`; regression: `@smoke|@regression`; full: all).
-- [ ] **Step 4:** Run the same command. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(testing): playwright skeleton and env validation`.
+- [x] **Step 1: Write failing tests** in `env.test.ts` (Node `node --test` via `tsx`): missing `RH_SA_EMAIL` throws and message names the var but not any value; `RH_WEB_URL=https://example.com` without `RH_ALLOWED_HOSTS` throws "host not allowed"; `http://localhost:3001` passes; `allowWrites` defaults true on localhost, false elsewhere even when allowed host; `RH_SUITE=bogus` throws; `runId` matches `/^[a-z0-9]{8}$/`; `testUserPassword` generated when absent and satisfies upper+lower+digit+symbol, length >= 12.
+- [x] **Step 2:** Run `npx tsx --test src/config/env.test.ts`. Expected: FAIL (module missing).
+- [x] **Step 3:** Implement `loadEnv` in `src/config/env.ts` with plain TypeScript (no zod). Add `npm i -D @playwright/test @axe-core/playwright dotenv tsx typescript` and `npx playwright install` per `RH_BROWSERS`. `playwright.config.ts` reads `loadEnv`, defines projects `setup` (testMatch `tests/setup/*.setup.ts`) and one project per browser depending on `setup`, `reporter` list (html, junit, json into `reports/<runid>/`), `retries: process.env.CI ? 1 : 0`, `trace: 'retain-on-failure'`, `video: 'retain-on-failure'`, `screenshot: 'only-on-failure'`, `grep` built from `RH_SUITE` (smoke: `@smoke`; regression: `@smoke|@regression`; full: all).
+- [x] **Step 4:** Run the same command. Expected: PASS.
+- [x] **Step 5:** Commit `feat(testing): playwright skeleton and env validation`.
 
 ### Task 2: Redaction and report plumbing (M1)
 
@@ -83,11 +83,11 @@ Tasks map to TESTING-PRD section 10 milestones 1-5 and 7 (Track A part). Milesto
 **Interfaces:**
 - Produces: `redact(input: string, secrets: string[]): string` replacing each secret and any JWT-shaped token (`eyJ...\.....\.....`) and `Authorization: Bearer ...` with `[REDACTED]`. `reporter.ts` default-exports a Playwright `Reporter` that writes `reports/<runid>/findings.json` (`{ test, flow, priority, severity, step, area: 'frontend'|'backend' }`) and `coverage.md` from `coverage/flows.json`.
 
-- [ ] **Step 1: Write failing tests:** `redact('pw=Hunter2!x', ['Hunter2!x'])` has no `Hunter2`; a JWT string and `Bearer abc.def.ghi` are masked; empty secrets array does not throw; a secret that is a regex metacharacter string (`a+b(`) is still masked.
-- [ ] **Step 2:** Run `npx tsx --test src/config/redact.test.ts`. Expected: FAIL.
-- [ ] **Step 3:** Implement `redact` (escape secrets before building the regex). Reporter: severity from priority tag (`@p0` Critical/High, `@p1` Medium, `@p2` Low); area `backend` if the failing step's last observed response status >= 500, else `frontend`. Post-run, scrub `reports/<runid>` text files (html, json, xml) with `redact`; videos/traces cannot be scrubbed so the login page object must type the password via `fill` only and tests for login use the `@sensitive` tag which sets `trace: 'off', video: 'off'` for that file.
-- [ ] **Step 4:** Run tests. Expected: PASS. Add a review-focus test later in Task 4 for the full report scan.
-- [ ] **Step 5:** Commit `feat(testing): redaction and findings reporter`.
+- [x] **Step 1: Write failing tests:** `redact('pw=Hunter2!x', ['Hunter2!x'])` has no `Hunter2`; a JWT string and `Bearer abc.def.ghi` are masked; empty secrets array does not throw; a secret that is a regex metacharacter string (`a+b(`) is still masked.
+- [x] **Step 2:** Run `npx tsx --test src/config/redact.test.ts`. Expected: FAIL.
+- [x] **Step 3:** Implement `redact` (escape secrets before building the regex). Reporter: severity from priority tag (`@p0` Critical/High, `@p1` Medium, `@p2` Low); area `backend` if the failing step's last observed response status >= 500, else `frontend`. Post-run, scrub `reports/<runid>` text files (html, json, xml) with `redact`; videos/traces cannot be scrubbed so the login page object must type the password via `fill` only and tests for login use the `@sensitive` tag which sets `trace: 'off', video: 'off'` for that file.
+- [x] **Step 4:** Run tests. Expected: PASS. Add a review-focus test later in Task 4 for the full report scan.
+- [x] **Step 5:** Commit `feat(testing): redaction and findings reporter`.
 
 ### Task 3: Startup checks, super admin login, live mode (M1)
 
@@ -97,11 +97,11 @@ Tasks map to TESTING-PRD section 10 milestones 1-5 and 7 (Track A part). Milesto
 - Consumes: `loadEnv` (Task 1).
 - Produces: `LoginPage` with `goto()`, `login(email, password)`, `expectLoggedInAs(role)`, `errorMessage(): Locator`. `live.ts`: `liveStep(page, label)` that, when `RH_LIVE=1`, logs the label and awaits `page.pause()` only if `RH_LIVE_PAUSE=1`; config adds `headless:false, launchOptions.slowMo = 250` when `RH_LIVE=1` and forces `workers: 1`.
 
-- [ ] **Step 1: Write failing test** `superadmin-login.spec.ts` tagged `@smoke @p0 @sensitive`: logs in with env creds, expects URL `/admin/dashboard` (or the admin area) and a visible role-based nav landmark; a second test enters a wrong password and expects an inline message while URL stays `/login`.
-- [ ] **Step 2:** Run `npx playwright test tests/smoke --project=chromium`. Expected: FAIL (no LoginPage yet).
-- [ ] **Step 3:** Implement `LoginPage` using `getByPlaceholder('Enter email or username')`, `getByPlaceholder('Enter your password')`, `getByRole('button', { name: /sign in|login/i })` (confirm the exact button label in `Login.jsx` while implementing). `globalSetup` calls `loadEnv`, probes `RH_WEB_URL` with a plain HTTP GET (reachability only, not an app assertion), exits with a clear message otherwise. Live mode: if `RH_SA_EMAIL`/`RH_SA_PASSWORD` are absent and `RH_LIVE=1` and stdin is a TTY, prompt once (password not echoed) and keep in memory only.
-- [ ] **Step 4:** Run with local app up. Expected: PASS; `reports/<runid>/index.html` exists.
-- [ ] **Step 5:** Commit `feat(testing): startup checks, login page object, live mode`.
+- [x] **Step 1: Write failing test** `superadmin-login.spec.ts` tagged `@smoke @p0 @sensitive`: logs in with env creds, expects URL `/admin/dashboard` (or the admin area) and a visible role-based nav landmark; a second test enters a wrong password and expects an inline message while URL stays `/login`.
+- [x] **Step 2:** Run `npx playwright test tests/smoke --project=chromium`. Expected: FAIL (no LoginPage yet).
+- [x] **Step 3:** Implement `LoginPage` using `getByPlaceholder('Enter email or username')`, `getByPlaceholder('Enter your password')`, `getByRole('button', { name: /sign in|login/i })` (confirm the exact button label in `Login.jsx` while implementing). `globalSetup` calls `loadEnv`, probes `RH_WEB_URL` with a plain HTTP GET (reachability only, not an app assertion), exits with a clear message otherwise. Live mode: if `RH_SA_EMAIL`/`RH_SA_PASSWORD` are absent and `RH_LIVE=1` and stdin is a TTY, prompt once (password not echoed) and keep in memory only.
+- [x] **Step 4:** Run with local app up. Expected: PASS; `reports/<runid>/index.html` exists.
+- [x] **Step 5:** Commit `feat(testing): startup checks, login page object, live mode`.
 
 ### Task 4: Bootstrap tenant and users through the UI, plus cleanup (M2)
 
@@ -111,11 +111,11 @@ Tasks map to TESTING-PRD section 10 milestones 1-5 and 7 (Track A part). Milesto
 - Produces: fixtures `asRole(role: 'SUPER_ADMIN'|'ADMIN'|'MANAGER'|'STAFF'): Promise<Page>` using `.auth/<role>.json`; `tenant: { restaurantName; branchName; branchId; slug; users: Record<Role,{email;password}> }` written to `.auth/tenant.json`; a second tenant `tenantB` (owner only) for isolation tests.
 - Flow (document the real UI order while implementing, then freeze it): create users through `/register` (+ approve in `/admin/registration-requests` as super admin) -> create restaurant/branch via the super admin screens -> link user+restaurant+branch+role in `/admin/role-management` -> log in as each actor and save state. Names `autotest-<runid>-<role>@...` (use a reserved non-deliverable domain, e.g. `example.test`).
 
-- [ ] **Step 1: Write failing test:** setup project asserts each of the four actors can log in and lands on a role-appropriate page; teardown test (`tests/setup/cleanup.check.spec.ts`, `@smoke`) asserts after `sweep` zero `autotest-` rows remain in registrations, roles and branches lists.
-- [ ] **Step 2:** Run `npx playwright test --project=setup`. Expected: FAIL.
-- [ ] **Step 3:** Implement page objects and bootstrap; teardown deactivates/deletes through the UI in reverse order and tolerates already-missing items; `sweep` filters list search by `autotest-` and removes everything matching (never anything else).
-- [ ] **Step 4:** Run twice in a row, then `npm run sweep`. Expected: both runs PASS with no manual cleanup; sweep reports 0 leftovers. Also add the secrets-scan test (Review Focus 1): after a run, grep `reports/` and `.auth/` text for the password value; expect 0 hits outside `.auth` JWTs, and `.auth` is git-ignored (`git check-ignore .auth/x`).
-- [ ] **Step 5:** Commit `feat(testing): UI bootstrap, teardown and sweep`.
+- [x] **Step 1: Write failing test:** setup project asserts each of the four actors can log in and lands on a role-appropriate page; teardown test (`tests/setup/cleanup.check.spec.ts`, `@smoke`) asserts after `sweep` zero `autotest-` rows remain in registrations, roles and branches lists.
+- [x] **Step 2:** Run `npx playwright test --project=setup`. Expected: FAIL.
+- [x] **Step 3:** Implement page objects and bootstrap; teardown deactivates/deletes through the UI in reverse order and tolerates already-missing items; `sweep` filters list search by `autotest-` and removes everything matching (never anything else).
+- [x] **Step 4:** Run twice in a row, then `npm run sweep`. Expected: both runs PASS with no manual cleanup; sweep reports 0 leftovers. Also add the secrets-scan test (Review Focus 1): after a run, grep `reports/` and `.auth/` text for the password value; expect 0 hits outside `.auth` JWTs, and `.auth` is git-ignored (`git check-ignore .auth/x`).
+- [x] **Step 5:** Commit `feat(testing): UI bootstrap, teardown and sweep`.
 
 ### Task 5: Shared fixtures: console guard, no-login-redirect, nasty data, stubs (M3 prerequisite)
 
@@ -124,11 +124,11 @@ Tasks map to TESTING-PRD section 10 milestones 1-5 and 7 (Track A part). Milesto
 **Interfaces:**
 - Produces: auto fixture `consoleGuard` failing a test on `console.error`/`pageerror`/unhandled rejection unless message matches an allow-list in `src/support/allowlist.ts`; `assertNoLoginRedirect(page)` (URL not `/login`, no login form visible); `expectGenericError(page)` (asserts text "Something went wrong. Please try again." and absence of `Exception`, `at com.`, `stack`); `nasty: string[]` (`<script>alert(1)</script>`, `' OR 1=1 --`, `"quoted"`, emoji, RTL text, 300-char string, whitespace-only); `stubs.cloudinary(page)`, `stubs.googleOAuth(page)`, `stubs.upi(page)` via `page.route`.
 
-- [ ] **Step 1: Write failing tests:** a tiny spec against `/login` that injects a `console.error` and expects the guard to fail it (use `test.fail()`), and one that renders each `nasty` string into the login email field and asserts no `dialog` event fires.
-- [ ] **Step 2:** Run. Expected: FAIL.
-- [ ] **Step 3:** Implement. Allow-list starts empty; every entry needs a comment with a reason.
-- [ ] **Step 4:** Run. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(testing): shared fixtures and stubs`.
+- [x] **Step 1: Write failing tests:** a tiny spec against `/login` that injects a `console.error` and expects the guard to fail it (use `test.fail()`), and one that renders each `nasty` string into the login email field and asserts no `dialog` event fires.
+- [x] **Step 2:** Run. Expected: FAIL.
+- [x] **Step 3:** Implement. Allow-list starts empty; every entry needs a comment with a reason.
+- [x] **Step 4:** Run. Expected: PASS.
+- [x] **Step 5:** Commit `feat(testing): shared fixtures and stubs`.
 
 ### Task 6: P0 flows, login/session and role visibility (M3, flows 6.1, 6.3, 6.10)
 
@@ -139,11 +139,11 @@ Test names (each `@p0`, mark `@smoke` for the first of each group):
 - `6.3`: registration requests list/approve/reject/empty/approve-twice; role assignment per role, change, remove, duplicate, non-existent user, last-admin guard, search/filter, stat cards equal list counts; non-super-admin cannot reach the three screens.
 - `6.10`: owner A cannot see tenant B's restaurants/branches/orders/menus/users via lists, selectors, search; typing B's ids into `/admin/store/branches/<B-branchId>/tables` shows not-allowed or empty (never B's data); MANAGER/STAFF forbidden controls hidden or disabled and forced URLs refused; STAFF cannot create/edit menu items but sees kitchen/orders; role change takes effect after next login.
 
-- [ ] **Step 1:** Write the group's specs against page objects (failing because pages or behaviour are missing).
-- [ ] **Step 2:** Run `npx playwright test tests/login-session --project=chromium`. Expected: FAIL.
-- [ ] **Step 3:** Implement the missing page-object methods. A product defect (e.g. `AdminRoute` letting `ADMIN` into role-management against the PRD, `/unauthorized` rendering `NotFound`) is NOT fixed here: tag the test `@expected-fail` with the finding id and list it in the final summary.
-- [ ] **Step 4:** Run the three folders. Expected: PASS except tagged expected-fails, which must show as "expected failure" in the report.
-- [ ] **Step 5:** Commit per folder: `test(ui): login and session flows`, etc.
+- [x] **Step 1:** Write the group's specs against page objects (failing because pages or behaviour are missing).
+- [x] **Step 2:** Run `npx playwright test tests/login-session --project=chromium`. Expected: FAIL.
+- [x] **Step 3:** Implement the missing page-object methods. A product defect (e.g. `AdminRoute` letting `ADMIN` into role-management against the PRD, `/unauthorized` rendering `NotFound`) is NOT fixed here: tag the test `@expected-fail` with the finding id and list it in the final summary.
+- [x] **Step 4:** Run the three folders. Expected: PASS except tagged expected-fails, which must show as "expected failure" in the report.
+- [x] **Step 5:** Commit per folder: `test(ui): login and session flows`, etc.
 
 ### Task 7: P0 flows, menu, orders, kitchen, subscription gates, public ordering (M3, flows 6.5, 6.6, 6.7, 6.9)
 
@@ -155,7 +155,7 @@ Key tests (`@p0`):
 - Subscription: owner with no plan behaves as Free (website builder opens, no error page); Free picks a non-default template: upgrade message with path to plans, selection not applied; Paid can pick, downgrade re-locks (plan changes by super admin UI).
 - Public: open QR URL `/Restrohub/<restaurantName>/<branchId>?tableNumber=N` menu loads; counter `tableNumber=0` disables waiter call; invalid table, unknown branch, unpublished site show a friendly page; search/filter/cart; place order with name+mobile only; double-tap submit gives one order; offline during submit shows error then succeeds on retry; item made unavailable between add and submit; service request sent once; UPI link renders and invalid VPA shows an error (stub).
 
-- [ ] **Step 1:** Write each folder's specs; **Step 2:** run, expect FAIL; **Step 3:** implement page objects; **Step 4:** run, expect PASS (expected-fails shown as such); **Step 5:** commit per folder.
+- [x] **Step 1:** Write each folder's specs; **Step 2:** run, expect FAIL; **Step 3:** implement page objects; **Step 4:** run, expect PASS (expected-fails shown as such); **Step 5:** commit per folder.
 
 ### Task 8: Edge-case packs per flow (M4, flows 6.2, 6.4, 6.8 and section 5 conventions)
 
