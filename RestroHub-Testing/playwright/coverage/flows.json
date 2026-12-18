@@ -112,27 +112,51 @@
   },
   {
     "id": "6.11",
-    "name": "Flow 6.11",
-    "status": "gap",
-    "tests": []
+    "name": "Responsive layout",
+    "status": "covered",
+    "tests": [
+      "tests/responsive/responsive.spec.ts"
+    ],
+    "gaps": [
+      "Swipe scrolling of tabs and chip rows not automated",
+      "Sticky header covering the focused element not automated"
+    ]
   },
   {
     "id": "6.12",
-    "name": "Flow 6.12",
-    "status": "gap",
-    "tests": []
+    "name": "Dark mode",
+    "status": "covered",
+    "tests": [
+      "tests/theme/theme.spec.ts"
+    ],
+    "gaps": [
+      "Screenshot comparison covers the login page only"
+    ]
   },
   {
     "id": "6.13",
-    "name": "Flow 6.13",
-    "status": "gap",
-    "tests": []
+    "name": "Accessibility",
+    "status": "covered",
+    "tests": [
+      "tests/a11y/axe.spec.ts",
+      "tests/a11y/keyboard.spec.ts"
+    ],
+    "gaps": [
+      "Keyboard-only runs of menu create and custom order not automated",
+      "Customer site (public QR page) not scanned by axe"
+    ]
   },
   {
     "id": "6.14",
-    "name": "Flow 6.14",
-    "status": "gap",
-    "tests": []
+    "name": "Browser and environment robustness",
+    "status": "covered",
+    "tests": [
+      "tests/robustness/robustness.spec.ts"
+    ],
+    "gaps": [
+      "Slow 3G needs a production build (test.fixme against the dev server)",
+      "Firefox, WebKit, Pixel 7 and iPhone 14 run the @smoke set via RH_BROWSERS / RH_MOBILE=1; not run in this session"
+    ]
   },
   {
     "id": "5",

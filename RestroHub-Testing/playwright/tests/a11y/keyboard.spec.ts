@@ -1,10 +1,10 @@
-import { test, expect } from '../../src/support/fixtures';
+import { test, expect, forgetExpected4xx } from '../../src/support/fixtures';
 import { BranchesPage } from '../../src/pages/BranchesPage';
 import { openPage } from '../../src/support/settle';
 
 // Flow 6.13, keyboard only. Wrong credentials are used on purpose, so no real secret is typed.
 test.describe('keyboard @p1 @regression @flow-6.13', () => {
-  test('login can be completed with Tab and Enter, and focus is visible', async ({ page }) => {
+  test('login can be completed with Tab and Enter, and focus is visible', async ({ page, consoleGuard }) => {
     await openPage(page, '/login');
     const user = page.getByPlaceholder('Enter email or username');
     const pass = page.getByPlaceholder('Enter your password');
@@ -22,6 +22,7 @@ test.describe('keyboard @p1 @regression @flow-6.13', () => {
     await page.keyboard.press('Enter');
     await sent;
     await expect(page).toHaveURL(/\/login/);
+    forgetExpected4xx(consoleGuard); // the wrong password is answered with 401
   });
 
   test('the add-branch dialog closes on Escape and returns focus to its button', async ({ asRole }) => {
@@ -31,7 +32,7 @@ test.describe('keyboard @p1 @regression @flow-6.13', () => {
     const trigger = page.getByRole('button', { name: 'Add Branch' }).first();
     await trigger.focus();
     await page.keyboard.press('Enter');
-    await expect(b.dialog()).toBeVisible();
+    await expect(b.dialog().locator('form')).toBeVisible(); // the dialog wrapper itself has no size
     // focus is inside the dialog, and stays there after several tabs
     for (let i = 0; i < 12; i++) await page.keyboard.press('Tab');
     expect(await page.evaluate(() => !!document.activeElement?.closest('[role=dialog]')), 'focus escaped the dialog').toBe(true);
@@ -40,12 +41,16 @@ test.describe('keyboard @p1 @regression @flow-6.13', () => {
     await expect(trigger).toBeFocused();
   });
 
-  test('form errors are announced (role alert or aria-live)', async ({ asRole }) => {
+  test('form errors are announced (role alert or aria-live) @expected-fail', async ({ asRole }) => {
+    // F6.13-5 medium: the inline "required" messages are plain text, not role=alert / aria-live, so a
+    // screen reader user gets no feedback after pressing submit on an empty form.
+    test.fail(true, 'F6.13-5: form validation errors are not announced to assistive technology');
     const page = await asRole('ADMIN');
     const b = new BranchesPage(page);
     await b.goto();
     await b.openAdd();
     await b.submitButton().click();
+    await expect(b.dialog().getByText('Branch name is required')).toBeVisible(); // the error does appear
     await expect(page.locator('[role=alert], [aria-live]:not([aria-live=off])').filter({ hasText: /\S/ }).first()).toBeVisible();
   });
 });

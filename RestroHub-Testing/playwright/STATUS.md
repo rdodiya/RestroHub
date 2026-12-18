@@ -27,6 +27,17 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 - Task 8 verified 2026-12-18: tests/profile, tests/branches-tables, tests/website-preview green (68 passed, 17 skipped/fixme) after fixing the profile Overview branch-count check (test bug: it counted soft-deleted cards)
 - Task 8d: section 5 conventions on the branch and table create forms (tests/conventions; 12 pass: double-click, refresh mid-form, aborted request then retry, back/forward, whitespace-only, nasty text)
 
+- Task 9: flows 6.11-6.14 (tests/responsive, theme, a11y, robustness). Chromium only run; 31 a11y checks pass with the known violations as expected failures. Phone projects (`pixel7`, `iphone14`) exist behind `RH_MOBILE=1`, and Firefox/WebKit via `RH_BROWSERS`; they were NOT run
+  - F6.11-1 low: inline links ("Sign Up" on /login, "View All" on the dashboard) and the "Remember me" checkbox are under 44px on a phone (expected-fail)
+  - F6.13-1 critical: icon buttons with no accessible name (register password eye, header profile, menu card, branch card, profile avatar)
+  - F6.13-2 critical: header branch select has no accessible name on every admin page; website builder has 9 unnamed selects and 19 unlabelled colour inputs
+  - F6.13-3 serious: low contrast (admin sidebar captions in both themes; dark login button; dark register/forgot captions)
+  - F6.13-4 serious: landing cards are buttons containing interactive content; preview iframe aria-prohibited-attr
+  - F6.13-5 medium: form validation messages are not announced (no role=alert / aria-live)
+  - F6.14-1 medium: blocked localStorage gives a blank page (ThemeContext reads it with no try/catch)
+  - Slow 3G is test.fixme: the Vite dev server serves too many modules; needs a production build
+  - Theme screenshot baselines are written on first run to a git-ignored `*-snapshots/` folder (first run in a new checkout writes them and passes the second time)
+
 ## Resume here (stopped by time limit, 2026-12-17 21:30 IST)
 Next, in order:
 1. Finish 8c: debug the fixme'd slug cases, unknown-slug fallback, section-nav scroll and logo click in tests/website-preview (see the 6.8 section below), then 2 green runs + `npm run sweep`.
