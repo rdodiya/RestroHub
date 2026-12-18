@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 import 'dotenv/config';
 import { loadEnv, EnvError } from './src/config/env';
 import { promptMissingCreds } from './src/support/live';
@@ -50,5 +50,12 @@ export default defineConfig({
       use: { browserName: b },
       dependencies: ['setup'],
     })),
+    // phone browsers run the @smoke set only; opt in with RH_MOBILE=1 (they would otherwise double every run)
+    ...(process.env.RH_MOBILE === '1'
+      ? [
+          { name: 'pixel7', use: { ...devices['Pixel 7'] }, grep: /@smoke/, dependencies: ['setup'] },
+          { name: 'iphone14', use: { ...devices['iPhone 14'] }, grep: /@smoke/, dependencies: ['setup'] },
+        ]
+      : []),
   ],
 });

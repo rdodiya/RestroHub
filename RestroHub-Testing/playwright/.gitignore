@@ -3,3 +3,4 @@
 reports/
 test-results/
 node_modules/
+*-snapshots/
