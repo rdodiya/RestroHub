@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "RestroHub-Testing/api-jmeter/reports/api/20261210-192814/dashboard/index.html"
+        ],
+        "createdAt": "2026-12-10T14:00:20.551Z",
+        "reason": "assistant: JMeter-generated HTML dashboard in git-ignored reports/, third-party output not project UI"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "RestroHub-Testing/api-jmeter/reports/api/20261210-192814/dashboard/index.html"
+        ],
+        "createdAt": "2026-12-10T14:00:20.817Z",
+        "reason": "assistant: JMeter-generated HTML dashboard in git-ignored reports/, third-party output not project UI"
+      }
+    ]
+  }
+}

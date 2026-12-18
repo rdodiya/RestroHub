@@ -11,6 +11,9 @@ import {
   Calendar,
   Star,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import api from '@services/common/api';
+import { useBranch } from '@context/BranchContext';
 
 const ProfileSidebar = ({ profile, activeSection, onSectionChange }) => {
   const navItems = [
@@ -19,10 +22,22 @@ const ProfileSidebar = ({ profile, activeSection, onSectionChange }) => {
     { id: 'security', label: 'Security', icon: Shield },
   ];
 
+  // Overview shows live numbers from /dashboard/stats (was hardcoded '-' placeholders).
+  const { effectiveBranchId } = useBranch();
+  const [live, setLive] = useState(null);
+
+  useEffect(() => {
+    if (!effectiveBranchId) return;
+    api
+      .get('/secure/api/v1/dashboard/stats', { params: { branchId: effectiveBranchId } })
+      .then((res) => setLive(res.data || {}))
+      .catch(() => setLive(null)); // keep '-' if the user's role cannot read stats
+  }, [effectiveBranchId]);
+
   const stats = [
-    { label: 'Total Orders', value: profile.totalOrders || '-' },
-    { label: 'Revenue', value: profile.totalRevenue || '-' },
-    { label: 'Rating', value: profile.rating || '-' },
+    { label: "Today's Orders", value: live?.todaysOrders ?? '-' },
+    { label: 'Pending', value: live?.pendingOrders ?? '-' },
+    { label: 'Active Tables', value: live?.activeTables ?? '-' },
     { label: 'Branches', value: profile.branches || '-' },
   ];
 

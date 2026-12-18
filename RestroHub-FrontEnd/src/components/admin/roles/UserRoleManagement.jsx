@@ -192,10 +192,10 @@ const UserRoleManagement = () => {
       </div>
 
       {/* STATS ROW */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5">
         {/* Card 1 */}
         <div
-          className={`p-5 rounded-xl border flex items-center gap-4 shadow-sm ${
+          className={`p-3 sm:p-5 rounded-xl border flex items-center gap-3 sm:gap-4 shadow-sm ${
             isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
           }`}
         >
@@ -216,7 +216,7 @@ const UserRoleManagement = () => {
 
         {/* Card 2 */}
         <div
-          className={`p-5 rounded-xl border flex items-center gap-4 shadow-sm ${
+          className={`p-3 sm:p-5 rounded-xl border flex items-center gap-3 sm:gap-4 shadow-sm ${
             isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
           }`}
         >
@@ -237,7 +237,7 @@ const UserRoleManagement = () => {
 
         {/* Card 3 */}
         <div
-          className={`p-5 rounded-xl border flex items-center gap-4 shadow-sm ${
+          className={`p-3 sm:p-5 rounded-xl border flex items-center gap-3 sm:gap-4 shadow-sm ${
             isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
           }`}
         >

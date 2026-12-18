@@ -1,0 +1,10 @@
+name,body,expected
+wrong password,"{""username"":""nobody@restroly.test"",""password"":""WrongPass#1""}",^401$
+unknown user,"{""username"":""ghost.user@restroly.test"",""password"":""Whatever#123""}",^401$
+empty object,"{}",^400$
+blank fields,"{""username"":"""",""password"":""""}",^400$
+username too short,"{""username"":""ab"",""password"":""secret1""}",^400$
+malformed json,"{""username"":",^400$
+sql-like username,"{""username"":""' OR '1'='1"",""password"":""secret123""}",^(400|401)$
+script-like username,"{""username"":""<script>alert(1)</script>"",""password"":""secret123""}",^(400|401)$
+oversize password,"{""username"":""nobody@restroly.test"",""password"":""aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa""}",^400$

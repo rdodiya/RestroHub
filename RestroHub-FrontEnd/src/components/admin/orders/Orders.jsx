@@ -23,7 +23,7 @@ import OrdersGrid from './orderComponents/OrdersGrid';
 import OrderHistoryModal from './OrderHistoryModal';
 import { useBranch } from '@context/BranchContext';
 import useOrderStream from '@hooks/useOrderStream';
-import api from '@services/common/api';
+import api, { getApiErrorMessage } from '@services/common/api';
 
 const initialOrderState = {
   branchId: null,
@@ -318,10 +318,7 @@ const Orders = () => {
       setTimeout(() => setSuccessMessage(''), 4000);
     } catch (err) {
       console.error('Failed to create order:', err.response?.data || err);
-      setErrorMessage(
-        err.response?.data?.message ||
-          'Failed to create order. Please check the values and try again.'
-      );
+      setErrorMessage(getApiErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }

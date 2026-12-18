@@ -14,7 +14,7 @@ import {
   CalendarRange,
 } from 'lucide-react';
 import { Dialog } from '@headlessui/react';
-import api from '@services/common/api';
+import api, { getApiErrorMessage } from '@services/common/api';
 import toast from 'react-hot-toast';
 import { useBranch } from '@context/BranchContext';
 
@@ -162,11 +162,8 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
       onClose();
     } catch (err) {
       console.error('Failed to save menu:', err.response?.data || err);
-      toast.error('Failed to save menu');
-      const message =
-        err.response?.data?.message ||
-        err.response?.data?.error ||
-        'Failed to save menu. Please try again.';
+      const message = getApiErrorMessage(err);
+      toast.error(message);
       setError(message);
     } finally {
       setSubmitting(false);

@@ -52,12 +52,12 @@ const TablesHeader = ({ branchId, onAddTable, onGenerateCounterQR, totalTables =
       </div>
 
       {/* Right */}
-      <div className="flex gap-2 sm:gap-3 pl-12 sm:pl-0">
+      <div className="flex gap-2 sm:gap-3">
         <button
           onClick={handleDownload}
           disabled={downloading}
           className="
-            inline-flex items-center gap-2 rounded-lg
+            inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg
             border border-gray-200 bg-white px-3 py-2 sm:px-4 sm:py-2.5
             text-sm font-medium text-gray-700
             hover:bg-gray-50 transition-colors
@@ -74,7 +74,7 @@ const TablesHeader = ({ branchId, onAddTable, onGenerateCounterQR, totalTables =
         <button
           onClick={onGenerateCounterQR}
           className="
-            inline-flex items-center gap-2 rounded-lg
+            inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg
             border border-gray-200 bg-white px-3 py-2 sm:px-4 sm:py-2.5
             text-sm font-medium text-gray-700
             hover:bg-gray-50 transition-colors
@@ -85,7 +85,7 @@ const TablesHeader = ({ branchId, onAddTable, onGenerateCounterQR, totalTables =
         <button
           onClick={onAddTable}
           className="
-            inline-flex items-center gap-2 rounded-lg
+            inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg
             bg-blue-50 px-3 py-2 sm:px-4 sm:py-2.5
             text-sm font-medium text-blue-700
             border border-blue-200

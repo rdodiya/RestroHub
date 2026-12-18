@@ -38,7 +38,12 @@ api.interceptors.response.use(
   (error) => {
     if (isGuardedRequest(error.config)) consumeTurnstileToken(SPAM_MODE, window);
     if (error.response?.status === 401) {
-      if (!error.config?.url?.includes('/public/')) {
+      // Log out only when the session is really gone (empty body or "Authentication required").
+      // Any other 401 carries a specific message (e.g. wrong current password) and is shown to the
+      // user instead of silently sending them to /login.
+      const msg = error.response?.data?.message;
+      const sessionLost = !msg || /^Authentication required/i.test(msg);
+      if (sessionLost && !error.config?.url?.includes('/public/')) {
         clearAuthSession();
         window.location.href = '/login';
       }
@@ -47,5 +52,14 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+export const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again.';
+
+/** One user-facing message for any failed API call: server message for 4xx, generic otherwise. */
+export const getApiErrorMessage = (error) => {
+  const status = error?.response?.status;
+  const msg = error?.response?.data?.message;
+  return status && status < 500 && msg ? msg : GENERIC_ERROR_MESSAGE;
+};
 
 export default api;

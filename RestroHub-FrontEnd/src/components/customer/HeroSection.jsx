@@ -7,85 +7,88 @@ import { useSiteData } from '@context/SiteContext.jsx';
 // ============================================
 
 const HeroSection = () => {
-    const { siteData } = useSiteData();
+  const { siteData } = useSiteData();
 
-    if (!siteData) return null;
+  if (!siteData) return null;
 
-    const { hero, navigation } = siteData;
+  const { hero, navigation } = siteData;
 
-    const title0 = Array.isArray(hero.title)
-        ? hero.title[0]
-        : typeof hero.title === 'string'
-            ? hero.title.split(' ')[0]
-            : 'Taste The';
+  const title0 = Array.isArray(hero.title)
+    ? hero.title[0]
+    : typeof hero.title === 'string'
+      ? hero.title.split(' ')[0]
+      : 'Taste The';
 
-    const title1 = Array.isArray(hero.title)
-        ? hero.title[1] || ''
-        : typeof hero.title === 'string'
-            ? hero.title.split(' ').slice(1).join(' ')
-            : 'Difference';
+  const title1 = Array.isArray(hero.title)
+    ? hero.title[1] || ''
+    : typeof hero.title === 'string'
+      ? hero.title.split(' ').slice(1).join(' ')
+      : 'Difference';
 
-    return (
-        <section
-            className="hero hero-bg"
-            style={{
-                backgroundImage: `
+  return (
+    <section
+      id="hero"
+      className="hero hero-bg"
+      style={{
+        backgroundImage: `
                 linear-gradient(
                     rgba(0,0,0,0.65),
                     rgba(0,0,0,0.75)
                 ),
                 url('${hero.backgroundImage || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4'}')
-            `}}
+            `,
+      }}
+    >
+      <div className="hero-content">
+        {/* Established Tag */}
+        {navigation?.established && (
+          <p className="hero-established animate-pulse">{navigation.established}</p>
+        )}
+
+        {/* Title */}
+        <h1 className="hero-title font-heading">
+          {title0}
+          {title1 && (
+            <>
+              <br />
+              <span className="text-stroke">{title1}</span>
+            </>
+          )}
+        </h1>
+
+        {/* Tagline */}
+        {navigation?.tagline && <p className="hero-tagline">{navigation.tagline}</p>}
+
+        {/* CTA Buttons */}
+        <div className="hero-cta">
+          {hero.ctaPrimary?.label && (
+            <a href={hero.ctaPrimary.href || '#menu'} className="btn btn-primary">
+              {hero.ctaPrimary.label}
+            </a>
+          )}
+          {hero.ctaSecondary?.label && (
+            <a href={hero.ctaSecondary.href || '#reservations'} className="btn btn-outline">
+              {hero.ctaSecondary.label}
+            </a>
+          )}
+        </div>
+      </div>
+
+      {/* Scroll Indicator */}
+      <div className="hero-scroll animate-bounce">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
         >
-            <div className="hero-content">
-                {/* Established Tag */}
-                {navigation?.established && (
-                    <p className="hero-established animate-pulse">
-                        {navigation.established}
-                    </p>
-                )}
+          <path d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+      </div>
 
-                {/* Title */}
-                <h1 className="hero-title font-heading">
-                    {title0}
-                    {title1 && (
-                        <>
-                            <br />
-                            <span className="text-stroke">{title1}</span>
-                        </>
-                    )}
-                </h1>
-
-                {/* Tagline */}
-                {navigation?.tagline && (
-                    <p className="hero-tagline">
-                        {navigation.tagline}
-                    </p>
-                )}
-
-                {/* CTA Buttons */}
-                <div className="hero-cta">
-                    {hero.ctaPrimary?.label && (
-                        <a href={hero.ctaPrimary.href || '#menu'} className="btn btn-primary">
-                            {hero.ctaPrimary.label}
-                        </a>
-                    )}
-                    {hero.ctaSecondary?.label && (
-                        <a href={hero.ctaSecondary.href || '#reservations'} className="btn btn-outline">
-                            {hero.ctaSecondary.label}
-                        </a>
-                    )}
-                </div>
-            </div>
-
-            {/* Scroll Indicator */}
-            <div className="hero-scroll animate-bounce">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                </svg>
-            </div>
-
-            <style>{`
+      <style>{`
                 .hero {
                     min-height: 100vh;
                     display: flex;
@@ -207,8 +210,8 @@ const HeroSection = () => {
                     stroke: var(--color-primary);
                 }
             `}</style>
-        </section>
-    );
+    </section>
+  );
 };
 
 export default HeroSection;

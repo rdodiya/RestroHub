@@ -573,8 +573,8 @@ public class UserServiceImpl implements UserService {
             .orElseThrow(() -> new UserNotFoundException("User not found with email: " + email));
 
     if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
-      throw new org.springframework.security.authentication.BadCredentialsException(
-          "Current password is incorrect");
+      // 400, not 401: a 401 makes the frontend treat the session as expired and log the user out.
+      throw new com.restroly.qrmenu.exception.BusinessException("Current password is incorrect");
     }
 
     user.setPassword(passwordEncoder.encode(request.getNewPassword()));

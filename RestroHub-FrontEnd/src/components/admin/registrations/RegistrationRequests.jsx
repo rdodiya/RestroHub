@@ -71,8 +71,8 @@ export default function RegistrationRequests() {
   };
 
   return (
-    <div className="p-4 sm:p-6">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="sm:p-6">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             Registration Requests
@@ -83,7 +83,7 @@ export default function RegistrationRequests() {
         </div>
         <button
           onClick={load}
-          className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+          className="flex shrink-0 items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
         >
           <RefreshCw size={16} /> Refresh
         </button>

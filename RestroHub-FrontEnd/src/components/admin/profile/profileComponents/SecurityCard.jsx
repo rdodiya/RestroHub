@@ -3,6 +3,46 @@ import { Shield, Save, Loader2, Eye, EyeOff, AlertCircle, Check } from 'lucide-r
 import profileService from '../../../../services/user/profileService';
 import toast from 'react-hot-toast';
 
+// Defined at module level: declaring it inside SecurityCard remounted the input on every
+// keystroke, so it lost focus after each character.
+const inputClass = `
+  w-full rounded-lg border bg-white
+  pl-4 pr-12 py-2.5 text-sm text-gray-900 placeholder-gray-400
+  outline-none transition-all
+  focus:border-blue-300 focus:ring-2 focus:ring-blue-100
+`;
+
+const PasswordField = ({ label, value, field, show, setShow, error, onChange }) => (
+  <div>
+    <label className="mb-1.5 block text-sm font-medium text-gray-800">{label}</label>
+    <div className="relative">
+      <input
+        type={show ? 'text' : 'password'}
+        value={value}
+        onChange={(e) => onChange(field, e.target.value)}
+        className={`${inputClass} ${error ? 'border-red-300' : 'border-gray-200'}`}
+        placeholder="••••••••"
+        required
+        aria-required="true"
+        aria-invalid={error ? 'true' : 'false'}
+        aria-describedby={error ? `err-${field}` : undefined}
+      />
+      <button
+        type="button"
+        onClick={() => setShow(!show)}
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+      >
+        {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
+    </div>
+    {error && (
+      <p id={`err-${field}`} className="mt-1 flex items-center gap-1 text-xs text-red-600">
+        <AlertCircle className="h-3 w-3" /> {error}
+      </p>
+    )}
+  </div>
+);
+
 const SecurityCard = () => {
   const [saving, setSaving] = useState(false);
   const [showCurrent, setShowCurrent] = useState(false);
@@ -17,6 +57,11 @@ const SecurityCard = () => {
   });
 
   const [errors, setErrors] = useState({});
+
+  const handleFieldChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
 
   const validate = () => {
     const errs = {};
@@ -50,54 +95,14 @@ const SecurityCard = () => {
       setTimeout(() => setSuccess(false), 4000);
     } catch (err) {
       console.error('Password update failed:', err.response?.data || err);
-      const msg = err.response?.data?.message || err.response?.data?.error || 'Current password is incorrect';
+      const msg =
+        err.response?.data?.message || err.response?.data?.error || 'Current password is incorrect';
       setErrors({ currentPassword: msg });
       toast.error(msg);
     } finally {
       setSaving(false);
     }
   };
-
-  const inputClass = `
-    w-full rounded-lg border bg-white
-    pl-4 pr-12 py-2.5 text-sm text-gray-900 placeholder-gray-400
-    outline-none transition-all
-    focus:border-blue-300 focus:ring-2 focus:ring-blue-100
-  `;
-
-  const PasswordField = ({ label, value, field, show, setShow, error }) => (
-    <div>
-      <label className="mb-1.5 block text-sm font-medium text-gray-800">{label}</label>
-      <div className="relative">
-        <input
-          type={show ? 'text' : 'password'}
-          value={value}
-          onChange={(e) => {
-            setFormData((prev) => ({ ...prev, [field]: e.target.value }));
-            setErrors((prev) => ({ ...prev, [field]: undefined }));
-          }}
-          className={`${inputClass} ${error ? 'border-red-300' : 'border-gray-200'}`}
-          placeholder="••••••••"
-          required
-          aria-required="true"
-          aria-invalid={error ? 'true' : 'false'}
-          aria-describedby={error ? `err-${field}` : undefined}
-        />
-        <button
-          type="button"
-          onClick={() => setShow(!show)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-        >
-          {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-        </button>
-      </div>
-      {error && (
-        <p id={`err-${field}`} className="mt-1 flex items-center gap-1 text-xs text-red-600">
-          <AlertCircle className="h-3 w-3" /> {error}
-        </p>
-      )}
-    </div>
-  );
 
   // Password strength
   const getStrength = (pw) => {
@@ -121,12 +126,8 @@ const SecurityCard = () => {
           <Shield className="h-5 w-5 text-blue-600" />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 sm:text-base">
-            Change Password
-          </h3>
-          <p className="text-xs text-gray-500">
-            Update your password to keep your account secure
-          </p>
+          <h3 className="text-sm font-semibold text-gray-900 sm:text-base">Change Password</h3>
+          <p className="text-xs text-gray-500">Update your password to keep your account secure</p>
         </div>
       </div>
 
@@ -134,9 +135,7 @@ const SecurityCard = () => {
       {success && (
         <div className="mx-4 mt-4 flex items-center gap-2 rounded-lg bg-green-50 p-3 sm:mx-6">
           <Check className="h-4 w-4 text-green-600" />
-          <span className="text-sm font-medium text-green-700">
-            Password updated successfully!
-          </span>
+          <span className="text-sm font-medium text-green-700">Password updated successfully!</span>
         </div>
       )}
 
@@ -150,6 +149,7 @@ const SecurityCard = () => {
             show={showCurrent}
             setShow={setShowCurrent}
             error={errors.currentPassword}
+            onChange={handleFieldChange}
           />
 
           <PasswordField
@@ -159,6 +159,7 @@ const SecurityCard = () => {
             show={showNew}
             setShow={setShowNew}
             error={errors.newPassword}
+            onChange={handleFieldChange}
           />
 
           {/* Strength Indicator */}
@@ -187,13 +188,14 @@ const SecurityCard = () => {
             show={showConfirm}
             setShow={setShowConfirm}
             error={errors.confirmPassword}
+            onChange={handleFieldChange}
           />
 
           {/* Info */}
           <div className="rounded-lg border border-blue-100 bg-blue-50 p-3">
             <p className="text-xs leading-relaxed text-blue-700">
-              <strong>Requirements:</strong> Minimum 8 characters, with at least
-              one uppercase letter, one number, and one special character.
+              <strong>Requirements:</strong> Minimum 8 characters, with at least one uppercase
+              letter, one number, and one special character.
             </p>
           </div>
         </div>
