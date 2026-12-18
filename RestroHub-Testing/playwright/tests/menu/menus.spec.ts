@@ -1,11 +1,19 @@
 import { test, expect, assertNoLoginRedirect } from '../../src/support/fixtures';
 import { MenusPage } from '../../src/pages/MenusPage';
+import { BranchesPage } from '../../src/pages/BranchesPage';
 import { tag, forgetRefusedSave } from './shared';
 
 // Flow 6.5, Menus tab. One menu per branch (unique key), so every test works on its own fresh
 // branch created by the owner in the UI; teardown soft-deletes the branches and the DB step removes
 // the menus (src/support/db.ts).
 test.describe('menus @p0 @flow-6.5', () => {
+  // Each test leaves one active branch behind; the header selector and branch pages list only 10
+  // (F6.4-6), so remove this file's branches (the menus stay until the DB cleanup in teardown).
+  test.afterEach(async ({ asRole }) => {
+    test.setTimeout(240_000);
+    await new BranchesPage(await asRole('ADMIN')).deleteAll(new RegExp(`autotest-${process.env.RH_RUN_ID}-br-menu`));
+  });
+
   test('owner creates, edits and deletes a menu @smoke', async ({ asRole }) => {
     const page = await asRole('ADMIN');
     const menus = new MenusPage(page);

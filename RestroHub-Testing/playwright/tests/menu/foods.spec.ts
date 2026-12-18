@@ -2,6 +2,7 @@ import { test, expect, assertNoLoginRedirect } from '../../src/support/fixtures'
 import { MenusPage } from '../../src/pages/MenusPage';
 import { stubs } from '../../src/support/stubs';
 import { tag, createSharedCategory, forgetRefusedSave } from './shared';
+import { deleteCategoriesByLabel } from '../../src/support/db';
 
 // Flow 6.5, food items. All tests share one category created in beforeAll (see shared.ts).
 // Foods are found by their unique name through the search box (the catalog is shared, F6.10-1).
@@ -12,6 +13,8 @@ test.describe('food items @p0 @flow-6.5', () => {
   test.beforeAll(async ({ browser, baseURL }) => {
     await createSharedCategory(browser, baseURL, CAT);
   });
+  // see categories.spec.ts: keep page 0 of the shared category list free for the other specs' catalogs
+  test.afterAll(() => { deleteCategoriesByLabel(process.env.RH_RUN_ID!, 'food-'); });
 
 
   async function open(asRole: (r: 'ADMIN') => Promise<import('@playwright/test').Page>) {

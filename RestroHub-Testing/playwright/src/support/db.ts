@@ -84,6 +84,27 @@ export function deleteAutotestRows(runId?: string): { users: number; restaurants
   return { users, restaurants, branches, menus, categories, foods, orders, tables };
 }
 
+/**
+ * Mid-run hygiene: the category list loads only page 0 (10 rows by name, shared by all restaurants, F6.5-2),
+ * so a spec that makes many categories pushes the catalog categories of later specs off the page.
+ * Removes this run's categories whose label starts with `labelPrefix` (e.g. "cat-"), their foods and menu links.
+ */
+export function deleteCategoriesByLabel(runId: string, labelPrefix: string): number {
+  if (!RUN.test(runId) || !/^[a-z0-9-]+$/.test(labelPrefix)) throw new Error('bad run id or label prefix');
+  const p = `autotest-${runId}-${labelPrefix}%`;
+  return Number(sql(`SET XACT_ABORT ON; BEGIN TRAN;
+    DECLARE @c TABLE (id bigint); INSERT @c SELECT category_id FROM t_category_master WHERE name LIKE '${p}';
+    DECLARE @f TABLE (id bigint); INSERT @f SELECT food_id FROM t_food_master WHERE category_id IN (SELECT id FROM @c);
+    DELETE FROM t_order_detail WHERE food_id IN (SELECT id FROM @f);
+    DELETE FROM t_order_items WHERE food_id IN (SELECT id FROM @f);
+    DELETE FROM t_menu_category_rel WHERE category_id IN (SELECT id FROM @c);
+    DELETE FROM t_rel_menu_cat WHERE category_id IN (SELECT id FROM @c);
+    DELETE FROM t_food_master WHERE food_id IN (SELECT id FROM @f);
+    DELETE FROM t_category_master WHERE category_id IN (SELECT id FROM @c);
+    COMMIT;
+    SELECT COUNT(*) FROM @c;`));
+}
+
 /** Remaining autotest users + restaurants + branches (any run). */
 export function countAutotestRows(): number {
   const p = like();

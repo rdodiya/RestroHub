@@ -1,10 +1,14 @@
 import { test, expect, assertNoLoginRedirect } from '../../src/support/fixtures';
 import { MenusPage } from '../../src/pages/MenusPage';
 import { tag, forgetRefusedSave } from './shared';
+import { deleteCategoriesByLabel } from '../../src/support/db';
 
 // Flow 6.5, categories. The UI can only ADD categories (no rename, reorder or delete control), and
 // the sidebar lists the first 10 by name, so this file creates at most 5 categories.
 test.describe('categories @p0 @flow-6.5', () => {
+  // categories cannot be deleted in the UI and the lists show only page 0 (F6.5-2): drop this file's
+  // categories so they do not push the catalog categories of the orders/public/subscription specs off it
+  test.afterAll(() => { deleteCategoriesByLabel(process.env.RH_RUN_ID!, 'cat-'); });
   test('add a category with a description @smoke', async ({ asRole }) => {
     const page = await asRole('ADMIN');
     const menus = new MenusPage(page);

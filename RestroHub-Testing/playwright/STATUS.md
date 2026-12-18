@@ -44,11 +44,17 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
   - F6.6-10 medium: with 2+ branches, "Create New Order" places the order on the restaurant's first branch by id (`fetchRestaurantId` -> `getBranches().get(0)`) while the Orders list with "All Branches" shows `branches[0]` of the name-sorted branch list, so an order can vanish from the list of the same page. The suite works around it: tenant A's main branch name sorts first
   - Pass `--reporter=line` and the config reporters (html, junit, json, findings) are skipped; use `npm test` as is for a run you want to check with verify:acceptance
 
+- First FULL run (`RH_SUITE=full`, chromium, 4 workers) 2026-12-18: 298 passed, 21 failed, 28 skipped, 56 did not run, 28.8 min. NOT green. Smoke is green; the full suite is not yet.
+  - Cause of the failures (read from the errors, not guessed): the suite's own data hits two product caps. (1) The category list shows page 0 only, 10 rows by name, shared by all restaurants (F6.5-2): the menu specs left ~8 `cat-*`/`food-*` categories that sort before `pub-cat2` and `sub-cat`, so `ensureSite` ("public site was not ready in 6 minutes") and the subscription/live-orders catalog checks never saw their category. (2) The branch selector and branch list show 10 (F6.4-6): the menu specs left one active branch per test (46 active at the end), so `selectOption` for the selector, dashboard and profile specs found no option.
+  - Fixes made afterwards: `deleteCategoriesByLabel` (src/support/db.ts) called in `afterAll` of tests/menu/categories.spec.ts and foods.spec.ts; `afterEach` branch cleanup in tests/menu/menus.spec.ts. VERIFIED only for the categories part: `tests/menu` alone, 41 passed, teardown found 0 foods and 3 categories left. The menus.spec branch cleanup was NOT run.
+  - A second full run to confirm was started and then killed when the machine ran low on memory (it also stopped the backend and Vite). No result. Dev servers were not restarted.
+  - The killed runs left rows in the local DB; they were removed directly with \`deleteAutotestRows()\` (0 autotest rows afterwards). \`npm run sweep\` did clean up a killed run correctly earlier (53 branches, 29 orders).
+
 ## Resume here (2026-12-18)
 Tracks plan tasks 1-10 are all done. Open items, none blocking:
 1. Run the Firefox/WebKit projects (`RH_BROWSERS=chromium,firefox,webkit`) and the phone projects (`RH_MOBILE=1`) on the @smoke set; fix what shows up.
 2. Run the workflow on GitHub once secrets `RH_SA_EMAIL`, `RH_SA_PASSWORD` and variable `RH_WEB_URL` exist.
-3. A second full run (`RH_SUITE=full`) to confirm the whole suite, not only smoke, passes twice in a row (8a-8c were verified in one combined run only).
+3. FIRST: re-run `RH_SUITE=full` (about 30 min; start backend and Vite as described below, run it detached because tool calls cap at 10 min) and check that the 21 failures above are gone after the data-hygiene fixes. Then run it twice in a row. If branch-heavy specs still push past 10 active branches, give the branch-creating specs (branches-tables, conventions, profile) their own cleanup or a separate tenant.
 4. Slow 3G (6.14) needs a production build; remaining gaps are listed per flow in `coverage/flows.json`.
 5. Product findings are listed below; none are fixed here.
 Commit and push after every task (`git push origin feature/track-a-playwright-ui`).
