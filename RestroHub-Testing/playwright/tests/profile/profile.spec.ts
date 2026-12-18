@@ -177,10 +177,15 @@ test.describe('profile overview @p1 @flow-6.2', () => {
   test('Overview shows the number of branches of the restaurant', async ({ asRole }) => {
     const page = await asRole('ADMIN');
     const profile = new ProfilePage(page);
-    await profile.goto();
-    const n = Number(await profile.overview('Branches').innerText());
-    await new BranchesPage(page).goto();
-    const listed = await page.getByRole('heading', { level: 4 }).count();
-    expect(n).toBe(listed);
+    const branches = new BranchesPage(page);
+    // Overview counts active branches; the Branches page also lists soft-deleted ones, and other
+    // specs create and delete branches meanwhile, so wait for one moment when both agree.
+    await expect.poll(async () => {
+      await profile.goto();
+      const n = Number(await profile.overview('Branches').innerText());
+      await branches.goto();
+      await expect(page.getByRole('heading', { level: 4 }).first()).toBeVisible();
+      return n - (await branches.activeCards(/./).count());
+    }, { timeout: 60_000 }).toBe(0);
   });
 });
