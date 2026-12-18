@@ -57,7 +57,11 @@ setup('tenant A (owner, manager, staff) and tenant B (owner) are created and log
   }
 
   const tenants: Record<'tenant' | 'tenantB', Tenant> = {} as never;
-  for (const [key, tag] of [['tenant', 'a'], ['tenantB', 'b']] as const) {
+  for (const [key, tag] of [['tenant', '0a'], ['tenantB', 'tenantb']] as const) {
+    // Tests name their data autotest-<runid>-<label>, so tenant B's name must not be a prefix of those
+    // (e.g. "-b" and "-br-create"). Tenant A's main branch must sort FIRST by name: with 2+ branches the
+    // Orders list shows branches[0] of the name-sorted list while "Create New Order" places orders on the
+    // restaurant's first branch by id (F6.6-10), so the orders specs only agree when the main branch is both.
     const restaurantName = `autotest-${runId}-${tag}`;
     await signUp(`${tag}-admin`, restaurantName);
     await queue.approve(email(`${tag}-admin`));
@@ -70,7 +74,7 @@ setup('tenant A (owner, manager, staff) and tenant B (owner) are created and log
     tenants[key] = { restaurantName, branchName, branchId, slug: restaurantName, users: { ADMIN: { email: email(`${tag}-admin`), password: '' } } };
   }
   // tenant A owner state must win; tenant B owner was saved last
-  await loginAndSave(browser, baseURL!, 'ADMIN', email('a-admin'), password);
+  await loginAndSave(browser, baseURL!, 'ADMIN', email('0a-admin'), password);
 
   for (const role of ['MANAGER', 'STAFF'] as const) {
     const who = `a-${role.toLowerCase()}`;

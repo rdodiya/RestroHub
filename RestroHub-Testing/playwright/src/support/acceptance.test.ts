@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkFlows, checkReportFiles, scanSecrets } from './acceptance';
+import { checkFlows, checkReportFiles, scanSecrets, staleReport } from './acceptance';
+
+test('staleReport flags a report older than the limit and accepts a fresh one', () => {
+  const now = Date.parse('2026-12-18T12:00:00Z');
+  assert.match(staleReport(now - 7 * 3600_000, now, 6) ?? '', /7 hours old/);
+  assert.equal(staleReport(now - 5 * 3600_000, now, 6), undefined);
+});
 
 const ids = ['6.1', '6.2', '6.3', '6.4', '6.5', '6.6', '6.7', '6.8', '6.9', '6.10', '6.11', '6.12', '6.13', '6.14'];
 const covered = ids.map((id) => ({ id, name: id, status: 'covered', tests: ['tests/x.spec.ts'] }));

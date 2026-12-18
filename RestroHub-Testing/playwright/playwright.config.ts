@@ -24,10 +24,13 @@ const grep = { smoke: /@smoke/, regression: /@smoke|@regression/, full: undefine
 
 export default defineConfig({
   testDir: './tests',
+  timeout: 60_000, // logins queue behind the per-IP auth rate limit (authGate), so 30 s is too tight under load
   testIgnore: '**/_selfcheck/**', // seeded failure for verify:acceptance, run with playwright.selfcheck.config.ts
   globalSetup: './src/support/globalSetup.ts',
   globalTeardown: './src/support/globalTeardown.ts',
-  workers: env.live ? 1 : undefined,
+  // Login, register and forgot-password allow 10 POSTs a minute per IP and every worker queues behind
+  // that limit (authGate), so many workers only lengthen the queue and trip timeouts.
+  workers: env.live ? 1 : Number(process.env.RH_WORKERS) || 4,
   grep,
   retries: process.env.CI ? 1 : 0,
   reporter: [

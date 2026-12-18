@@ -50,7 +50,7 @@ test.describe('public order @p0 @flow-6.9', () => {
 
   test('QR URL loads menu and places an order @smoke', async ({ page, browser, baseURL }) => {
     const diner = new CustomerMenuPage(page);
-    const name = tag('cust-happy');
+    const name = tag('cust-pub-happy'); // not "cust-happy": tests/orders/admin-order.spec.ts uses that name
     await diner.goto(t.restaurantName, t.branchId, dineQuery());
     await diner.add(FOOD_A);
     await diner.add(FOOD_A);

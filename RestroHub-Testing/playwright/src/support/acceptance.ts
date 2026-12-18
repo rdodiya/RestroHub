@@ -19,6 +19,12 @@ export function checkFlows(flows: FlowEntry[]): string[] {
   });
 }
 
+/** A message when the newest report is older than `maxHours`: the check must judge a run just made, not an old one. */
+export function staleReport(mtimeMs: number, nowMs: number, maxHours: number): string | undefined {
+  const hours = (nowMs - mtimeMs) / 3600_000;
+  return hours > maxHours ? `latest report is ${Math.floor(hours)} hours old: run a suite first` : undefined;
+}
+
 /** Names of the artefacts missing from a run's report folder. */
 export function checkReportFiles(dir: string): string[] {
   return REPORT_FILES.filter((f) => !existsSync(join(dir, f)));

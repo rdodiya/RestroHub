@@ -20,8 +20,12 @@ test.describe('owner A never sees tenant B @p0 @flow-6.10', () => {
     // the branch list holds exactly the owner's branch; the header selector offers only it
     await screens.goto('/admin/store/branches');
     await expect(screens.heading(tenant.branchName)).toBeVisible();
-    await expect(page.getByRole('heading', { level: 4 })).toHaveCount(1);
-    await expect(screens.branchSelector().locator('option')).toHaveText(['All Branches', tenant.branchName]);
+    // other specs create (and delete) branches in tenant A in parallel, so not "exactly one": A's main
+    // branch is listed and nothing of B is
+    await expect(page.getByRole('heading', { level: 4, name: tenantB.restaurantName })).toHaveCount(0);
+    const options = await screens.branchSelector().locator('option').allInnerTexts();
+    expect(options).toContain(tenant.branchName);
+    expect(options.filter((o) => o.includes(tenantB.restaurantName))).toEqual([]);
     await watch.settled();
     expect(watch.leaks, 'responses the browser received').toEqual([]);
     forgetExpected4xx(consoleGuard);

@@ -38,13 +38,19 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
   - Slow 3G is test.fixme: the Vite dev server serves too many modules; needs a production build
   - Theme screenshot baselines are written on first run to a git-ignored `*-snapshots/` folder (first run in a new checkout writes them and passes the second time)
 
-## Resume here (stopped by time limit, 2026-12-17 21:30 IST)
-Next, in order:
-1. Finish 8c: debug the fixme'd slug cases, unknown-slug fallback, section-nav scroll and logo click in tests/website-preview (see the 6.8 section below), then 2 green runs + `npm run sweep`.
-2. Verify 8a and 8b: `RH_SUITE=full npx playwright test tests/profile tests/branches-tables --workers=2` twice, then `npm run sweep`.
-3. Task 8d: section 5 conventions (tests/conventions).
-4. Task 9: responsive, dark mode, accessibility, cross-browser.
-5. Task 10: reporting polish, CI, acceptance check (`verify:acceptance`), and a README for this folder.
+- Task 10: reporting, CI, acceptance (2026-12-18). `npm run verify:acceptance` checks flows 6.1-6.14, the report files of the newest run (and that it is under 6 h old), a secrets scan, and that a seeded failing @p0 test exits non-zero. `.github/workflows/track-a-ui.yml` (manual dispatch + nightly full; Node 20, not 18, because the pinned Playwright/TypeScript need it) and `README.md` are added. The workflow has NOT been run on GitHub.
+  - Verified locally: `RH_SUITE=smoke npm test -- --project=chromium` twice in a row, 39/39 each, 4.5 and 4.6 min; `npm run sweep` afterwards found 0 leftovers; verify:acceptance OK. Not verified: Firefox/WebKit/phone projects, the CI workflow, a run against any host but localhost.
+  - Fixes made while getting there: default workers 4 (14 workers queued behind the auth rate limit and timed out; `RH_WORKERS` overrides), default test timeout 60 s, tenant A tag `0a` and tenant B tag `tenantb` (see F6.6-10), isolation smoke no longer asserts "exactly one branch", public order name `cust-pub-happy` (collided with the admin order test)
+  - F6.6-10 medium: with 2+ branches, "Create New Order" places the order on the restaurant's first branch by id (`fetchRestaurantId` -> `getBranches().get(0)`) while the Orders list with "All Branches" shows `branches[0]` of the name-sorted branch list, so an order can vanish from the list of the same page. The suite works around it: tenant A's main branch name sorts first
+  - Pass `--reporter=line` and the config reporters (html, junit, json, findings) are skipped; use `npm test` as is for a run you want to check with verify:acceptance
+
+## Resume here (2026-12-18)
+Tracks plan tasks 1-10 are all done. Open items, none blocking:
+1. Run the Firefox/WebKit projects (`RH_BROWSERS=chromium,firefox,webkit`) and the phone projects (`RH_MOBILE=1`) on the @smoke set; fix what shows up.
+2. Run the workflow on GitHub once secrets `RH_SA_EMAIL`, `RH_SA_PASSWORD` and variable `RH_WEB_URL` exist.
+3. A second full run (`RH_SUITE=full`) to confirm the whole suite, not only smoke, passes twice in a row (8a-8c were verified in one combined run only).
+4. Slow 3G (6.14) needs a production build; remaining gaps are listed per flow in `coverage/flows.json`.
+5. Product findings are listed below; none are fixed here.
 Commit and push after every task (`git push origin feature/track-a-playwright-ui`).
 
 ## How to run Track A locally (SQL Server dev profile)
@@ -144,9 +150,8 @@ Last known result: `tests/smoke` 4/4 passed (2026-12-17), teardown clean.
 - Low: duplicate category names, cancelled orders hidden, staff see Rs 0, mixed money formats, raw-minute KDS ages, locked templates give no explanation, no waiter-call feedback
 - Intermittent: React duplicate-key warning on /admin/orders (F6.6-9)
 
-## Pending verification (backend went down during the run)
-- Tasks 8a (tests/profile) and 8b (tests/branches-tables) are written and committed but their final edits have NOT been run twice in a row, and `npm run sweep` has not been run after them.
-- To verify once the backend is healthy: `RH_SUITE=full npx playwright test tests/profile tests/branches-tables --workers=2` (twice), then `npm run sweep`.
+## Verification state of tasks 8a/8b
+- Verified 2026-12-18 in ONE combined run with 8c (68 passed, 17 fixme/skipped) plus a re-run of tests/profile after a test fix; the full folders were not run twice back to back (see Resume here, item 3). Their @smoke tests are inside the two green smoke runs.
 - Findings so far: F6.2-1..3, F6.4-1..6 (header branch selector lists only the first 10 branches is the most important).
 
 ## Flow 6.8 website preview (tests/website-preview)
