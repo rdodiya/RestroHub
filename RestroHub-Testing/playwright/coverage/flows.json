@@ -133,5 +133,17 @@
     "name": "Flow 6.14",
     "status": "gap",
     "tests": []
+  },
+  {
+    "id": "5",
+    "name": "Section 5 conventions (create forms)",
+    "status": "covered",
+    "tests": [
+      "tests/conventions/forms.spec.ts"
+    ],
+    "gaps": [
+      "Menu, category, food, custom order and registration forms: double-submit, nasty text and offline cases live in their own flow folders, not in tests/conventions",
+      "Second tab and slow-network variants not automated"
+    ]
   }
 ]

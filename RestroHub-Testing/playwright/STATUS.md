@@ -24,6 +24,9 @@ Plan: `docs/superpowers/plans/2026-12-11-track-a-playwright-ui-tests.md`
 
 - Task 8c: flow 6.8 website preview (tests/website-preview; 8 pass, 1 expected-fail, 11 fixme). PARTLY VERIFIED: the last edit (two tests turned into fixme) was not re-run, and two green runs in a row were not achieved
 
+- Task 8 verified 2026-12-18: tests/profile, tests/branches-tables, tests/website-preview green (68 passed, 17 skipped/fixme) after fixing the profile Overview branch-count check (test bug: it counted soft-deleted cards)
+- Task 8d: section 5 conventions on the branch and table create forms (tests/conventions; 12 pass: double-click, refresh mid-form, aborted request then retry, back/forward, whitespace-only, nasty text)
+
 ## Resume here (stopped by time limit, 2026-12-17 21:30 IST)
 Next, in order:
 1. Finish 8c: debug the fixme'd slug cases, unknown-slug fallback, section-nav scroll and logo click in tests/website-preview (see the 6.8 section below), then 2 green runs + `npm run sweep`.
