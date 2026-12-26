@@ -51,7 +51,7 @@ public class MenuServiceImpl implements MenuService {
                           "Branch not found with ID: " + requestDTO.getBranchId()));
 
       // Check duplicate name within same branch
-      if (menuRepository.existsByMenuNameAndBranch_BranchId(
+      if (menuRepository.existsByMenuNameAndBranch_BranchIdAndIsDeletedFalse(
           requestDTO.getMenuName(), requestDTO.getBranchId())) {
         log.warn("Attempt to create duplicate menu: {}", requestDTO.getMenuName());
         throw new DuplicateResourceException(
@@ -181,7 +181,7 @@ public class MenuServiceImpl implements MenuService {
                           "Branch not found with ID: " + requestDTO.getBranchId()));
 
       // Check duplicate name (excluding current menu)
-      if (menuRepository.existsByMenuNameAndBranch_BranchIdAndMenuIdNot(
+      if (menuRepository.existsByMenuNameAndBranch_BranchIdAndMenuIdNotAndIsDeletedFalse(
           requestDTO.getMenuName(), requestDTO.getBranchId(), menuId)) {
         log.warn("Attempt to update menu to duplicate name: {}", requestDTO.getMenuName());
         throw new DuplicateResourceException(
@@ -249,7 +249,7 @@ public class MenuServiceImpl implements MenuService {
     }
 
     if (menu.getBranch() != null
-        && menuRepository.existsByMenuNameAndBranch_BranchId(
+        && menuRepository.existsByMenuNameAndBranch_BranchIdAndIsDeletedFalse(
             menu.getMenuName(), menu.getBranch().getBranchId())) {
       throw new DuplicateResourceException(
           "Menu with name '" + menu.getMenuName() + "' already exists for this branch");
@@ -309,7 +309,7 @@ public class MenuServiceImpl implements MenuService {
   @Transactional(readOnly = true)
   public boolean existsByName(String menuName, Long branchId) {
     log.debug("Checking existence of menu - name: {}, branchId: {}", menuName, branchId);
-    return menuRepository.existsByMenuNameAndBranch_BranchId(menuName, branchId);
+    return menuRepository.existsByMenuNameAndBranch_BranchIdAndIsDeletedFalse(menuName, branchId);
   }
 
   // ========== PRIVATE HELPERS ==========
