@@ -48,19 +48,21 @@ public interface OrderRepository
   // Today's Revenue
   @Query(
       """
-            SELECT COALESCE(SUM(o.totalAmount), 0)
-            FROM Order o
-            WHERE o.createdAt BETWEEN :start AND :end
-            """)
+      SELECT COALESCE(SUM(o.totalAmount), 0)
+      FROM Order o
+      WHERE o.createdAt BETWEEN :start AND :end
+        AND o.status <> com.restroly.qrmenu.common.enums.OrderStatus.CANCELLED
+      """)
   BigDecimal getTodayRevenue(LocalDateTime start, LocalDateTime end);
 
   // Today's Revenue By Branch
   @Query(
       """
-            SELECT COALESCE(SUM(o.totalAmount), 0)
-            FROM Order o
-            WHERE o.branch.branchId = :branchId AND o.createdAt BETWEEN :start AND :end
-            """)
+      SELECT COALESCE(SUM(o.totalAmount), 0)
+      FROM Order o
+      WHERE o.branch.branchId = :branchId AND o.createdAt BETWEEN :start AND :end
+        AND o.status <> com.restroly.qrmenu.common.enums.OrderStatus.CANCELLED
+      """)
   BigDecimal getTodayRevenueByBranch(
       @Param("branchId") Long branchId,
       @Param("start") LocalDateTime start,

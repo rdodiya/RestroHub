@@ -72,7 +72,11 @@ public class PublicOrderController {
       }
     }
 
-    if (response.getTotalAmount() != null && response.getOrderId() != null) {
+    // No branch UPI ID means no pay link; never fall back to a placeholder payee.
+    if (response.getTotalAmount() != null
+        && response.getOrderId() != null
+        && response.getPaymentLink() != null
+        && !response.getPaymentLink().isBlank()) {
       String paymentUrl =
           paymentService.generatePaymentLink(
               response.getTotalAmount(), response.getOrderId(), response.getPaymentLink());
