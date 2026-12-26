@@ -82,6 +82,9 @@ public class SupportTicketService {
         tickets
             .findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Support ticket not found: " + id));
+    if (t.getStatus() == SupportTicketStatus.RESOLVED) {
+      return; // keep the first resolvedAt
+    }
     t.setStatus(SupportTicketStatus.RESOLVED);
     t.setResolvedAt(LocalDateTime.now());
   }
