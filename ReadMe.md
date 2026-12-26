@@ -267,14 +267,22 @@ export DB_USERNAME=postgres
 export DB_PASSWORD=your_postgres_password
 export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/RestroHub_DB
 
-# Security & JWT
-export JWT_SECRET=your-secure-256-bit-secret-key-for-local-development
+# Security & JWT (required: there is no default, and published example values are rejected)
+export JWT_SECRET=$(openssl rand -hex 32)
 export JWT_EXPIRATION=86400000
 export JWT_REFRESH_EXPIRATION=604800000
 
 # Google OAuth (matching frontend client ID)
 export GOOGLE_OAUTH_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
+
+# Optional: SMTP for OTP / reset mail. When unset in dev, mail is skipped and the code is logged.
+export MAIL_USERNAME=you@example.com
+export MAIL_PASSWORD=your_smtp_app_password
 ```
+
+`SPRING_PROFILES_ACTIVE` defaults to `dev` for `./gradlew bootRun`. The Docker image defaults to `prod`
+(which needs `DATABASE_URL`, `CLOUDINARY_*` and either an SSL keystore or `SSL_ENABLED=false` behind a
+TLS proxy); `docker compose` sets `dev` explicitly for the local stack.
 
 #### C. Build & Run Backend
 ```bash

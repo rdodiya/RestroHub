@@ -136,9 +136,9 @@ if [ "$RECONFIGURE" = true ]; then
     FRONTEND_PORT=${INPUT_FRONTEND_PORT:-3000}
 
     # JWT Secret
-    DEFAULT_JWT="your-256-bit-secret-key-for-local-development-change-in-prod"
-    read -r -p "JWT Secret (default: $DEFAULT_JWT): " INPUT_JWT
-    JWT_SECRET=${INPUT_JWT:-$DEFAULT_JWT}
+    # Empty input generates a random local secret (never a fixed default).
+    read -r -p "JWT Secret (leave empty to generate one): " INPUT_JWT
+    JWT_SECRET=${INPUT_JWT:-$(openssl rand -hex 32 2>/dev/null || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')}
 
     # Save to .env.local
     cat <<EOF > "$ENV_FILE"
