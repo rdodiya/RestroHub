@@ -4,6 +4,7 @@ import com.restroly.qrmenu.branch.repository.BranchRepository;
 import com.restroly.qrmenu.user.entity.UserRoleRestaurant;
 import com.restroly.qrmenu.user.repository.UserRepository;
 import jakarta.persistence.EntityManager;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -93,6 +94,54 @@ public class AccessGuard {
   @Transactional(readOnly = true)
   public boolean serviceRequest(Long requestId) {
     return ownerBranch("select s.branchId from ServiceRequest s where s.id = :id", requestId);
+  }
+
+  /**
+   * Whether the category belongs to a restaurant the current user is linked to. Categories with no
+   * owner (legacy rows) are reachable by super admins only.
+   */
+  @Transactional(readOnly = true)
+  public boolean category(Long categoryId) {
+    if (categoryId == null || currentEmail().isEmpty()) {
+      return false;
+    }
+    if (isSuperAdmin()) {
+      return true;
+    }
+    List<Long> owner =
+        em.createQuery("select c.restId from Category c where c.categoryId = :id", Long.class)
+            .setParameter("id", categoryId)
+            .getResultList();
+    return !owner.isEmpty() && owner.get(0) != null && restaurant(owner.get(0));
+  }
+
+  /** Whether the food item's category belongs to a restaurant the current user is linked to. */
+  @Transactional(readOnly = true)
+  public boolean food(Long foodId) {
+    if (foodId == null || currentEmail().isEmpty()) {
+      return false;
+    }
+    return em.createQuery(
+            "select f.category.categoryId from Food f where f.foodId = :id", Long.class)
+        .setParameter("id", foodId)
+        .getResultStream()
+        .findFirst()
+        .map(this::category)
+        .orElse(false);
+  }
+
+  /**
+   * Restaurant ids for tenant-scoped list queries, or {@code null} for a super admin (no filter).
+   * Never empty, so it is safe in a JPQL {@code IN} clause: a user with no restaurant gets {@code
+   * {-1}}, which matches nothing.
+   */
+  @Transactional(readOnly = true)
+  public Set<Long> restaurantScope() {
+    if (isSuperAdmin()) {
+      return null;
+    }
+    Set<Long> ids = restaurantIds();
+    return ids.isEmpty() ? Set.of(-1L) : ids;
   }
 
   /** Whether the website config belongs to a restaurant the current user is linked to. */

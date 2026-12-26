@@ -20,9 +20,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/secure/api/v1/categories")
 @RequiredArgsConstructor
-// ponytail: role check only — Category/Food have no restaurant owner yet, so they are not
-// tenant-scoped.
-// Add a restaurant FK + backfill once the owner confirms the model (PRD §8 Open Questions).
+// Tenant scope: id routes check @access.category; lists are filtered to the caller's restaurants.
 public class CategoryController {
 
   private final CategoryService categoryService;
@@ -37,7 +35,7 @@ public class CategoryController {
   }
 
   @GetMapping("/{id}")
-  @PreAuthorize("@access.can('OPERATIONS_READ')")
+  @PreAuthorize("@access.can('OPERATIONS_READ') and @access.category(#id)")
   public ResponseEntity<ApiResponse<CategoryResponseDTO>> getCategoryById(@PathVariable Long id) {
     CategoryResponseDTO category = categoryService.getCategoryById(id);
     return ResponseEntity.ok(ApiResponse.success(category));
@@ -54,7 +52,7 @@ public class CategoryController {
   }
 
   @PutMapping("/update/{id}")
-  @PreAuthorize("@access.can('MENU_WRITE')")
+  @PreAuthorize("@access.can('MENU_WRITE') and @access.category(#id)")
   public ResponseEntity<ApiResponse<CategoryResponseDTO>> updateCategory(
       @PathVariable Long id, @Valid @RequestBody CategoryRequestDTO requestDTO) {
     CategoryResponseDTO updatedCategory = categoryService.updateCategory(id, requestDTO);
@@ -62,7 +60,7 @@ public class CategoryController {
   }
 
   @DeleteMapping("/delete/{id}")
-  @PreAuthorize("@access.can('MENU_WRITE')")
+  @PreAuthorize("@access.can('MENU_WRITE') and @access.category(#id)")
   public ResponseEntity<ApiResponse<Void>> deleteCategory(@PathVariable Long id) {
     categoryService.deleteCategory(id);
     return ResponseEntity.ok(
@@ -70,7 +68,7 @@ public class CategoryController {
   }
 
   @PutMapping("/restore/{id}")
-  @PreAuthorize("@access.can('MENU_WRITE')")
+  @PreAuthorize("@access.can('MENU_WRITE') and @access.category(#id)")
   public ResponseEntity<ApiResponse<CategoryResponseDTO>> restoreCategory(@PathVariable Long id) {
     CategoryResponseDTO restored = categoryService.restoreCategory(id);
     return ResponseEntity.ok(ApiResponse.success(restored, "Category restored successfully"));

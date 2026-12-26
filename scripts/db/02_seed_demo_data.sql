@@ -46,7 +46,7 @@ BEGIN
     END IF;
 
     -- -------------------------------------------------------------------------
-    -- 1. Categories (global table — no tenant owner yet, see PRD §8 item 7)
+    -- 1. Categories (rest_id is set in step 3 from the branch menus that use them)
     -- -------------------------------------------------------------------------
     INSERT INTO t_category_master (name, description, is_delete, updated_date)
     SELECT v.name, v.description, FALSE, NOW()
@@ -134,6 +134,10 @@ BEGIN
         SELECT v_menu_id, c.category_id FROM t_category_master c
         WHERE c.name = ANY (v_branch.categories)
           AND NOT EXISTS (SELECT 1 FROM t_menu_category_rel mc WHERE mc.menu_id = v_menu_id AND mc.category_id = c.category_id);
+
+        -- Categories belong to one restaurant (rest_id): owner = this branch's restaurant
+        UPDATE t_category_master SET rest_id = v_branch.rest_id
+        WHERE rest_id IS NULL AND name = ANY (v_branch.categories);
 
         -- Tables 1..N (mix of statuses)
         INSERT INTO t_table_master (table_number, capacity, status, qr_code_url, is_active, created_date, updated_date, branch_id)

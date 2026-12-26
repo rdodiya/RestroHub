@@ -15,10 +15,13 @@ import com.restroly.qrmenu.menu.repository.MenuRepository;
 import com.restroly.qrmenu.security.AccessGuard;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -60,7 +63,7 @@ public class MenuServiceImpl implements MenuService {
     }
 
     // Resolve categories
-    List<Category> categories = resolveCategories(requestDTO.getCategoryIds());
+    List<Category> categories = resolveCategories(requestDTO.getCategoryIds(), branch, null);
 
     // Build entity
     Menu menu = menuMapper.toEntity(requestDTO, branch, categories);
@@ -190,7 +193,11 @@ public class MenuServiceImpl implements MenuService {
     }
 
     // Resolve categories
-    List<Category> categories = resolveCategories(requestDTO.getCategoryIds());
+    List<Category> categories =
+        resolveCategories(
+            requestDTO.getCategoryIds(),
+            branch != null ? branch : existingMenu.getBranch(),
+            existingMenu);
 
     // Update entity
     menuMapper.updateEntityFromDTO(existingMenu, requestDTO, branch, categories);
@@ -314,7 +321,13 @@ public class MenuServiceImpl implements MenuService {
 
   // ========== PRIVATE HELPERS ==========
 
-  private List<Category> resolveCategories(List<Long> categoryIds) {
+  /**
+   * Loads the categories and checks they belong to the menu's restaurant (or, with no branch, to a
+   * restaurant the caller can manage). Categories already on the menu stay allowed so legacy shared
+   * links can still be saved.
+   */
+  private List<Category> resolveCategories(
+      List<Long> categoryIds, Branch branch, Menu existingMenu) {
     log.debug("Resolving categories for IDs: {}", categoryIds);
     if (categoryIds == null || categoryIds.isEmpty()) {
       return new ArrayList<>();
@@ -327,6 +340,26 @@ public class MenuServiceImpl implements MenuService {
       List<Long> foundIds = categories.stream().map(Category::getCategoryId).toList();
       List<Long> missingIds = categoryIds.stream().filter(id -> !foundIds.contains(id)).toList();
       throw new ResourceNotFoundException("Categories not found with IDs: " + missingIds);
+    }
+
+    Long owner =
+        branch != null && branch.getRestaurant() != null
+            ? branch.getRestaurant().getRestId()
+            : null;
+    Set<Long> alreadyLinked =
+        existingMenu == null || existingMenu.getCategories() == null
+            ? Set.of()
+            : existingMenu.getCategories().stream()
+                .map(Category::getCategoryId)
+                .collect(Collectors.toSet());
+    for (Category c : categories) {
+      boolean allowed =
+          alreadyLinked.contains(c.getCategoryId())
+              || (owner != null ? owner.equals(c.getRestId()) : access.category(c.getCategoryId()));
+      if (!allowed) {
+        throw new AccessDeniedException(
+            "Category " + c.getCategoryId() + " belongs to another restaurant");
+      }
     }
 
     return categories;
