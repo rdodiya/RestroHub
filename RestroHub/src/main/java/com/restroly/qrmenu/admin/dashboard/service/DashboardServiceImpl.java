@@ -25,6 +25,15 @@ public class DashboardServiceImpl implements DashboardService {
   private final OrderRepository orderRepository;
   private final OrderItemRepository orderItemRepository;
 
+  /** Upper bounds for caller-supplied ranges (one entry per day is built in memory). */
+  static final int MAX_DAYS = 366;
+
+  static final int MAX_TOP_ITEMS = 100;
+
+  static int clampDays(int days) {
+    return Math.min(Math.max(days, 1), MAX_DAYS);
+  }
+
   @Override
   public DashboardInsights.Stats getStats(Long branchId, boolean includeFinancials) {
     LocalDateTime start = LocalDate.now().atStartOfDay();
@@ -65,7 +74,7 @@ public class DashboardServiceImpl implements DashboardService {
   public List<DashboardInsights.DayTrend> getTrends(
       Long branchId, int days, boolean includeFinancials) {
     LocalDate today = LocalDate.now();
-    LocalDate first = today.minusDays(Math.max(days, 1) - 1L);
+    LocalDate first = today.minusDays(clampDays(days) - 1L);
     // ponytail: aggregates in memory; switch to a GROUP BY date query for very high volume
     Map<LocalDate, long[]> counts = new TreeMap<>();
     Map<LocalDate, BigDecimal> sums = new TreeMap<>();
@@ -101,10 +110,10 @@ public class DashboardServiceImpl implements DashboardService {
     return orderItemRepository
         .findTopItems(
             branchId,
-            today.minusDays(Math.max(days, 1) - 1L).atStartOfDay(),
+            today.minusDays(clampDays(days) - 1L).atStartOfDay(),
             today.atTime(23, 59, 59),
             OrderStatus.CANCELLED,
-            PageRequest.of(0, Math.max(limit, 1)))
+            PageRequest.of(0, Math.min(Math.max(limit, 1), MAX_TOP_ITEMS)))
         .stream()
         .map(
             r ->
