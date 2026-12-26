@@ -1,5 +1,6 @@
 import React from 'react';
 import { useSiteData } from '@context/SiteContext.jsx';
+import { safeUrl } from '../../utils/safeUrl';
 
 // ============================================
 // FOOTER COMPONENT
@@ -7,68 +8,64 @@ import { useSiteData } from '@context/SiteContext.jsx';
 // ============================================
 
 const Footer = () => {
-    const { siteData } = useSiteData();
+  const { siteData } = useSiteData();
 
-    if (!siteData) return null;
+  if (!siteData) return null;
 
-    const { footer, navigation } = siteData;
-    const currentYear = new Date().getFullYear();
+  const { footer, navigation } = siteData;
+  const currentYear = new Date().getFullYear();
 
-    const NAV_ITEMS = [
-        { label: "Home", href: "#hero" },
-        { label: "About", href: "#about" },
-        { label: "Menu", href: "#menu" },
-        { label: "Gallery", href: "#gallery" },
-        { label: "Reservations", href: "#reservations" },
-        { label: "Contact", href: "#contact" }
-    ];
+  const NAV_ITEMS = [
+    { label: 'Home', href: '#hero' },
+    { label: 'About', href: '#about' },
+    { label: 'Menu', href: '#menu' },
+    { label: 'Gallery', href: '#gallery' },
+    { label: 'Reservations', href: '#reservations' },
+    { label: 'Contact', href: '#contact' },
+  ];
 
-    return (
-        <footer className="footer">
-            <div className="container">
-                {/* Main Footer Content */}
-                <div className="footer-main">
-                    {/* Brand */}
-                    <div className="footer-brand">
-                        <a href="/" className="footer-logo font-heading">
-                            {navigation.name}
-                        </a>
-                        <p className="footer-tagline">{navigation.fullName}</p>
-                    </div>
+  return (
+    <footer className="footer">
+      <div className="container">
+        {/* Main Footer Content */}
+        <div className="footer-main">
+          {/* Brand */}
+          <div className="footer-brand">
+            <a href="/" className="footer-logo font-heading">
+              {navigation.name}
+            </a>
+            <p className="footer-tagline">{navigation.fullName}</p>
+          </div>
 
-                    {/* Navigation */}
-                    <div className="footer-nav">
-                        {NAV_ITEMS.map((item, index) => (
-                            <a
-                                key={index}
-                                href={item.href}
-                                className="footer-nav-link"
-                            >
-                                {item.label}
-                            </a>
-                        ))}
-                    </div>
-                </div>
+          {/* Navigation */}
+          <div className="footer-nav">
+            {NAV_ITEMS.map((item, index) => (
+              <a key={index} href={item.href} className="footer-nav-link">
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </div>
 
-                {/* Footer Bottom */}
-                <div className="footer-bottom">
-                    <p className="footer-copyright">
-                        © {currentYear} {navigation.fullName}. All rights reserved.
-                    </p>
+        {/* Footer Bottom */}
+        <div className="footer-bottom">
+          <p className="footer-copyright">
+            © {currentYear} {navigation.fullName}. All rights reserved.
+          </p>
 
-                    {footer?.links && (
-                        <div className="footer-legal">
-                            {footer.links.map((link, index) => (
-                                <a key={index} href={link.href} className="footer-legal-link">
-                                    {link.label}
-                                </a>
-                            ))}
-                        </div>
-                    )}
-                </div>
+          {footer?.links && (
+            <div className="footer-legal">
+              {footer.links.map((link, index) => (
+                <a key={index} href={safeUrl(link.href)} className="footer-legal-link">
+                  {link.label}
+                </a>
+              ))}
             </div>
+          )}
+        </div>
+      </div>
 
-            <style>{`
+      <style>{`
                 .footer {                                                                   
                     background-color: var(--color-footer-bg);
                     border-top: 1px solid var(--color-border-primary);
@@ -223,8 +220,8 @@ const Footer = () => {
                     color: var(--color-primary-hover);
                 }
             `}</style>
-        </footer>
-    );
+    </footer>
+  );
 };
 
 export default Footer;
