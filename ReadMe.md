@@ -281,8 +281,32 @@ export MAIL_PASSWORD=your_smtp_app_password
 ```
 
 `SPRING_PROFILES_ACTIVE` defaults to `dev` for `./gradlew bootRun`. The Docker image defaults to `prod`
-(which needs `DATABASE_URL`, `CLOUDINARY_*` and either an SSL keystore or `SSL_ENABLED=false` behind a
-TLS proxy); `docker compose` sets `dev` explicitly for the local stack.
+(which needs `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `CLOUDINARY_*` and either an
+SSL keystore (`SSL_KEYSTORE_PATH`, `SSL_KEYSTORE_PASSWORD`) or `SSL_ENABLED=false` behind a TLS proxy);
+`docker compose` passes `dev` (its default) for the local stack.
+
+`JWT_SECRET` is required in every profile: startup fails if it is empty, shorter than 32 bytes, or one of
+the example values that used to be published in this repo. Generate one with `openssl rand -hex 32`.
+
+> **Database:** `application-dev.properties` points at a local **SQL Server** (`localhost:1433`,
+> database `testDb`). The `SPRING_DATASOURCE_URL` export above overrides it, so keep it set to use
+> PostgreSQL as described here (`docker compose` sets it for you).
+
+> **Existing dev database?** Categories now belong to a restaurant (`t_category_master.rest_id`).
+> Dev runs with Flyway off (`ddl-auto=update` only adds the empty column), so on an existing
+> **PostgreSQL** dev database start the backend once with `SPRING_FLYWAY_ENABLED=true`: it applies
+> `V2__category_rest_owner.sql`, which fills `rest_id` from the menus that use each category.
+> Categories used by no menu stay unowned (only a super admin can manage them). There is no SQL Server
+> backfill script; on SQL Server set `rest_id` by hand or reseed.
+
+#### Seed data (optional, dev only)
+After the first start (so the tables exist), run the seed scripts from the repo root:
+```bash
+psql -U postgres -d RestroHub_DB -f scripts/db/01_seed_users.sql       # one login per role, password Test@1234
+psql -U postgres -d RestroHub_DB -f scripts/db/02_seed_demo_data.sql   # two demo tenants
+```
+Users are `superadmin`, `admin.a`, `owner.a`, `manager.a`, `manageruser.a`, `staff.a`, `customer.a`,
+`admin.b` at `@restroly.test`. SQL Server variants are the `*.mssql.sql` files next to them.
 
 #### C. Build & Run Backend
 ```bash
@@ -508,6 +532,7 @@ Types:
 ### Docker Setup
 ```bash
 # Build and start all services (Backend, Frontend, PostgreSQL)
+# Needs a .env at the repo root with JWT_SECRET set (cp .env.example .env); compose refuses to start without it
 docker-compose build
 docker-compose up -d
 
@@ -552,6 +577,13 @@ brew services restart postgresql
 # Windows
 # Open Services (services.msc) -> Ensure "postgresql-x64-XX" is Running
 ```
+</details>
+
+<details>
+<summary><strong>Backend fails at startup with a JWT secret error</strong></summary>
+
+Set `JWT_SECRET` (`export JWT_SECRET=$(openssl rand -hex 32)`, or in `.env` for Docker). It has no default,
+and the example values that used to be published are rejected.
 </details>
 
 <details>
