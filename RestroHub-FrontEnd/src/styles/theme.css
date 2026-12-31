@@ -7,8 +7,6 @@
   Light = :root, dark = :root.dark (toggled by ThemeContext and the inline script in index.html).
 */
 :root {
-  color-scheme: light;
-
   --ui-canvas: 255 255 255;
   --ui-surface: 248 250 252;
   --ui-surface-2: 241 245 249;
@@ -61,8 +59,6 @@
 }
 
 :root.dark {
-  color-scheme: dark;
-
   --ui-canvas: 15 23 42;
   --ui-surface: 11 19 36;
   --ui-surface-2: 30 41 59;
@@ -112,4 +108,16 @@
   --ui-shadow-card: none;
   --ui-shadow-pop: 0 16px 40px -12px rgb(0 0 0 / 0.6);
   --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Scoped to app surfaces so customer restaurant pages keep the browser default. The document
+   scrollbar follows <html>, so pages that scroll the document carry .app-page. */
+.app-ui {
+  color-scheme: light;
+}
+.dark .app-ui {
+  color-scheme: dark;
+}
+:root.dark:has(.app-page) {
+  color-scheme: dark;
 }

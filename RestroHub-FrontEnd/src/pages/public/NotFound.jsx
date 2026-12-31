@@ -9,7 +9,7 @@ const NotFound = () => {
     noindex: true,
   });
   return (
-    <div className="app-ui font-ui flex min-h-screen flex-col items-center justify-center bg-surface px-4 text-fg">
+    <div className="app-ui app-page font-ui flex min-h-screen flex-col items-center justify-center bg-surface px-4 text-fg">
       <div className="text-center">
         <h1 className="text-9xl font-extrabold text-accent-ink">404</h1>
         <h2 className="mt-4 text-2xl font-bold text-fg">Page Not Found</h2>
