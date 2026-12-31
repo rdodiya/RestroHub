@@ -445,7 +445,7 @@ const Landing = () => {
             </Link>
 
             {/* Desktop Nav Links */}
-            <div className="hidden items-center gap-8 md:flex">
+            <div className="hidden items-center gap-8 lg:flex">
               {navLinks.map((link) => (
                 <a
                   key={link.label}
@@ -461,7 +461,7 @@ const Landing = () => {
             </div>
 
             {/* Desktop CTA */}
-            <div className="hidden items-center gap-3 md:flex">
+            <div className="hidden items-center gap-3 lg:flex">
               {/* Theme Toggle */}
               <button
                 onClick={toggle}
@@ -517,7 +517,7 @@ const Landing = () => {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="inline-flex items-center justify-center rounded-lg p-2 text-fg-2 hover:bg-surface-2 md:hidden"
+              className="inline-flex items-center justify-center rounded-lg p-2 text-fg-2 hover:bg-surface-2 lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
@@ -526,7 +526,7 @@ const Landing = () => {
 
         {/* Mobile Menu Dropdown */}
         {mobileMenuOpen && (
-          <div className="border-t border-line bg-raised px-4 pb-6 pt-2 md:hidden">
+          <div className="border-t border-line bg-raised px-4 pb-6 pt-2 lg:hidden">
             <div className="flex flex-col gap-1">
               {navLinks.map((link) => (
                 <a

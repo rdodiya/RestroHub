@@ -161,7 +161,7 @@ const MenuItemsGrid = forwardRef(({ selectedCategory, onEditItem }, ref) => {
       </div>
 
       {loading ? (
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 grid-cols-1 lg:grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <AdminSkeleton key={i} variant="food-card" />
           ))}
@@ -193,7 +193,7 @@ const MenuItemsGrid = forwardRef(({ selectedCategory, onEditItem }, ref) => {
           </p>
         </div>
       ) : (
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 grid-cols-1 lg:grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]">
           {menuItems.map((item) => (
             <MenuItemCard
               key={item.foodId}

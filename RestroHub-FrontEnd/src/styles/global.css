@@ -314,7 +314,7 @@ input[type='password']::-ms-clear {
 
 /* Touch targets: on touch devices every control is at least 44px, the minimum for a thumb. */
 @media (pointer: coarse) {
-  button,
+  button:not([role='switch']),
   [role='button'],
   summary,
   select,
@@ -323,8 +323,21 @@ input[type='password']::-ms-clear {
     ) {
     min-height: 44px;
   }
-  button {
+  button:not([role='switch']) {
     min-width: 44px;
+  }
+  /* Switches keep their pill shape; an invisible 44px box around them takes the tap. */
+  [role='switch'] {
+    position: relative;
+  }
+  [role='switch']::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: 44px;
+    transform: translate(-50%, -50%);
   }
   /* Link-shaped controls: sidebar rows, link buttons and the customer mobile menu. */
   aside a,

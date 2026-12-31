@@ -346,12 +346,14 @@ const RestaurantInfoCard = ({ profile, onSave }) => {
                 </div>
                 <button
                   type="button"
+                  role="switch"
+                  aria-checked={!!formData.serviceRequestEnabled}
                   onClick={() =>
                     updateField('serviceRequestEnabled', !formData.serviceRequestEnabled)
                   }
                   className={`
-                    relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none
-                    ${formData.serviceRequestEnabled ? 'bg-accent' : 'bg-surface-2'}
+                    relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out
+                    ${formData.serviceRequestEnabled ? 'bg-accent' : 'bg-line-strong'}
                   `}
                 >
                   <span
@@ -425,10 +427,12 @@ const RestaurantInfoCard = ({ profile, onSave }) => {
               </div>
               <button
                 type="button"
+                role="switch"
+                aria-checked={!!formData.serviceRequestEnabled}
                 disabled={true}
                 className={`
                   relative inline-flex h-6 w-11 shrink-0 cursor-not-allowed opacity-60 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none
-                  ${formData.serviceRequestEnabled ? 'bg-accent' : 'bg-surface-2'}
+                  ${formData.serviceRequestEnabled ? 'bg-accent' : 'bg-line-strong'}
                 `}
                 title="Please click 'Edit' above to enable/disable service requests"
               >
