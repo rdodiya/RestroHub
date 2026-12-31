@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import api from '@services/common/api';
 import { useSiteData } from '../../../../context/SiteContext';
 import defaultSiteData from '../../../../data/defaultData';
+import { TABLESIDE_TEMPLATE_KEY } from '../../../../utils/customerTemplate';
 
 // ============================================
 // Field group config — mirrors the Theme entity 1:1
@@ -47,6 +48,8 @@ const TEMPLATES = [
   { key: 'luxury_v1', name: 'Luxury', premium: false },
   { key: 'classic_v1', name: 'Classic', premium: true },
   { key: 'vibrant_v1', name: 'Vibrant', premium: true },
+  // Menu-first layout for diners ordering at the table (pages/customer/RestaurantMenu.jsx).
+  { key: TABLESIDE_TEMPLATE_KEY, name: 'Tableside', premium: true },
 ];
 
 const FONT_HEADING_OPTIONS = [
