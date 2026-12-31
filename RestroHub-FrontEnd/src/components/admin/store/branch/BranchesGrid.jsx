@@ -30,11 +30,11 @@ const BranchesGrid = forwardRef(({ onEdit, onCountChange, restaurantId }, ref) =
       let response;
       if (restaurantId) {
         response = await api.get(`/secure/api/v1/branches/restaurant/${restaurantId}`, {
-          params: { page: 0, size: 50, sortBy: 'name', sortDirection: 'asc' }
+          params: { page: 0, size: 50, sortBy: 'name', sortDirection: 'asc' },
         });
       } else {
         response = await api.get('/secure/api/v1/branches', {
-          params: { page: 0, size: 50, sortBy: 'name', sortDirection: 'asc' }
+          params: { page: 0, size: 50, sortBy: 'name', sortDirection: 'asc' },
         });
       }
 
@@ -64,8 +64,8 @@ const BranchesGrid = forwardRef(({ onEdit, onCountChange, restaurantId }, ref) =
     } catch (err) {
       console.error('Delete failed:', err);
       toast.error(
-        err.response?.data?.message || 'Failed to delete branch'  // Fallback message
-      )
+        err.response?.data?.message || 'Failed to delete branch' // Fallback message
+      );
     }
   };
 
@@ -77,7 +77,7 @@ const BranchesGrid = forwardRef(({ onEdit, onCountChange, restaurantId }, ref) =
     } catch (err) {
       console.error('Restore failed:', err);
       toast.error(
-        err.response?.data?.message || 'Failed to restore branch'  // Fallback message
+        err.response?.data?.message || 'Failed to restore branch' // Fallback message
       );
     }
   };
@@ -86,7 +86,9 @@ const BranchesGrid = forwardRef(({ onEdit, onCountChange, restaurantId }, ref) =
   if (loading) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {[1, 2, 3].map((i) => <AdminSkeleton key={i} variant="branch" />)}
+        {[1, 2, 3].map((i) => (
+          <AdminSkeleton key={i} variant="branch" />
+        ))}
       </div>
     );
   }
@@ -94,15 +96,15 @@ const BranchesGrid = forwardRef(({ onEdit, onCountChange, restaurantId }, ref) =
   // ERROR
   if (error && branches.length === 0) {
     return (
-      <div className="rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center sm:py-16">
-        <AlertCircle className="mx-auto mb-4 h-12 w-12 text-red-300 sm:h-16 sm:w-16" />
-        <p className="text-sm font-medium text-red-600 sm:text-base">{error}</p>
+      <div className="rounded-2xl border border-line bg-raised px-6 py-12 text-center sm:py-16">
+        <AlertCircle className="mx-auto mb-4 h-12 w-12 text-danger sm:h-16 sm:w-16" />
+        <p className="text-sm font-medium text-danger sm:text-base">{error}</p>
         <button
           onClick={fetchBranches}
           className="mt-4 inline-flex items-center gap-2 rounded-xl
-                     bg-gradient-to-r from-blue-600 to-indigo-600
-                     px-4 py-2 text-sm font-medium text-white
-                     hover:from-blue-700 hover:to-indigo-700 transition-all"
+                     bg-accent
+                     px-4 py-2 text-sm font-medium text-on-accent
+                     hover:bg-accent-hover btn-press"
         >
           <RefreshCw className="h-4 w-4" />
           Try Again
@@ -114,12 +116,10 @@ const BranchesGrid = forwardRef(({ onEdit, onCountChange, restaurantId }, ref) =
   // EMPTY
   if (branches.length === 0) {
     return (
-      <div className="rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center sm:py-16">
-        <Building2 className="mx-auto mb-4 h-12 w-12 text-blue-200 sm:h-16 sm:w-16" />
-        <p className="font-medium text-gray-700">No branches yet</p>
-        <p className="mt-1 text-sm text-gray-500">
-          Add your first branch to get started
-        </p>
+      <div className="rounded-2xl border border-line bg-raised px-6 py-12 text-center sm:py-16">
+        <Building2 className="mx-auto mb-4 h-12 w-12 text-fg-3/70 sm:h-16 sm:w-16" />
+        <p className="font-medium text-fg-2">No branches yet</p>
+        <p className="mt-1 text-sm text-fg-3">Add your first branch to get started</p>
       </div>
     );
   }
