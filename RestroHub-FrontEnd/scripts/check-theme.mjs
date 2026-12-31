@@ -19,6 +19,7 @@
 //   restaurant-theme colours that come from a restaurant's own theme
 //   photo-overlay   text or scrims over photos
 //   token-reader    code that turns --ui-* variables into colour strings
+//   food-mark       the regulated veg (green) and non-veg (brown-red) symbol
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,7 +34,14 @@ export const ALLOW_FILES = [
   'src/pages/customer/',
 ];
 
-const REASONS = ['google-brand', 'qr-color', 'restaurant-theme', 'photo-overlay', 'token-reader'];
+const REASONS = [
+  'google-brand',
+  'qr-color',
+  'restaurant-theme',
+  'photo-overlay',
+  'token-reader',
+  'food-mark',
+];
 const ALLOW_MARK = new RegExp(`theme-allow:\\s*(?:${REASONS.join('|')})\\b`);
 
 const UTIL =

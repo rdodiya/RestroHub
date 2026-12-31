@@ -49,7 +49,27 @@ export default {
   darkMode: ['selector', ['.dark', '.admin-dark']],
   theme: {
     extend: {
-      colors: Object.fromEntries(names.map((n) => [n, ui(n)])),
+      colors: {
+        ...Object.fromEntries(names.map((n) => [n, ui(n)])),
+        // Customer pages: a restaurant's own theme (--color-* set by SiteContext.applyTheme).
+        // Plain var() values, so opacity modifiers (/50) do not apply; use color-mix in CSS.
+        site: {
+          primary: 'var(--color-primary)',
+          'primary-hover': 'var(--color-primary-hover)',
+          // Not in variables.css: only set when the theme has them, hence the fallbacks.
+          button: 'var(--color-button-bg, var(--color-primary))',
+          'on-button': 'var(--color-button-text, var(--color-bg-primary))',
+          header: 'var(--color-header-bg, var(--color-bg-primary))',
+          bg: 'var(--color-bg-primary)',
+          'bg-2': 'var(--color-bg-secondary)',
+          'bg-3': 'var(--color-bg-tertiary)',
+          fg: 'var(--color-text-primary)',
+          'fg-2': 'var(--color-text-secondary)',
+          'fg-3': 'var(--color-text-muted)',
+          line: 'var(--color-border-primary)',
+          'line-2': 'var(--color-border-secondary)',
+        },
+      },
       boxShadow: { card: 'var(--ui-shadow-card)', pop: 'var(--ui-shadow-pop)' },
       fontFamily: { ui: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
       transitionTimingFunction: { ui: 'cubic-bezier(0.22, 1, 0.36, 1)' },
