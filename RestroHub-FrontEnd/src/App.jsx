@@ -26,7 +26,27 @@ function App() {
           <AppRoutes />
           <AnalyticsTracker />
           <CookieConsent />
-          <Toaster position="top-right" reverseOrder={false} />
+          <Toaster
+            position="top-right"
+            reverseOrder={false}
+            toastOptions={{
+              style: {
+                background: 'rgb(var(--ui-raised))',
+                color: 'rgb(var(--ui-fg))',
+                border: '1px solid rgb(var(--ui-line))',
+                boxShadow: 'var(--ui-shadow-pop)',
+              },
+              success: {
+                iconTheme: { primary: 'rgb(var(--ui-ok))', secondary: 'rgb(var(--ui-raised))' },
+              },
+              error: {
+                iconTheme: {
+                  primary: 'rgb(var(--ui-danger))',
+                  secondary: 'rgb(var(--ui-raised))',
+                },
+              },
+            }}
+          />
         </BrowserRouter>
       </ThemeProvider>
     </GoogleOAuthProvider>
