@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef } from 'react';
 import {
   Sparkles,
   Building2,
@@ -14,9 +14,9 @@ import {
   MapPin,
   Clock,
   Mail,
-  Plus
-} from "lucide-react";
-import { useSiteData } from "@context/SiteContext";
+  Plus,
+} from 'lucide-react';
+import { useSiteData } from '@context/SiteContext';
 
 export const fileToBase64 = (file) =>
   new Promise((resolve, reject) => {
@@ -24,7 +24,7 @@ export const fileToBase64 = (file) =>
     reader.readAsDataURL(file);
 
     reader.onload = () => {
-      const base64 = reader.result.split(",")[1];
+      const base64 = reader.result.split(',')[1];
       resolve({
         fileName: file.name,
         contentType: file.type,
@@ -35,19 +35,19 @@ export const fileToBase64 = (file) =>
   });
 
 const inputClass =
-  "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 transition-all";
-const labelClass = "mb-1.5 block text-xs font-medium text-gray-600";
+  'w-full rounded-lg border border-line bg-raised px-3 py-2 text-sm text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors';
+const labelClass = 'mb-1.5 block text-xs font-medium text-fg-2';
 const textareaClass =
-  "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 transition-all resize-vertical";
+  'w-full rounded-lg border border-line bg-raised px-3 py-2 text-sm text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors resize-vertical';
 
 const SectionHeader = ({ icon: Icon, title, subtitle }) => (
   <div className="mb-4 flex items-center gap-2.5">
-    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50">
-      <Icon className="h-4 w-4 text-blue-600" />
+    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft">
+      <Icon className="h-4 w-4 text-accent-ink" />
     </div>
     <div>
-      <h4 className="text-sm font-semibold text-gray-900">{title}</h4>
-      {subtitle && <p className="text-xs text-gray-500">{subtitle}</p>}
+      <h4 className="text-sm font-semibold text-fg">{title}</h4>
+      {subtitle && <p className="text-xs text-fg-3">{subtitle}</p>}
     </div>
   </div>
 );
@@ -85,10 +85,10 @@ const SectionEditor = () => {
   };
 
   const getImageSrc = (image) => {
-    if (!image) return "";
-    if (typeof image === "string") return image;
+    if (!image) return '';
+    if (typeof image === 'string') return image;
     if (image.base64) return `data:${image.contentType};base64,${image.base64}`;
-    return "";
+    return '';
   };
 
   const handleNestedArrayChange = (section, object, field, value) => {
@@ -96,7 +96,7 @@ const SectionEditor = () => {
       [object]: {
         ...siteData[section]?.[object],
         [field]: value
-          .split("\n")
+          .split('\n')
           .map((item) => item.trim())
           .filter(Boolean),
       },
@@ -104,21 +104,20 @@ const SectionEditor = () => {
   };
 
   return (
-    <div className="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+    <div className="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
       {/* ============================= */}
       {/* MAIN HEADER                   */}
       {/* ============================= */}
-      <div className="sticky top-0 z-10 shrink-0 border-b border-gray-100 bg-white/95 px-4 py-4 backdrop-blur-sm sm:px-6 sm:py-5">
+      <div className="sticky top-0 z-10 shrink-0 border-b border-line bg-raised/95 px-4 py-4 backdrop-blur-sm sm:px-6 sm:py-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50">
-            <Layers className="h-5 w-5 text-blue-600" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft">
+            <Layers className="h-5 w-5 text-accent-ink" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 sm:text-base">
-              Content & Section Editor
-            </h3>
-            <p className="text-xs text-gray-500 sm:text-sm">
-              Customize your brand identity, hero banner, about story, gallery, and contact information
+            <h3 className="text-sm font-semibold text-fg sm:text-base">Content & Section Editor</h3>
+            <p className="text-xs text-fg-3 sm:text-sm">
+              Customize your brand identity, hero banner, about story, gallery, and contact
+              information
             </p>
           </div>
         </div>
@@ -146,8 +145,8 @@ const SectionEditor = () => {
                   <label className={labelClass}>Restaurant Name</label>
                   <input
                     type="text"
-                    value={navigation.name || ""}
-                    onChange={(e) => handleChange("navigation", "name", e.target.value)}
+                    value={navigation.name || ''}
+                    onChange={(e) => handleChange('navigation', 'name', e.target.value)}
                     className={inputClass}
                     placeholder="Spice Route"
                   />
@@ -157,8 +156,8 @@ const SectionEditor = () => {
                   <label className={labelClass}>Full Display Name</label>
                   <input
                     type="text"
-                    value={navigation.fullName || ""}
-                    onChange={(e) => handleChange("navigation", "fullName", e.target.value)}
+                    value={navigation.fullName || ''}
+                    onChange={(e) => handleChange('navigation', 'fullName', e.target.value)}
                     className={inputClass}
                     placeholder="Spice Route Indian Restaurant"
                   />
@@ -170,8 +169,8 @@ const SectionEditor = () => {
                   <label className={labelClass}>Tagline</label>
                   <input
                     type="text"
-                    value={navigation.tagline || ""}
-                    onChange={(e) => handleChange("navigation", "tagline", e.target.value)}
+                    value={navigation.tagline || ''}
+                    onChange={(e) => handleChange('navigation', 'tagline', e.target.value)}
                     className={inputClass}
                     placeholder="Authentic Indian Cuisine"
                   />
@@ -181,8 +180,8 @@ const SectionEditor = () => {
                   <label className={labelClass}>Established</label>
                   <input
                     type="text"
-                    value={navigation.established || ""}
-                    onChange={(e) => handleChange("navigation", "established", e.target.value)}
+                    value={navigation.established || ''}
+                    onChange={(e) => handleChange('navigation', 'established', e.target.value)}
                     className={inputClass}
                     placeholder="Est. 2018"
                   />
@@ -195,24 +194,24 @@ const SectionEditor = () => {
               <label className={labelClass}>Brand Logo</label>
               <div
                 onClick={() => logoInputRef.current?.click()}
-                className="flex h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/50 p-4 transition-all hover:border-blue-400 hover:bg-blue-50/30"
+                className="flex h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-surface p-4 transition-colors hover:border-accent hover:bg-accent-soft"
               >
                 {navigation.logo ? (
                   <div className="flex flex-col items-center">
                     <img
                       src={getImageSrc(navigation.logo)}
                       alt="Logo"
-                      className="h-20 w-20 rounded-lg border border-gray-200 bg-white object-contain p-2 shadow-sm"
+                      className="h-20 w-20 rounded-lg border border-line bg-raised object-contain p-2 shadow-sm"
                     />
-                    <p className="mt-2 text-xs font-medium text-gray-500">Click to change logo</p>
+                    <p className="mt-2 text-xs font-medium text-fg-3">Click to change logo</p>
                   </div>
                 ) : (
                   <>
-                    <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                    <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
                       <Upload className="h-4 w-4" />
                     </div>
-                    <p className="text-xs font-semibold text-gray-700">Upload Logo</p>
-                    <p className="text-[11px] text-gray-400">PNG, JPG, or SVG</p>
+                    <p className="text-xs font-semibold text-fg-2">Upload Logo</p>
+                    <p className="text-[11px] text-fg-3">PNG, JPG, or SVG</p>
                   </>
                 )}
               </div>
@@ -222,14 +221,14 @@ const SectionEditor = () => {
                 type="file"
                 hidden
                 accept="image/*"
-                onChange={(e) => handleFileUpload(e, "navigation", "logo")}
+                onChange={(e) => handleFileUpload(e, 'navigation', 'logo')}
               />
 
               {navigation.logo && (
                 <button
                   type="button"
-                  onClick={() => handleChange("navigation", "logo", "")}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600 transition hover:bg-red-100"
+                  onClick={() => handleChange('navigation', 'logo', '')}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-danger-line bg-danger-bg px-2.5 py-1 text-xs font-medium text-danger btn-press hover:bg-danger-line/40"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Remove Logo
@@ -242,7 +241,7 @@ const SectionEditor = () => {
         {/* ========================================== */}
         {/* 2. HERO SECTION                            */}
         {/* ========================================== */}
-        <div className="border-t border-gray-100 pt-6">
+        <div className="border-t border-line pt-6">
           <SectionHeader
             icon={Flame}
             title="Hero Banner"
@@ -256,11 +255,13 @@ const SectionEditor = () => {
                   <label className={labelClass}>Title Line 1</label>
                   <input
                     type="text"
-                    value={Array.isArray(hero.title) ? hero.title[0] || "" : hero.title || ""}
+                    value={Array.isArray(hero.title) ? hero.title[0] || '' : hero.title || ''}
                     onChange={(e) => {
-                      const t = Array.isArray(hero.title) ? [...hero.title] : [hero.title || "", ""];
+                      const t = Array.isArray(hero.title)
+                        ? [...hero.title]
+                        : [hero.title || '', ''];
                       t[0] = e.target.value;
-                      handleChange("hero", "title", t);
+                      handleChange('hero', 'title', t);
                     }}
                     className={inputClass}
                     placeholder="Taste The"
@@ -271,11 +272,13 @@ const SectionEditor = () => {
                   <label className={labelClass}>Title Line 2</label>
                   <input
                     type="text"
-                    value={Array.isArray(hero.title) ? hero.title[1] || "" : ""}
+                    value={Array.isArray(hero.title) ? hero.title[1] || '' : ''}
                     onChange={(e) => {
-                      const t = Array.isArray(hero.title) ? [...hero.title] : [hero.title || "", ""];
+                      const t = Array.isArray(hero.title)
+                        ? [...hero.title]
+                        : [hero.title || '', ''];
                       t[1] = e.target.value;
-                      handleChange("hero", "title", t);
+                      handleChange('hero', 'title', t);
                     }}
                     className={inputClass}
                     placeholder="Difference"
@@ -288,9 +291,9 @@ const SectionEditor = () => {
                   <label className={labelClass}>Primary Button Text</label>
                   <input
                     type="text"
-                    value={hero.ctaPrimary?.label || ""}
+                    value={hero.ctaPrimary?.label || ''}
                     onChange={(e) =>
-                      handleChange("hero", "ctaPrimary", {
+                      handleChange('hero', 'ctaPrimary', {
                         ...hero.ctaPrimary,
                         label: e.target.value,
                       })
@@ -304,9 +307,9 @@ const SectionEditor = () => {
                   <label className={labelClass}>Secondary Button Text</label>
                   <input
                     type="text"
-                    value={hero.ctaSecondary?.label || ""}
+                    value={hero.ctaSecondary?.label || ''}
                     onChange={(e) =>
-                      handleChange("hero", "ctaSecondary", {
+                      handleChange('hero', 'ctaSecondary', {
                         ...hero.ctaSecondary,
                         label: e.target.value,
                       })
@@ -322,24 +325,24 @@ const SectionEditor = () => {
               <label className={labelClass}>Hero Background Image</label>
               <div
                 onClick={() => heroBgInputRef.current?.click()}
-                className="flex h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/50 p-4 transition-all hover:border-blue-400 hover:bg-blue-50/30"
+                className="flex h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-surface p-4 transition-colors hover:border-accent hover:bg-accent-soft"
               >
                 {hero.backgroundImage ? (
                   <div className="flex flex-col items-center">
                     <img
                       src={getImageSrc(hero.backgroundImage)}
                       alt="Hero Bg"
-                      className="h-20 w-full max-w-[200px] rounded-lg border border-gray-200 object-cover shadow-sm"
+                      className="h-20 w-full max-w-[200px] rounded-lg border border-line object-cover shadow-sm"
                     />
-                    <p className="mt-2 text-xs font-medium text-gray-500">Click to change image</p>
+                    <p className="mt-2 text-xs font-medium text-fg-3">Click to change image</p>
                   </div>
                 ) : (
                   <>
-                    <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                    <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
                       <Upload className="h-4 w-4" />
                     </div>
-                    <p className="text-xs font-semibold text-gray-700">Upload Hero Image</p>
-                    <p className="text-[11px] text-gray-400">High resolution JPG or WEBP</p>
+                    <p className="text-xs font-semibold text-fg-2">Upload Hero Image</p>
+                    <p className="text-[11px] text-fg-3">High resolution JPG or WEBP</p>
                   </>
                 )}
               </div>
@@ -349,14 +352,14 @@ const SectionEditor = () => {
                 type="file"
                 hidden
                 accept="image/*"
-                onChange={(e) => handleFileUpload(e, "hero", "backgroundImage")}
+                onChange={(e) => handleFileUpload(e, 'hero', 'backgroundImage')}
               />
 
               {hero.backgroundImage && (
                 <button
                   type="button"
-                  onClick={() => handleChange("hero", "backgroundImage", "")}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600 transition hover:bg-red-100"
+                  onClick={() => handleChange('hero', 'backgroundImage', '')}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-danger-line bg-danger-bg px-2.5 py-1 text-xs font-medium text-danger btn-press hover:bg-danger-line/40"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Remove Background
@@ -369,7 +372,7 @@ const SectionEditor = () => {
         {/* ========================================== */}
         {/* 3. ABOUT SECTION                           */}
         {/* ========================================== */}
-        <div className="border-t border-gray-100 pt-6">
+        <div className="border-t border-line pt-6">
           <SectionHeader
             icon={BookOpen}
             title="About Section"
@@ -382,8 +385,8 @@ const SectionEditor = () => {
                 <label className={labelClass}>Subtitle</label>
                 <input
                   type="text"
-                  value={about.subtitle || ""}
-                  onChange={(e) => handleChange("about", "subtitle", e.target.value)}
+                  value={about.subtitle || ''}
+                  onChange={(e) => handleChange('about', 'subtitle', e.target.value)}
                   className={inputClass}
                   placeholder="Our Story"
                 />
@@ -393,11 +396,13 @@ const SectionEditor = () => {
                 <label className={labelClass}>Title Line 1</label>
                 <input
                   type="text"
-                  value={Array.isArray(about.title) ? about.title[0] || "" : about.title || ""}
+                  value={Array.isArray(about.title) ? about.title[0] || '' : about.title || ''}
                   onChange={(e) => {
-                    const t = Array.isArray(about.title) ? [...about.title] : [about.title || "", ""];
+                    const t = Array.isArray(about.title)
+                      ? [...about.title]
+                      : [about.title || '', ''];
                     t[0] = e.target.value;
-                    handleChange("about", "title", t);
+                    handleChange('about', 'title', t);
                   }}
                   className={inputClass}
                   placeholder="Authentic"
@@ -408,11 +413,13 @@ const SectionEditor = () => {
                 <label className={labelClass}>Title Line 2</label>
                 <input
                   type="text"
-                  value={Array.isArray(about.title) ? about.title[1] || "" : ""}
+                  value={Array.isArray(about.title) ? about.title[1] || '' : ''}
                   onChange={(e) => {
-                    const t = Array.isArray(about.title) ? [...about.title] : [about.title || "", ""];
+                    const t = Array.isArray(about.title)
+                      ? [...about.title]
+                      : [about.title || '', ''];
                     t[1] = e.target.value;
-                    handleChange("about", "title", t);
+                    handleChange('about', 'title', t);
                   }}
                   className={inputClass}
                   placeholder="Indian Cuisine"
@@ -425,11 +432,17 @@ const SectionEditor = () => {
                 <label className={labelClass}>Story Paragraph 1</label>
                 <textarea
                   rows={3}
-                  value={Array.isArray(about.description) ? about.description[0] || "" : about.description || ""}
+                  value={
+                    Array.isArray(about.description)
+                      ? about.description[0] || ''
+                      : about.description || ''
+                  }
                   onChange={(e) => {
-                    const d = Array.isArray(about.description) ? [...about.description] : [about.description || "", ""];
+                    const d = Array.isArray(about.description)
+                      ? [...about.description]
+                      : [about.description || '', ''];
                     d[0] = e.target.value;
-                    handleChange("about", "description", d);
+                    handleChange('about', 'description', d);
                   }}
                   className={textareaClass}
                   placeholder="At Spice Route, every dish is prepared with authentic ingredients..."
@@ -440,11 +453,13 @@ const SectionEditor = () => {
                 <label className={labelClass}>Story Paragraph 2</label>
                 <textarea
                   rows={3}
-                  value={Array.isArray(about.description) ? about.description[1] || "" : ""}
+                  value={Array.isArray(about.description) ? about.description[1] || '' : ''}
                   onChange={(e) => {
-                    const d = Array.isArray(about.description) ? [...about.description] : [about.description || "", ""];
+                    const d = Array.isArray(about.description)
+                      ? [...about.description]
+                      : [about.description || '', ''];
                     d[1] = e.target.value;
-                    handleChange("about", "description", d);
+                    handleChange('about', 'description', d);
                   }}
                   className={textareaClass}
                   placeholder="Our chefs combine fresh ingredients with rich flavors..."
@@ -460,9 +475,9 @@ const SectionEditor = () => {
                     <label className={labelClass}>Hours Title</label>
                     <input
                       type="text"
-                      value={about.hours?.title || ""}
+                      value={about.hours?.title || ''}
                       onChange={(e) =>
-                        handleChange("about", "hours", {
+                        handleChange('about', 'hours', {
                           ...about.hours,
                           title: e.target.value,
                         })
@@ -476,9 +491,9 @@ const SectionEditor = () => {
                     <label className={labelClass}>Hours Schedule</label>
                     <input
                       type="text"
-                      value={about.hours?.time || ""}
+                      value={about.hours?.time || ''}
                       onChange={(e) =>
-                        handleChange("about", "hours", {
+                        handleChange('about', 'hours', {
                           ...about.hours,
                           time: e.target.value,
                         })
@@ -494,27 +509,36 @@ const SectionEditor = () => {
                   <label className={labelClass}>Restaurant Highlights & Stats</label>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     {[0, 1, 2].map((idx) => (
-                      <div key={idx} className="space-y-2 rounded-lg border border-gray-200 bg-gray-50/50 p-2.5">
+                      <div
+                        key={idx}
+                        className="space-y-2 rounded-lg border border-line bg-surface p-2.5"
+                      >
                         <input
                           type="text"
                           className={inputClass}
-                          placeholder={idx === 0 ? "25+" : idx === 1 ? "10K+" : "100+"}
-                          value={about.stats?.[idx]?.value || ""}
+                          placeholder={idx === 0 ? '25+' : idx === 1 ? '10K+' : '100+'}
+                          value={about.stats?.[idx]?.value || ''}
                           onChange={(e) => {
                             const stats = Array.isArray(about.stats) ? [...about.stats] : [];
                             stats[idx] = { ...stats[idx], value: e.target.value };
-                            handleChange("about", "stats", stats);
+                            handleChange('about', 'stats', stats);
                           }}
                         />
                         <input
                           type="text"
                           className={inputClass}
-                          placeholder={idx === 0 ? "Expert Chefs" : idx === 1 ? "Happy Customers" : "Signature Dishes"}
-                          value={about.stats?.[idx]?.label || ""}
+                          placeholder={
+                            idx === 0
+                              ? 'Expert Chefs'
+                              : idx === 1
+                                ? 'Happy Customers'
+                                : 'Signature Dishes'
+                          }
+                          value={about.stats?.[idx]?.label || ''}
                           onChange={(e) => {
                             const stats = Array.isArray(about.stats) ? [...about.stats] : [];
                             stats[idx] = { ...stats[idx], label: e.target.value };
-                            handleChange("about", "stats", stats);
+                            handleChange('about', 'stats', stats);
                           }}
                         />
                       </div>
@@ -528,24 +552,24 @@ const SectionEditor = () => {
                 <label className={labelClass}>About Section Image</label>
                 <div
                   onClick={() => aboutImageInputRef.current?.click()}
-                  className="flex h-44 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/50 p-4 transition-all hover:border-blue-400 hover:bg-blue-50/30"
+                  className="flex h-44 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-surface p-4 transition-colors hover:border-accent hover:bg-accent-soft"
                 >
                   {about.image ? (
                     <div className="flex flex-col items-center">
                       <img
                         src={getImageSrc(about.image)}
                         alt="About"
-                        className="h-24 w-full max-w-[220px] rounded-lg border border-gray-200 object-cover shadow-sm"
+                        className="h-24 w-full max-w-[220px] rounded-lg border border-line object-cover shadow-sm"
                       />
-                      <p className="mt-2 text-xs font-medium text-gray-500">Click to change image</p>
+                      <p className="mt-2 text-xs font-medium text-fg-3">Click to change image</p>
                     </div>
                   ) : (
                     <>
-                      <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                      <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
                         <Upload className="h-4 w-4" />
                       </div>
-                      <p className="text-xs font-semibold text-gray-700">Upload About Photo</p>
-                      <p className="text-[11px] text-gray-400">PNG, JPG, or WEBP</p>
+                      <p className="text-xs font-semibold text-fg-2">Upload About Photo</p>
+                      <p className="text-[11px] text-fg-3">PNG, JPG, or WEBP</p>
                     </>
                   )}
                 </div>
@@ -555,14 +579,14 @@ const SectionEditor = () => {
                   type="file"
                   hidden
                   accept="image/*"
-                  onChange={(e) => handleFileUpload(e, "about", "image")}
+                  onChange={(e) => handleFileUpload(e, 'about', 'image')}
                 />
 
                 {about.image && (
                   <button
                     type="button"
-                    onClick={() => handleChange("about", "image", "")}
-                    className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600 transition hover:bg-red-100"
+                    onClick={() => handleChange('about', 'image', '')}
+                    className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-danger-line bg-danger-bg px-2.5 py-1 text-xs font-medium text-danger btn-press hover:bg-danger-line/40"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Remove Image
@@ -576,7 +600,7 @@ const SectionEditor = () => {
         {/* ========================================== */}
         {/* 4. GALLERY SECTION                         */}
         {/* ========================================== */}
-        <div className="border-t border-gray-100 pt-6">
+        <div className="border-t border-line pt-6">
           <SectionHeader
             icon={ImageIcon}
             title="Photo Gallery"
@@ -589,8 +613,8 @@ const SectionEditor = () => {
                 <label className={labelClass}>Subtitle</label>
                 <input
                   type="text"
-                  value={gallery.subtitle || ""}
-                  onChange={(e) => handleChange("gallery", "subtitle", e.target.value)}
+                  value={gallery.subtitle || ''}
+                  onChange={(e) => handleChange('gallery', 'subtitle', e.target.value)}
                   className={inputClass}
                   placeholder="Gallery"
                 />
@@ -600,8 +624,8 @@ const SectionEditor = () => {
                 <label className={labelClass}>Title</label>
                 <input
                   type="text"
-                  value={gallery.title || ""}
-                  onChange={(e) => handleChange("gallery", "title", e.target.value)}
+                  value={gallery.title || ''}
+                  onChange={(e) => handleChange('gallery', 'title', e.target.value)}
                   className={inputClass}
                   placeholder="Restaurant Moments"
                 />
@@ -613,23 +637,25 @@ const SectionEditor = () => {
               {(gallery.images || []).map((img, idx) => (
                 <div
                   key={idx}
-                  className="rounded-xl border border-gray-200 bg-gray-50/40 p-4 transition-all hover:border-gray-300 hover:shadow-sm"
+                  className="rounded-xl border border-line bg-surface p-4 transition-colors hover:border-line-strong hover:shadow-sm"
                 >
                   <div className="space-y-3">
                     <div
                       onClick={() => document.getElementById(`gallery-input-${idx}`)?.click()}
-                      className="flex h-32 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-gray-300 bg-white p-2 transition-all hover:border-blue-400"
+                      className="flex h-32 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-line-strong bg-raised p-2 transition-colors hover:border-accent"
                     >
                       {img.src ? (
                         <img
                           src={getImageSrc(img.src)}
-                          alt={img.alt || "Gallery Item"}
+                          alt={img.alt || 'Gallery Item'}
                           className="h-full w-full rounded object-cover"
                         />
                       ) : (
                         <div className="text-center">
-                          <Upload className="mx-auto h-5 w-5 text-gray-400" />
-                          <span className="mt-1 block text-xs font-medium text-gray-600">Select Image</span>
+                          <Upload className="mx-auto h-5 w-5 text-fg-3" />
+                          <span className="mt-1 block text-xs font-medium text-fg-2">
+                            Select Image
+                          </span>
                         </div>
                       )}
                     </div>
@@ -645,7 +671,7 @@ const SectionEditor = () => {
                         const base64 = await fileToBase64(file);
                         const updated = [...gallery.images];
                         updated[idx] = { ...updated[idx], src: base64 };
-                        handleChange("gallery", "images", updated);
+                        handleChange('gallery', 'images', updated);
                       }}
                     />
 
@@ -653,11 +679,11 @@ const SectionEditor = () => {
                       <label className={labelClass}>Alt Description</label>
                       <input
                         type="text"
-                        value={img.alt || ""}
+                        value={img.alt || ''}
                         onChange={(e) => {
                           const updated = [...gallery.images];
                           updated[idx] = { ...updated[idx], alt: e.target.value };
-                          handleChange("gallery", "images", updated);
+                          handleChange('gallery', 'images', updated);
                         }}
                         className={inputClass}
                         placeholder="Food item description"
@@ -667,11 +693,11 @@ const SectionEditor = () => {
                     <div>
                       <label className={labelClass}>Grid Span</label>
                       <select
-                        value={img.span || "normal"}
+                        value={img.span || 'normal'}
                         onChange={(e) => {
                           const updated = [...gallery.images];
                           updated[idx] = { ...updated[idx], span: e.target.value };
-                          handleChange("gallery", "images", updated);
+                          handleChange('gallery', 'images', updated);
                         }}
                         className={inputClass}
                       >
@@ -686,10 +712,10 @@ const SectionEditor = () => {
                         type="button"
                         onClick={() => {
                           const updated = [...gallery.images];
-                          updated[idx] = { ...updated[idx], src: "" };
-                          handleChange("gallery", "images", updated);
+                          updated[idx] = { ...updated[idx], src: '' };
+                          handleChange('gallery', 'images', updated);
                         }}
-                        className="inline-flex w-full items-center justify-center gap-1 rounded-lg border border-red-200 bg-red-50 py-1 text-xs font-medium text-red-600 hover:bg-red-100"
+                        className="inline-flex w-full items-center justify-center gap-1 rounded-lg border border-danger-line bg-danger-bg py-1 text-xs font-medium text-danger hover:bg-danger-line/40"
                       >
                         <Trash2 className="h-3 w-3" />
                         Clear Photo
@@ -705,7 +731,7 @@ const SectionEditor = () => {
         {/* ========================================== */}
         {/* 5. RESERVATIONS SECTION                    */}
         {/* ========================================== */}
-        <div className="border-t border-gray-100 pt-6">
+        <div className="border-t border-line pt-6">
           <SectionHeader
             icon={Calendar}
             title="Reservations"
@@ -719,8 +745,8 @@ const SectionEditor = () => {
                   <label className={labelClass}>Subtitle</label>
                   <input
                     type="text"
-                    value={reservations.subtitle || ""}
-                    onChange={(e) => handleChange("reservations", "subtitle", e.target.value)}
+                    value={reservations.subtitle || ''}
+                    onChange={(e) => handleChange('reservations', 'subtitle', e.target.value)}
                     className={inputClass}
                     placeholder="Reservations"
                   />
@@ -730,8 +756,8 @@ const SectionEditor = () => {
                   <label className={labelClass}>Title</label>
                   <input
                     type="text"
-                    value={reservations.title || ""}
-                    onChange={(e) => handleChange("reservations", "title", e.target.value)}
+                    value={reservations.title || ''}
+                    onChange={(e) => handleChange('reservations', 'title', e.target.value)}
                     className={inputClass}
                     placeholder="Reserve Your Table"
                   />
@@ -742,8 +768,8 @@ const SectionEditor = () => {
                 <label className={labelClass}>Description</label>
                 <textarea
                   rows={2}
-                  value={reservations.description || ""}
-                  onChange={(e) => handleChange("reservations", "description", e.target.value)}
+                  value={reservations.description || ''}
+                  onChange={(e) => handleChange('reservations', 'description', e.target.value)}
                   className={textareaClass}
                   placeholder="Experience unforgettable dining with handcrafted dishes..."
                 />
@@ -754,13 +780,13 @@ const SectionEditor = () => {
                   <label className={labelClass}>Time Slots (One Per Line)</label>
                   <textarea
                     rows={4}
-                    value={(reservations.timeSlots || []).join("\n")}
+                    value={(reservations.timeSlots || []).join('\n')}
                     onChange={(e) => {
                       const slots = e.target.value
-                        .split("\n")
+                        .split('\n')
                         .map((s) => s.trim())
                         .filter(Boolean);
-                      handleChange("reservations", "timeSlots", slots);
+                      handleChange('reservations', 'timeSlots', slots);
                     }}
                     className={textareaClass}
                     placeholder={`11:30 AM\n12:30 PM\n01:30 PM\n07:00 PM`}
@@ -771,13 +797,13 @@ const SectionEditor = () => {
                   <label className={labelClass}>Party Sizes (One Per Line)</label>
                   <textarea
                     rows={4}
-                    value={(reservations.guestOptions || []).join("\n")}
+                    value={(reservations.guestOptions || []).join('\n')}
                     onChange={(e) => {
                       const guests = e.target.value
-                        .split("\n")
+                        .split('\n')
                         .map((s) => s.trim())
                         .filter(Boolean);
-                      handleChange("reservations", "guestOptions", guests);
+                      handleChange('reservations', 'guestOptions', guests);
                     }}
                     className={textareaClass}
                     placeholder={`1 Person\n2 People\n4 People\n6+ People`}
@@ -790,24 +816,24 @@ const SectionEditor = () => {
               <label className={labelClass}>Reservation Background Image</label>
               <div
                 onClick={() => reservationBgInputRef.current?.click()}
-                className="flex h-44 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/50 p-4 transition-all hover:border-blue-400 hover:bg-blue-50/30"
+                className="flex h-44 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-surface p-4 transition-colors hover:border-accent hover:bg-accent-soft"
               >
                 {reservations.backgroundImage ? (
                   <div className="flex flex-col items-center">
                     <img
                       src={getImageSrc(reservations.backgroundImage)}
                       alt="Reservation Bg"
-                      className="h-24 w-full max-w-[200px] rounded-lg border border-gray-200 object-cover shadow-sm"
+                      className="h-24 w-full max-w-[200px] rounded-lg border border-line object-cover shadow-sm"
                     />
-                    <p className="mt-2 text-xs font-medium text-gray-500">Click to change image</p>
+                    <p className="mt-2 text-xs font-medium text-fg-3">Click to change image</p>
                   </div>
                 ) : (
                   <>
-                    <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                    <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
                       <Upload className="h-4 w-4" />
                     </div>
-                    <p className="text-xs font-semibold text-gray-700">Upload Background</p>
-                    <p className="text-[11px] text-gray-400">PNG, JPG, or WEBP</p>
+                    <p className="text-xs font-semibold text-fg-2">Upload Background</p>
+                    <p className="text-[11px] text-fg-3">PNG, JPG, or WEBP</p>
                   </>
                 )}
               </div>
@@ -817,14 +843,14 @@ const SectionEditor = () => {
                 type="file"
                 hidden
                 accept="image/*"
-                onChange={(e) => handleFileUpload(e, "reservations", "backgroundImage")}
+                onChange={(e) => handleFileUpload(e, 'reservations', 'backgroundImage')}
               />
 
               {reservations.backgroundImage && (
                 <button
                   type="button"
-                  onClick={() => handleChange("reservations", "backgroundImage", "")}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600 transition hover:bg-red-100"
+                  onClick={() => handleChange('reservations', 'backgroundImage', '')}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-danger-line bg-danger-bg px-2.5 py-1 text-xs font-medium text-danger btn-press hover:bg-danger-line/40"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Remove Background
@@ -837,7 +863,7 @@ const SectionEditor = () => {
         {/* ========================================== */}
         {/* 6. CONTACT & LOCATION                      */}
         {/* ========================================== */}
-        <div className="border-t border-gray-100 pt-6">
+        <div className="border-t border-line pt-6">
           <SectionHeader
             icon={Phone}
             title="Contact & Location"
@@ -850,8 +876,8 @@ const SectionEditor = () => {
                 <label className={labelClass}>Section Title</label>
                 <input
                   type="text"
-                  value={contact.sectionTitle || ""}
-                  onChange={(e) => handleChange("contact", "sectionTitle", e.target.value)}
+                  value={contact.sectionTitle || ''}
+                  onChange={(e) => handleChange('contact', 'sectionTitle', e.target.value)}
                   className={inputClass}
                   placeholder="Get in Touch"
                 />
@@ -861,8 +887,8 @@ const SectionEditor = () => {
                 <label className={labelClass}>Section Subtitle</label>
                 <input
                   type="text"
-                  value={contact.sectionSubtitle || ""}
-                  onChange={(e) => handleChange("contact", "sectionSubtitle", e.target.value)}
+                  value={contact.sectionSubtitle || ''}
+                  onChange={(e) => handleChange('contact', 'sectionSubtitle', e.target.value)}
                   className={inputClass}
                   placeholder="We'd love to hear from you."
                 />
@@ -871,17 +897,19 @@ const SectionEditor = () => {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {/* Location Card */}
-              <div className="rounded-xl border border-gray-200 bg-gray-50/40 p-3.5 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-gray-800">
-                  <MapPin className="h-4 w-4 text-blue-600" />
+              <div className="rounded-xl border border-line bg-surface p-3.5 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-semibold text-fg">
+                  <MapPin className="h-4 w-4 text-accent-ink" />
                   Address Info
                 </div>
                 <div>
                   <label className={labelClass}>Location Title</label>
                   <input
                     type="text"
-                    value={contact.location?.title || ""}
-                    onChange={(e) => handleNestedArrayChange("contact", "location", "title", e.target.value)}
+                    value={contact.location?.title || ''}
+                    onChange={(e) =>
+                      handleNestedArrayChange('contact', 'location', 'title', e.target.value)
+                    }
                     className={inputClass}
                     placeholder="Our Location"
                   />
@@ -890,8 +918,10 @@ const SectionEditor = () => {
                   <label className={labelClass}>Address Lines (One Per Line)</label>
                   <textarea
                     rows={3}
-                    value={(contact.location?.lines || []).join("\n")}
-                    onChange={(e) => handleNestedArrayChange("contact", "location", "lines", e.target.value)}
+                    value={(contact.location?.lines || []).join('\n')}
+                    onChange={(e) =>
+                      handleNestedArrayChange('contact', 'location', 'lines', e.target.value)
+                    }
                     className={textareaClass}
                     placeholder={`123 Main Street\nNew York, NY 10001`}
                   />
@@ -900,8 +930,10 @@ const SectionEditor = () => {
                   <label className={labelClass}>Google Maps URL</label>
                   <input
                     type="text"
-                    value={contact.location?.mapUrl || ""}
-                    onChange={(e) => handleNestedArrayChange("contact", "location", "mapUrl", e.target.value)}
+                    value={contact.location?.mapUrl || ''}
+                    onChange={(e) =>
+                      handleNestedArrayChange('contact', 'location', 'mapUrl', e.target.value)
+                    }
                     className={inputClass}
                     placeholder="https://maps.google.com/..."
                   />
@@ -909,17 +941,19 @@ const SectionEditor = () => {
               </div>
 
               {/* Hours Card */}
-              <div className="rounded-xl border border-gray-200 bg-gray-50/40 p-3.5 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-gray-800">
-                  <Clock className="h-4 w-4 text-blue-600" />
+              <div className="rounded-xl border border-line bg-surface p-3.5 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-semibold text-fg">
+                  <Clock className="h-4 w-4 text-accent-ink" />
                   Operating Hours
                 </div>
                 <div>
                   <label className={labelClass}>Hours Title</label>
                   <input
                     type="text"
-                    value={contact.hours?.title || ""}
-                    onChange={(e) => handleNestedArrayChange("contact", "hours", "title", e.target.value)}
+                    value={contact.hours?.title || ''}
+                    onChange={(e) =>
+                      handleNestedArrayChange('contact', 'hours', 'title', e.target.value)
+                    }
                     className={inputClass}
                     placeholder="Opening Hours"
                   />
@@ -928,8 +962,10 @@ const SectionEditor = () => {
                   <label className={labelClass}>Schedule (One Per Line)</label>
                   <textarea
                     rows={6}
-                    value={(contact.hours?.lines || []).join("\n")}
-                    onChange={(e) => handleNestedArrayChange("contact", "hours", "lines", e.target.value)}
+                    value={(contact.hours?.lines || []).join('\n')}
+                    onChange={(e) =>
+                      handleNestedArrayChange('contact', 'hours', 'lines', e.target.value)
+                    }
                     className={textareaClass}
                     placeholder={`Monday - Friday : 10 AM - 10 PM\nSaturday : 9 AM - 11 PM`}
                   />
@@ -937,17 +973,19 @@ const SectionEditor = () => {
               </div>
 
               {/* Contact Card */}
-              <div className="rounded-xl border border-gray-200 bg-gray-50/40 p-3.5 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-gray-800">
-                  <Mail className="h-4 w-4 text-blue-600" />
+              <div className="rounded-xl border border-line bg-surface p-3.5 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-semibold text-fg">
+                  <Mail className="h-4 w-4 text-accent-ink" />
                   Phone & Email
                 </div>
                 <div>
                   <label className={labelClass}>Contact Title</label>
                   <input
                     type="text"
-                    value={contact.contact?.title || ""}
-                    onChange={(e) => handleNestedArrayChange("contact", "contact", "title", e.target.value)}
+                    value={contact.contact?.title || ''}
+                    onChange={(e) =>
+                      handleNestedArrayChange('contact', 'contact', 'title', e.target.value)
+                    }
                     className={inputClass}
                     placeholder="Contact Us"
                   />
@@ -956,8 +994,10 @@ const SectionEditor = () => {
                   <label className={labelClass}>Details (One Per Line)</label>
                   <textarea
                     rows={6}
-                    value={(contact.contact?.lines || []).join("\n")}
-                    onChange={(e) => handleNestedArrayChange("contact", "contact", "lines", e.target.value)}
+                    value={(contact.contact?.lines || []).join('\n')}
+                    onChange={(e) =>
+                      handleNestedArrayChange('contact', 'contact', 'lines', e.target.value)
+                    }
                     className={textareaClass}
                     placeholder={`+1 (555) 123-4567\nhello@restaurant.com`}
                   />
@@ -971,8 +1011,8 @@ const SectionEditor = () => {
                 <label className={labelClass}>Map Section Title</label>
                 <input
                   type="text"
-                  value={contact.mapTitle || ""}
-                  onChange={(e) => handleChange("contact", "mapTitle", e.target.value)}
+                  value={contact.mapTitle || ''}
+                  onChange={(e) => handleChange('contact', 'mapTitle', e.target.value)}
                   className={inputClass}
                   placeholder="Find Us Here"
                 />
@@ -982,8 +1022,8 @@ const SectionEditor = () => {
                 <label className={labelClass}>Google Map Embed URL</label>
                 <input
                   type="text"
-                  value={contact.mapEmbedUrl || ""}
-                  onChange={(e) => handleChange("contact", "mapEmbedUrl", e.target.value)}
+                  value={contact.mapEmbedUrl || ''}
+                  onChange={(e) => handleChange('contact', 'mapEmbedUrl', e.target.value)}
                   className={inputClass}
                   placeholder="https://www.google.com/maps/embed?pb=..."
                 />
@@ -995,7 +1035,7 @@ const SectionEditor = () => {
         {/* ========================================== */}
         {/* 7. FOOTER & LEGAL LINKS                    */}
         {/* ========================================== */}
-        <div className="border-t border-gray-100 pt-6">
+        <div className="border-t border-line pt-6">
           <SectionHeader
             icon={Globe}
             title="Footer & Legal"
@@ -1004,35 +1044,36 @@ const SectionEditor = () => {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {/* Copyright Info Card */}
-            <div className="rounded-xl border border-gray-200 bg-gray-50/40 p-4 space-y-3">
-              <h5 className="text-xs font-semibold text-gray-800">Copyright Settings</h5>
+            <div className="rounded-xl border border-line bg-surface p-4 space-y-3">
+              <h5 className="text-xs font-semibold text-fg">Copyright Settings</h5>
               <div>
                 <label className={labelClass}>Copyright Name</label>
                 <input
                   type="text"
-                  value={navigation.fullName || ""}
-                  onChange={(e) => handleChange("navigation", "fullName", e.target.value)}
+                  value={navigation.fullName || ''}
+                  onChange={(e) => handleChange('navigation', 'fullName', e.target.value)}
                   className={inputClass}
                   placeholder="Spice Route Indian Restaurant"
                 />
               </div>
 
-              <div className="rounded-lg border border-gray-200 bg-white p-2.5">
-                <p className="text-xs text-gray-600">
-                  Preview: © {new Date().getFullYear()} {navigation.fullName || "Your Restaurant"}. All rights reserved.
+              <div className="rounded-lg border border-line bg-raised p-2.5">
+                <p className="text-xs text-fg-2">
+                  Preview: © {new Date().getFullYear()} {navigation.fullName || 'Your Restaurant'}.
+                  All rights reserved.
                 </p>
               </div>
             </div>
 
             {/* Legal Links Card */}
-            <div className="rounded-xl border border-gray-200 bg-gray-50/40 p-4 space-y-3">
+            <div className="rounded-xl border border-line bg-surface p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <h5 className="text-xs font-semibold text-gray-800">Legal & Footer Links</h5>
+                <h5 className="text-xs font-semibold text-fg">Legal & Footer Links</h5>
                 {footer?.links && footer.links.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => handleChange("footer", "links", [])}
-                    className="text-[11px] font-medium text-red-500 hover:text-red-700"
+                    onClick={() => handleChange('footer', 'links', [])}
+                    className="text-[11px] font-medium text-danger hover:underline"
                   >
                     Clear All
                   </button>
@@ -1045,19 +1086,19 @@ const SectionEditor = () => {
                   rows={4}
                   value={(footer?.links || [])
                     .map((link) => `${link.label} | ${link.href}`)
-                    .join("\n")}
+                    .join('\n')}
                   onChange={(e) => {
                     const links = e.target.value
-                      .split("\n")
+                      .split('\n')
                       .filter((line) => line.trim())
                       .map((line) => {
-                        const parts = line.split("|").map((s) => s.trim());
+                        const parts = line.split('|').map((s) => s.trim());
                         return {
-                          label: parts[0] || "",
-                          href: parts[1] || "#",
+                          label: parts[0] || '',
+                          href: parts[1] || '#',
                         };
                       });
-                    handleChange("footer", "links", links);
+                    handleChange('footer', 'links', links);
                   }}
                   className={textareaClass}
                   placeholder={`Privacy Policy | /privacy\nTerms of Service | /terms\nRefund Policy | /refund`}
@@ -1069,7 +1110,7 @@ const SectionEditor = () => {
                   {footer.links.map((link, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center rounded-md border border-gray-200 bg-white px-2 py-0.5 text-xs text-gray-600"
+                      className="inline-flex items-center rounded-md border border-line bg-raised px-2 py-0.5 text-xs text-fg-2"
                     >
                       {link.label}
                     </span>

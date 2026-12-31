@@ -52,18 +52,18 @@ const TemplateSelector = ({ selectedTemplate, onTemplateChange }) => {
   ];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+    <div className="overflow-hidden rounded-2xl border border-line bg-raised">
       {/* ============================= */}
       {/* HEADER                        */}
       {/* ============================= */}
-      <div className="border-b border-gray-100 px-4 py-4 sm:px-6 sm:py-5">
+      <div className="border-b border-line px-4 py-4 sm:px-6 sm:py-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50">
-            <Layout className="h-5 w-5 text-blue-600" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft">
+            <Layout className="h-5 w-5 text-accent-ink" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 sm:text-base">Templates</h3>
-            <p className="text-xs text-gray-500 sm:text-sm">Choose your menu layout</p>
+            <h3 className="text-sm font-semibold text-fg sm:text-base">Templates</h3>
+            <p className="text-xs text-fg-3 sm:text-sm">Choose your menu layout</p>
           </div>
         </div>
       </div>
@@ -89,14 +89,14 @@ const TemplateSelector = ({ selectedTemplate, onTemplateChange }) => {
                     }
                   }}
                   className={`
-                    w-full rounded-xl border-2 p-3 text-left transition-all
+                    w-full rounded-xl border-2 p-3 text-left transition-colors
                     sm:p-4 relative
                     ${
                       isSelected
-                        ? 'border-blue-200 bg-blue-50'
+                        ? 'border-accent-line bg-accent-soft'
                         : isLocked
-                          ? 'border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed'
-                          : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                          ? 'border-line bg-surface opacity-60 cursor-not-allowed'
+                          : 'border-line hover:border-line-strong hover:bg-surface-2'
                     }
                   `}
                 >
@@ -107,19 +107,19 @@ const TemplateSelector = ({ selectedTemplate, onTemplateChange }) => {
                       <div>
                         <h4
                           className={`text-sm font-medium ${
-                            isSelected ? 'text-blue-700' : 'text-gray-900'
+                            isSelected ? 'text-accent-ink' : 'text-fg'
                           }`}
                         >
                           <span className="flex items-center gap-2">
                             {template.name}
                             {isLocked && (
-                              <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 uppercase">
+                              <span className="inline-flex items-center gap-1 rounded bg-warn-bg px-1.5 py-0.5 text-[10px] font-bold text-warn uppercase">
                                 <Lock className="h-3 w-3" /> Pro
                               </span>
                             )}
                           </span>
                         </h4>
-                        <p className="text-xs text-gray-500">{template.desc}</p>
+                        <p className="text-xs text-fg-3">{template.desc}</p>
                       </div>
                     </div>
 
@@ -127,10 +127,10 @@ const TemplateSelector = ({ selectedTemplate, onTemplateChange }) => {
                       <span
                         className="
                         inline-flex h-5 w-5 shrink-0 items-center justify-center
-                        rounded-full bg-blue-100
+                        rounded-full bg-accent-soft
                       "
                       >
-                        <Check className="h-3 w-3 text-blue-700" />
+                        <Check className="h-3 w-3 text-accent-ink" />
                       </span>
                     )}
                   </div>
@@ -140,17 +140,17 @@ const TemplateSelector = ({ selectedTemplate, onTemplateChange }) => {
                     className={`
                     flex h-20 items-center justify-center rounded-lg
                     sm:h-24
-                    ${isSelected ? 'bg-blue-100/50' : 'bg-gray-100'}
+                    ${isSelected ? 'bg-accent-soft' : 'bg-surface-2'}
                   `}
                   >
                     <div className="flex items-center gap-3">
                       <Monitor
-                        className={`h-5 w-5 ${isSelected ? 'text-blue-400' : 'text-gray-300'}`}
+                        className={`h-5 w-5 ${isSelected ? 'text-accent' : 'text-fg-3/70'}`}
                       />
                       <Smartphone
-                        className={`h-4 w-4 ${isSelected ? 'text-blue-400' : 'text-gray-300'}`}
+                        className={`h-4 w-4 ${isSelected ? 'text-accent' : 'text-fg-3/70'}`}
                       />
-                      <span className={`text-xs ${isSelected ? 'text-blue-500' : 'text-gray-400'}`}>
+                      <span className={`text-xs ${isSelected ? 'text-accent' : 'text-fg-3'}`}>
                         Template Preview
                       </span>
                     </div>
@@ -163,7 +163,7 @@ const TemplateSelector = ({ selectedTemplate, onTemplateChange }) => {
                         key={feature}
                         className={`
                         rounded px-1.5 py-0.5 text-xs font-medium
-                        ${isSelected ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}
+                        ${isSelected ? 'bg-accent-soft text-accent-ink' : 'bg-surface-2 text-fg-3'}
                       `}
                       >
                         {feature}

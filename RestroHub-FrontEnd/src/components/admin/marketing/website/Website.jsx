@@ -7,37 +7,30 @@ import ThemeSelector from './ThemeSelector';
 import WebsitePreview from './WebsitePreview';
 import WebsiteHeader from './WebsiteHeader';
 import SectionEditor from './SectionEditor';
-;
-
 const Website = () => {
   const { siteData, updateSiteConfig } = useSiteData();
   const { slug, fetchSlug } = useSiteData();
 
   const handleSave = async () => {
-    debugger
-    const token =
-      localStorage.getItem("accessToken") ||
-      sessionStorage.getItem("accessToken");
+    debugger;
+    const token = localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken');
 
     await updateSiteConfig(token);
   };
 
   useEffect(() => {
-    debugger
+    debugger;
     fetchSlug();
   }, []);
 
   return (
     <>
-      <WebsiteHeader
-        onSave={handleSave}
-      />
+      <WebsiteHeader onSave={handleSave} />
       <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2">
         <ThemeSelector />
         <SectionEditor />
       </div>
       <WebsitePreview />
-
     </>
   );
 };
@@ -66,8 +59,8 @@ export default Website;
 //   // const [selectedTemplate, setSelectedTemplate] = useState(saved.template || 'modern');
 //   const [selectedTheme, setSelectedTheme]       = useState(saved.palette  || 'blue');
 //   const [websiteMode, setWebsiteMode]           = useState(saved.mode     || 'dark');
-//   const [customPrimary, setCustomPrimary]       = useState(saved.customPrimary   || '#3b82f6');
-//   const [customSecondary, setCustomSecondary]   = useState(saved.customSecondary || '#2563eb');
+//   const [customPrimary, setCustomPrimary]       = useState(saved.customPrimary   || '#3b82f6'); // theme-allow: restaurant-theme
+//   const [customSecondary, setCustomSecondary]   = useState(saved.customSecondary || '#2563eb'); // theme-allow: restaurant-theme
 
 //   // Write current state to localStorage on every change
 //   const persist = useCallback((patch) => {

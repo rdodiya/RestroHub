@@ -29,19 +29,17 @@ const QRPreview = ({ qrColor, selectedStyle }) => {
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+    <div className="overflow-hidden rounded-2xl border border-line bg-raised">
       {/* ============================= */}
       {/* HEADER                        */}
       {/* ============================= */}
-      <div className="flex items-center justify-between border-b border-gray-100 px-4 py-4 sm:px-6 sm:py-5">
-        <h3 className="text-sm font-semibold text-gray-900 sm:text-base">
-          Preview
-        </h3>
+      <div className="flex items-center justify-between border-b border-line px-4 py-4 sm:px-6 sm:py-5">
+        <h3 className="text-sm font-semibold text-fg sm:text-base">Preview</h3>
         <button
           className="
             inline-flex items-center gap-2 rounded-lg
-            bg-gray-50 px-3 py-2 text-xs font-medium text-gray-700
-            hover:bg-gray-100 transition-colors
+            bg-surface px-3 py-2 text-xs font-medium text-fg-2
+            hover:bg-surface-2 btn-press
             sm:text-sm
           "
         >
@@ -58,29 +56,20 @@ const QRPreview = ({ qrColor, selectedStyle }) => {
           {/* QR Container */}
           <div
             className={`
-              rounded-2xl border border-gray-200 bg-white p-5 shadow-lg
-              transition-all duration-300
+              rounded-2xl border border-line bg-raised p-5 shadow-lg
+              transition-colors duration-200
               sm:p-6
-              ${selectedStyle === 'decorative' ? 'ring-4 ring-blue-50' : ''}
-              ${selectedStyle === 'branded' ? 'ring-2 ring-blue-100' : ''}
+              ${selectedStyle === 'decorative' ? 'ring-4 ring-accent-soft' : ''}
+              ${selectedStyle === 'branded' ? 'ring-2 ring-accent-line' : ''}
             `}
           >
-            <QRCode
-              value={sampleUrl}
-              size={180}
-              fgColor={qrColor}
-              level="H"
-            />
+            <QRCode value={sampleUrl} size={180} fgColor={qrColor} level="H" />
           </div>
 
           {/* Label */}
           <div className="mt-4 text-center">
-            <p className="text-sm font-medium text-gray-700">
-              Table 1 — Sample QR
-            </p>
-            <p className="mt-0.5 text-xs text-gray-400">
-              Style: {selectedStyle}
-            </p>
+            <p className="text-sm font-medium text-fg-2">Table 1 — Sample QR</p>
+            <p className="mt-0.5 text-xs text-fg-3">Style: {selectedStyle}</p>
           </div>
 
           {/* Download Buttons */}
@@ -92,9 +81,9 @@ const QRPreview = ({ qrColor, selectedStyle }) => {
                 disabled={downloading === format.id}
                 className="
                   inline-flex items-center gap-2 rounded-lg
-                  border border-gray-200 bg-white px-3 py-2
-                  text-xs font-medium text-gray-700
-                  hover:bg-gray-50 transition-colors
+                  border border-line bg-raised px-3 py-2
+                  text-xs font-medium text-fg-2
+                  hover:bg-surface-2 btn-press
                   disabled:opacity-50
                   sm:px-4 sm:text-sm
                 "
@@ -113,16 +102,14 @@ const QRPreview = ({ qrColor, selectedStyle }) => {
           <div
             className="
               mt-5 inline-flex items-center gap-2 rounded-full
-              bg-gray-50 px-3 py-1.5
+              bg-surface px-3 py-1.5
             "
           >
             <div
-              className="h-3 w-3 rounded-full border border-gray-200"
+              className="h-3 w-3 rounded-full border border-line"
               style={{ backgroundColor: qrColor }}
             />
-            <span className="text-xs font-medium uppercase text-gray-600">
-              {qrColor}
-            </span>
+            <span className="text-xs font-medium uppercase text-fg-2">{qrColor}</span>
           </div>
         </div>
       </div>

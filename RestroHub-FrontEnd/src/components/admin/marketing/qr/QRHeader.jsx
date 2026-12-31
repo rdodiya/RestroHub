@@ -24,14 +24,10 @@ const QRHeader = () => {
       {/* Left */}
       <div>
         <div className="flex items-center gap-2">
-          <QrCode className="hidden h-6 w-6 text-blue-600 sm:block" />
-          <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">
-            QR Display Settings
-          </h2>
+          <QrCode className="hidden h-6 w-6 text-accent-ink sm:block" />
+          <h2 className="text-xl font-bold text-fg sm:text-2xl">QR Display Settings</h2>
         </div>
-        <p className="mt-1 text-sm text-gray-500">
-          Customize how your QR codes look
-        </p>
+        <p className="mt-1 text-sm text-fg-3">Customize how your QR codes look</p>
       </div>
 
       {/* Right */}
@@ -40,10 +36,10 @@ const QRHeader = () => {
         disabled={downloading}
         className="
           inline-flex w-full items-center justify-center gap-2
-          rounded-lg bg-blue-50 px-5 py-2.5
-          text-sm font-medium text-blue-700
-          border border-blue-200
-          hover:bg-blue-100 transition-colors
+          rounded-lg bg-accent-soft px-5 py-2.5
+          text-sm font-medium text-accent-ink
+          border border-accent-line
+          hover:bg-accent-line/40 btn-press
           disabled:opacity-50
           sm:w-auto
         "

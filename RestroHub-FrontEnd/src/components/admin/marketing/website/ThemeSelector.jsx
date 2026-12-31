@@ -67,17 +67,17 @@ const FONT_BODY_OPTIONS = [
 ];
 
 const inputClass =
-  'w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 transition-all';
-const labelClass = 'mb-1.5 block text-xs font-medium text-gray-600';
+  'w-full rounded-lg border border-line bg-raised px-3 py-2 text-sm text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors';
+const labelClass = 'mb-1.5 block text-xs font-medium text-fg-2';
 
 const SectionHeader = ({ icon: Icon, title, subtitle }) => (
   <div className="mb-4 flex items-center gap-2.5">
-    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50">
-      <Icon className="h-4 w-4 text-blue-600" />
+    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft">
+      <Icon className="h-4 w-4 text-accent-ink" />
     </div>
     <div>
-      <h4 className="text-sm font-semibold text-gray-900">{title}</h4>
-      {subtitle && <p className="text-xs text-gray-500">{subtitle}</p>}
+      <h4 className="text-sm font-semibold text-fg">{title}</h4>
+      {subtitle && <p className="text-xs text-fg-3">{subtitle}</p>}
     </div>
   </div>
 );
@@ -86,19 +86,19 @@ const ColorField = ({ label, value, onChange, required }) => (
   <div>
     <label className={labelClass}>
       {label}
-      {required && <span className="ml-0.5 text-red-500">*</span>}
+      {required && <span className="ml-0.5 text-danger">*</span>}
     </label>
     <div className="flex items-center gap-2">
       <input
         type="color"
-        value={value || '#000000'}
+        value={value || '#000000'} // theme-allow: restaurant-theme
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 w-9 shrink-0 cursor-pointer rounded-lg border border-gray-200 bg-transparent"
+        className="h-9 w-9 shrink-0 cursor-pointer rounded-lg border border-line bg-transparent"
       />
       <input
         type="text"
         value={value || ''}
-        placeholder="#000000"
+        placeholder="#000000" // theme-allow: restaurant-theme
         onChange={(e) => onChange(e.target.value)}
         className={`${inputClass} uppercase`}
       />
@@ -110,7 +110,7 @@ const TextField = ({ label, value, onChange, placeholder, required }) => (
   <div>
     <label className={labelClass}>
       {label}
-      {required && <span className="ml-0.5 text-red-500">*</span>}
+      {required && <span className="ml-0.5 text-danger">*</span>}
     </label>
     <input
       type="text"
@@ -150,23 +150,23 @@ const ToggleField = ({ label, description, checked, onChange }) => (
       }
     }}
     className={`
-      flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3.5 transition-all duration-200 select-none
+      flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3.5 transition-colors duration-200 select-none
       ${
         checked
-          ? 'border-blue-200 bg-blue-50/50 shadow-xs'
-          : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50/60'
+          ? 'border-accent-line bg-accent-soft shadow-xs'
+          : 'border-line bg-raised hover:border-line-strong hover:bg-surface-2'
       }
     `}
   >
     <div className="min-w-0 flex-1">
       <p
-        className={`text-xs font-semibold sm:text-sm transition-colors ${checked ? 'text-blue-900' : 'text-gray-800'}`}
+        className={`text-xs font-semibold sm:text-sm transition-colors ${checked ? 'text-accent-ink' : 'text-fg'}`}
       >
         {label}
       </p>
       {description && (
         <p
-          className={`mt-0.5 text-[11px] sm:text-xs transition-colors ${checked ? 'text-blue-700/80' : 'text-gray-500'}`}
+          className={`mt-0.5 text-[11px] sm:text-xs transition-colors ${checked ? 'text-accent-ink/80' : 'text-fg-3'}`}
         >
           {description}
         </p>
@@ -175,12 +175,12 @@ const ToggleField = ({ label, description, checked, onChange }) => (
     <div
       className={`
         relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out sm:h-6 sm:w-11
-        ${checked ? 'bg-blue-600' : 'bg-gray-200'}
+        ${checked ? 'bg-accent' : 'bg-line-strong'}
       `}
     >
       <span
         className={`
-          pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out sm:h-5 sm:w-5
+          pointer-events-none inline-block h-4 w-4 transform rounded-full bg-raised shadow-sm ring-0 transition duration-200 ease-in-out sm:h-5 sm:w-5
           ${checked ? 'translate-x-4 sm:translate-x-5' : 'translate-x-0'}
         `}
       />
@@ -219,18 +219,18 @@ const ThemeSelector = () => {
   };
 
   return (
-    <div className="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+    <div className="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
       {/* ============================= */}
       {/* HEADER + LIVE PREVIEW         */}
       {/* ============================= */}
-      <div className="sticky top-0 z-10 shrink-0 border-b border-gray-100 bg-white/95 px-4 py-4 backdrop-blur-sm sm:px-6 sm:py-5">
+      <div className="sticky top-0 z-10 shrink-0 border-b border-line bg-raised/95 px-4 py-4 backdrop-blur-sm sm:px-6 sm:py-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50">
-            <Palette className="h-5 w-5 text-blue-600" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft">
+            <Palette className="h-5 w-5 text-accent-ink" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 sm:text-base">Theme Editor</h3>
-            <p className="text-xs text-gray-500 sm:text-sm">
+            <h3 className="text-sm font-semibold text-fg sm:text-base">Theme Editor</h3>
+            <p className="text-xs text-fg-3 sm:text-sm">
               Edit every color, font, and setting for this theme
             </p>
           </div>
@@ -288,15 +288,15 @@ const ThemeSelector = () => {
                   disabled={locked}
                   aria-pressed={selected}
                   onClick={() => updateTemplate(t.key)}
-                  className={`flex min-w-0 flex-col items-start gap-1 rounded-xl border-2 p-3 text-left text-sm font-medium transition-all ${
+                  className={`flex min-w-0 flex-col items-start gap-1 rounded-xl border-2 p-3 text-left text-sm font-medium transition-colors ${
                     selected
-                      ? 'border-blue-300 bg-blue-50 text-blue-700'
-                      : 'border-gray-200 text-gray-800'
-                  } ${locked ? 'cursor-not-allowed opacity-60' : 'hover:border-gray-300'}`}
+                      ? 'border-accent-line bg-accent-soft text-accent-ink'
+                      : 'border-line text-fg'
+                  } ${locked ? 'cursor-not-allowed opacity-60' : 'hover:border-line-strong'}`}
                 >
                   <span className="truncate">{t.name}</span>
                   {locked && (
-                    <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-700">
+                    <span className="inline-flex items-center gap-1 rounded bg-warn-bg px-1.5 py-0.5 text-[10px] font-bold uppercase text-warn">
                       <Lock className="h-3 w-3" /> Upgrade
                     </span>
                   )}
@@ -307,7 +307,7 @@ const ThemeSelector = () => {
         </div>
 
         {/* Primary Colors */}
-        <div className="border-t border-gray-100 pt-6">
+        <div className="border-t border-line pt-6">
           <SectionHeader icon={Palette} title="Primary Colors" subtitle="Brand & accent colors" />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -324,7 +324,7 @@ const ThemeSelector = () => {
         </div>
 
         {/* Background Colors */}
-        <div className="border-t border-gray-100 pt-6">
+        <div className="border-t border-line pt-6">
           <SectionHeader icon={Palette} title="Background Colors" />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -340,7 +340,7 @@ const ThemeSelector = () => {
         </div>
 
         {/* Text Colors */}
-        <div className="border-t border-gray-100 pt-6">
+        <div className="border-t border-line pt-6">
           <SectionHeader icon={Palette} title="Text Colors" />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -356,7 +356,7 @@ const ThemeSelector = () => {
         </div>
 
         {/* Component Colors */}
-        <div className="border-t border-gray-100 pt-6">
+        <div className="border-t border-line pt-6">
           <SectionHeader
             icon={Palette}
             title="Component Colors"
@@ -376,7 +376,7 @@ const ThemeSelector = () => {
         </div>
 
         {/* Typography */}
-        <div className="border-t border-gray-100 pt-6">
+        <div className="border-t border-line pt-6">
           <SectionHeader icon={Type} title="Typography" />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -406,7 +406,7 @@ const ThemeSelector = () => {
         </div>
 
         {/* Status */}
-        <div className="border-t border-gray-100 pt-6">
+        <div className="border-t border-line pt-6">
           <SectionHeader icon={ToggleLeft} title="Status" />
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -451,20 +451,20 @@ export default ThemeSelector;
 // }) => {
 
 //   return (
-//     <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+//     <div className="overflow-hidden rounded-2xl border border-line bg-raised">
 //       {/* ============================= */}
 //       {/* HEADER                        */}
 //       {/* ============================= */}
-//       <div className="border-b border-gray-100 px-4 py-4 sm:px-6 sm:py-5">
+//       <div className="border-b border-line px-4 py-4 sm:px-6 sm:py-5">
 //         <div className="flex items-center gap-3">
-//           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50">
-//             <Palette className="h-5 w-5 text-blue-600" />
+//           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft">
+//             <Palette className="h-5 w-5 text-accent-ink" />
 //           </div>
 //           <div>
-//             <h3 className="text-sm font-semibold text-gray-900 sm:text-base">
+//             <h3 className="text-sm font-semibold text-fg sm:text-base">
 //               Color Theme
 //             </h3>
-//             <p className="text-xs text-gray-500 sm:text-sm">
+//             <p className="text-xs text-fg-3 sm:text-sm">
 //               Match your brand colors
 //             </p>
 //           </div>
@@ -485,11 +485,11 @@ export default ThemeSelector;
 //                 onClick={() => onThemeChange(theme.id)}
 //                 className={`
 //                   flex items-center gap-3 rounded-xl border-2 p-3 text-left
-//                   transition-all sm:p-4
+//                   transition-colors sm:p-4
 //                   ${
 //                     isSelected
-//                       ? 'border-blue-200 bg-blue-50'
-//                       : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+//                       ? 'border-accent-line bg-accent-soft'
+//                       : 'border-line hover:border-line-strong hover:bg-surface-2'
 //                   }
 //                 `}
 //               >
@@ -504,7 +504,7 @@ export default ThemeSelector;
 //                 {/* Label */}
 //                 <span
 //                   className={`flex-1 text-sm font-medium ${
-//                     isSelected ? 'text-blue-700' : 'text-gray-800'
+//                     isSelected ? 'text-accent-ink' : 'text-fg'
 //                   }`}
 //                 >
 //                   {theme.name}
@@ -512,7 +512,7 @@ export default ThemeSelector;
 
 //                 {/* Check */}
 //                 {isSelected && (
-//                   <Check className="h-4 w-4 shrink-0 text-blue-600" />
+//                   <Check className="h-4 w-4 shrink-0 text-accent-ink" />
 //                 )}
 //               </button>
 //             );
@@ -520,14 +520,14 @@ export default ThemeSelector;
 //         </div>
 
 //         {/* Custom Colors */}
-//         <div className="mt-5 border-t border-gray-100 pt-5 sm:mt-6 sm:pt-6">
-//           <h4 className="mb-3 text-sm font-medium text-gray-900">
+//         <div className="mt-5 border-t border-line pt-5 sm:mt-6 sm:pt-6">
+//           <h4 className="mb-3 text-sm font-medium text-fg">
 //             Custom Colors
 //           </h4>
 //           <div className="grid grid-cols-2 gap-3 sm:gap-4">
 //             {/* Primary */}
 //             <div>
-//               <label className="mb-1.5 block text-xs font-medium text-gray-600 sm:text-sm">
+//               <label className="mb-1.5 block text-xs font-medium text-fg-2 sm:text-sm">
 //                 Primary
 //               </label>
 //               <div className="flex items-center gap-2">
@@ -536,7 +536,7 @@ export default ThemeSelector;
 //                   value={customPrimary}
 //                   onChange={(e) => { onCustomPrimaryChange(e.target.value); onThemeChange('custom'); }}
 //                   className="
-//                     h-9 w-9 cursor-pointer rounded-lg border border-gray-200
+//                     h-9 w-9 cursor-pointer rounded-lg border border-line
 //                     bg-transparent sm:h-10 sm:w-10
 //                   "
 //                 />
@@ -545,10 +545,10 @@ export default ThemeSelector;
 //                   value={customPrimary}
 //                   onChange={(e) => { onCustomPrimaryChange(e.target.value); onThemeChange('custom'); }}
 //                   className="
-//                     w-full rounded-lg border border-gray-200 bg-white
-//                     px-2.5 py-2 text-xs uppercase text-gray-900
-//                     outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100
-//                     transition-all sm:text-sm
+//                     w-full rounded-lg border border-line bg-raised
+//                     px-2.5 py-2 text-xs uppercase text-fg
+//                     outline-none focus:border-accent focus:ring-2 focus:ring-accent/20
+//                     transition-colors sm:text-sm
 //                   "
 //                 />
 //               </div>
@@ -556,7 +556,7 @@ export default ThemeSelector;
 
 //             {/* Secondary */}
 //             <div>
-//               <label className="mb-1.5 block text-xs font-medium text-gray-600 sm:text-sm">
+//               <label className="mb-1.5 block text-xs font-medium text-fg-2 sm:text-sm">
 //                 Secondary
 //               </label>
 //               <div className="flex items-center gap-2">
@@ -565,7 +565,7 @@ export default ThemeSelector;
 //                   value={customSecondary}
 //                   onChange={(e) => { onCustomSecondaryChange(e.target.value); onThemeChange('custom'); }}
 //                   className="
-//                     h-9 w-9 cursor-pointer rounded-lg border border-gray-200
+//                     h-9 w-9 cursor-pointer rounded-lg border border-line
 //                     bg-transparent sm:h-10 sm:w-10
 //                   "
 //                 />
@@ -574,10 +574,10 @@ export default ThemeSelector;
 //                   value={customSecondary}
 //                   onChange={(e) => { onCustomSecondaryChange(e.target.value); onThemeChange('custom'); }}
 //                   className="
-//                     w-full rounded-lg border border-gray-200 bg-white
-//                     px-2.5 py-2 text-xs uppercase text-gray-900
-//                     outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100
-//                     transition-all sm:text-sm
+//                     w-full rounded-lg border border-line bg-raised
+//                     px-2.5 py-2 text-xs uppercase text-fg
+//                     outline-none focus:border-accent focus:ring-2 focus:ring-accent/20
+//                     transition-colors sm:text-sm
 //                   "
 //                 />
 //               </div>
