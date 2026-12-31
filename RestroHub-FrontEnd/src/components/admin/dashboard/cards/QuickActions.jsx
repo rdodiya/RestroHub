@@ -13,20 +13,23 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '@services/common/api';
-import { useAdminTheme } from '@context/AdminThemeContext';
 import { useBranch } from '@context/BranchContext';
 
 // ============================================
 // ACTION BUTTON (Private to this file)
 // ============================================
-const ActionButton = ({ label, icon: Icon, bgColor, hoverColor, onClick, loading: isLoading }) => (
+const ActionButton = ({ label, icon: Icon, onClick, loading: isLoading }) => (
   <button
     type="button"
     onClick={onClick}
     disabled={isLoading}
-    className={`flex items-center gap-2 px-4 py-2.5 text-white rounded-xl transition-all font-medium shadow-sm hover:shadow active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed ${bgColor} ${hoverColor}`}
+    className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-line bg-raised text-fg font-medium hover:bg-surface-2 hover:border-line-strong btn-press disabled:opacity-50 disabled:cursor-not-allowed"
   >
-    {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Icon className="w-4 h-4" />}
+    {isLoading ? (
+      <Loader2 className="w-4 h-4 animate-spin text-accent" />
+    ) : (
+      <Icon className="w-4 h-4 text-accent" />
+    )}
     <span>{label}</span>
   </button>
 );
@@ -37,7 +40,6 @@ const ActionButton = ({ label, icon: Icon, bgColor, hoverColor, onClick, loading
 const QuickActions = () => {
   const navigate = useNavigate();
   const [loadingAction, setLoadingAction] = useState(null);
-  const { isDark } = useAdminTheme();
   const { effectiveBranchId } = useBranch();
 
   // WhatsApp Broadcast Modal State
@@ -222,40 +224,30 @@ const QuickActions = () => {
       id: 'new-order',
       label: 'New Order',
       icon: Plus,
-      bgColor: 'bg-orange-500',
-      hoverColor: 'hover:bg-orange-600',
       onClick: handleNewOrder,
     },
     {
       id: 'mark-ready',
       label: 'Mark All Ready',
       icon: CheckCheck,
-      bgColor: 'bg-green-500',
-      hoverColor: 'hover:bg-green-600',
       onClick: handleMarkAllReady,
     },
     {
       id: 'menu-editor',
       label: 'Menu Editor',
       icon: Edit3,
-      bgColor: 'bg-blue-500',
-      hoverColor: 'hover:bg-blue-600',
       onClick: handleMenuEditor,
     },
     {
       id: 'whatsapp',
       label: 'Send Broadcast',
       icon: Send,
-      bgColor: 'bg-emerald-500',
-      hoverColor: 'hover:bg-emerald-600',
       onClick: handleOpenBroadcast,
     },
     {
       id: 'export',
       label: 'Export Report',
       icon: Download,
-      bgColor: 'bg-purple-500',
-      hoverColor: 'hover:bg-purple-600',
       onClick: handleExportReport,
     },
   ];
@@ -265,16 +257,10 @@ const QuickActions = () => {
   // ------------------------------------
   return (
     <>
-      <div
-        className={`rounded-2xl p-6 shadow-sm border transition-colors ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
-      >
+      <div className="rounded-2xl p-6 shadow-sm border bg-raised border-line">
         <div className="flex items-center justify-between mb-4">
-          <h2 className={`text-lg font-semibold ${isDark ? 'text-gray-100' : 'text-gray-800'}`}>
-            Quick Actions
-          </h2>
-          <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-            Shortcuts to frequent tasks
-          </span>
+          <h2 className="text-lg font-semibold text-fg">Quick Actions</h2>
+          <span className="text-xs text-fg-3">Shortcuts to frequent tasks</span>
         </div>
 
         <div className="flex flex-wrap gap-3">
@@ -288,19 +274,17 @@ const QuickActions = () => {
       {/* SEND BROADCAST MODAL                         */}
       {/* ============================================ */}
       {isBroadcastOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div
-            className={`w-full max-w-lg rounded-2xl p-6 shadow-2xl border transition-all ${isDark ? 'bg-gray-800 border-gray-700 text-gray-100' : 'bg-white border-gray-200 text-gray-800'}`}
-          >
+        <div className="fixed inset-0 z-50 !m-0 flex items-center justify-center bg-scrim/60 p-4">
+          <div className="w-full max-w-lg rounded-2xl p-6 shadow-pop border bg-raised border-line text-fg animate-fade-up">
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between pb-4 border-b border-line">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-ok-bg text-ok">
                   <MessageSquare className="h-5 w-5" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold">Send WhatsApp Broadcast</h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-fg-3">
                     Reach out to dining customers with deals and updates
                   </p>
                 </div>
@@ -308,7 +292,7 @@ const QuickActions = () => {
               <button
                 type="button"
                 onClick={() => setIsBroadcastOpen(false)}
-                className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300 transition"
+                className="rounded-lg p-1.5 text-fg-3 hover:bg-surface-2 hover:text-fg btn-press"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -318,17 +302,17 @@ const QuickActions = () => {
             <form onSubmit={handleSendBroadcast} className="mt-4 space-y-4">
               {/* Audience Selector */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-gray-500 dark:text-gray-400">
+                <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-fg-3">
                   Target Audience
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setTargetAudience('active')}
-                    className={`rounded-xl border py-2.5 px-3 text-xs font-semibold text-center transition ${
+                    className={`rounded-xl border py-2.5 px-3 text-xs font-semibold text-center btn-press ${
                       targetAudience === 'active'
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-600'
-                        : 'border-gray-200 bg-transparent text-gray-600 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700/50'
+                        ? 'border-ok bg-ok-bg text-ok'
+                        : 'border-line bg-transparent text-fg-2 hover:bg-surface-2'
                     }`}
                   >
                     Active Dining Guests
@@ -336,10 +320,10 @@ const QuickActions = () => {
                   <button
                     type="button"
                     onClick={() => setTargetAudience('custom')}
-                    className={`rounded-xl border py-2.5 px-3 text-xs font-semibold text-center transition ${
+                    className={`rounded-xl border py-2.5 px-3 text-xs font-semibold text-center btn-press ${
                       targetAudience === 'custom'
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-600'
-                        : 'border-gray-200 bg-transparent text-gray-600 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700/50'
+                        ? 'border-ok bg-ok-bg text-ok'
+                        : 'border-line bg-transparent text-fg-2 hover:bg-surface-2'
                     }`}
                   >
                     Specific Phone Number
@@ -350,7 +334,7 @@ const QuickActions = () => {
               {/* Specific Phone Input */}
               {targetAudience === 'custom' && (
                 <div>
-                  <label className="block text-xs font-semibold mb-1 text-gray-600 dark:text-gray-300">
+                  <label className="block text-xs font-semibold mb-1 text-fg-2">
                     Phone Number (e.g. +91 9876543210)
                   </label>
                   <input
@@ -358,7 +342,7 @@ const QuickActions = () => {
                     value={customPhone}
                     onChange={(e) => setCustomPhone(e.target.value)}
                     placeholder="Enter phone with country code"
-                    className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-transparent px-3.5 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 dark:focus:ring-emerald-900"
+                    className="w-full rounded-xl border border-line-strong bg-transparent px-3.5 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                   />
                 </div>
               )}
@@ -366,10 +350,8 @@ const QuickActions = () => {
               {/* Message Input */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">
-                    Broadcast Message
-                  </label>
-                  <span className="text-[11px] text-gray-400">
+                  <label className="text-xs font-semibold text-fg-2">Broadcast Message</label>
+                  <span className="text-[11px] text-fg-3">
                     {broadcastMessage.length} characters
                   </span>
                 </div>
@@ -378,14 +360,14 @@ const QuickActions = () => {
                   value={broadcastMessage}
                   onChange={(e) => setBroadcastMessage(e.target.value)}
                   placeholder="Type announcement message..."
-                  className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-transparent p-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 dark:focus:ring-emerald-900"
+                  className="w-full rounded-xl border border-line-strong bg-transparent p-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                 />
               </div>
 
               {/* Quick Template Presets */}
               <div>
-                <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-amber-500" />
+                <p className="text-[11px] font-semibold text-fg-3 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-warn" />
                   Quick Templates
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -396,7 +378,7 @@ const QuickActions = () => {
                         '🎉 Special 20% discount on all Desserts and Beverages today! Ask your server for details.'
                       )
                     }
-                    className="rounded-lg bg-gray-100 dark:bg-gray-700 px-2.5 py-1 text-[11px] font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition"
+                    className="rounded-lg bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-fg-2 hover:bg-line btn-press"
                   >
                     20% Discount
                   </button>
@@ -407,7 +389,7 @@ const QuickActions = () => {
                         "👨‍🍳 Chef's Special Weekend Menu is now live! Try our signature sizzlers and mocktails."
                       )
                     }
-                    className="rounded-lg bg-gray-100 dark:bg-gray-700 px-2.5 py-1 text-[11px] font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition"
+                    className="rounded-lg bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-fg-2 hover:bg-line btn-press"
                   >
                     Chef's Special
                   </button>
@@ -418,7 +400,7 @@ const QuickActions = () => {
                         "⭐ Thank you for dining with RestroHub! We'd love your feedback: please rate your meal with your server."
                       )
                     }
-                    className="rounded-lg bg-gray-100 dark:bg-gray-700 px-2.5 py-1 text-[11px] font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition"
+                    className="rounded-lg bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-fg-2 hover:bg-line btn-press"
                   >
                     Dining Feedback
                   </button>
@@ -426,18 +408,18 @@ const QuickActions = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setIsBroadcastOpen(false)}
-                  className="rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+                  className="rounded-xl px-4 py-2.5 text-sm font-semibold text-fg-2 hover:bg-surface-2 btn-press"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSendingBroadcast}
-                  className="flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow transition disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-xl bg-accent hover:bg-accent-hover px-5 py-2.5 text-sm font-semibold text-on-accent btn-press disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isSendingBroadcast ? (
                     <>
