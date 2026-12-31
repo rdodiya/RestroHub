@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>My Profile - Restroly admin (prototype)</title>
+<script>
+(function () {
+  var KEY = 'restroly-theme', q = new URLSearchParams(location.search).get('theme'), t;
+  try { if (q === 'light' || q === 'dark') localStorage.setItem(KEY, q); t = localStorage.getItem(KEY); } catch (e) { t = q; }
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="proto.css">
+<style>
+.p-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); padding: var(--s-6); }
+.p-avatar { position: relative; flex: none; }
+.p-avatar .cam { position: absolute; right: -10px; bottom: -10px; border-radius: 50%; }
+.p-id h1 { font-size: var(--fs-2xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.p-id .role { color: var(--text-2); margin-top: 2px; }
+.p-tags { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin-top: var(--s-3); color: var(--text-2); font-size: var(--fs-sm); }
+.p-tags span { display: inline-flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+.p-tags .icon { color: var(--text-3); }
+
+.p-grid { display: grid; gap: var(--s-6); margin-top: var(--s-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1024px) { .p-grid { grid-template-columns: 300px minmax(0, 1fr); } }
+.p-side { display: grid; gap: var(--s-4); }
+.ov { display: grid; grid-template-columns: 1fr 1fr; }
+.ov > div { padding: var(--s-4) var(--s-5); }
+.ov > div:nth-child(odd) { border-right: 1px solid var(--line); }
+.ov > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+.ov dt { font-size: var(--fs-xs); color: var(--text-2); font-weight: 500; }
+.ov dd { font-size: var(--fs-xl); font-weight: 600; }
+.set-nav { display: grid; gap: 2px; padding: var(--s-2); }
+.set-nav .sb-link[aria-selected="true"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.set-nav .sb-link[aria-selected="true"] .icon { color: var(--accent-ink); }
+@media (max-width: 1023px) {
+  /* Mobile: settings tabs first, then the open card, then overview and contact */
+  .p-grid { display: flex; flex-direction: column; }
+  .p-side { display: contents; }
+  .p-side > nav { order: 1; } .p-grid > div { order: 2; } .p-side > section { order: 3; }
+  .set-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .set-nav .sb-link { justify-content: center; text-align: center; padding: 0 var(--s-2); line-height: 1.25; }
+  .set-nav .sb-link .icon { display: none; }
+  .set-nav-head { display: none; }
+}
+.contact { display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5); }
+.contact li { display: grid; grid-template-columns: 20px 1fr; gap: var(--s-3); align-items: start; }
+.contact .icon { color: var(--text-3); margin-top: 2px; }
+.contact dt, .contact b { font-size: var(--fs-xs); color: var(--text-3); font-weight: 500; display: block; }
+.contact span { overflow-wrap: anywhere; }
+
+.info { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .info { grid-template-columns: 1fr 1fr; } }
+.info > div { padding: var(--s-4) var(--s-5); border-bottom: 1px solid var(--line); }
+.info > div.wide { grid-column: 1 / -1; }
+.info dt { font-size: var(--fs-xs); color: var(--text-3); font-weight: 500; }
+.info dd { margin-top: 2px; font-weight: 500; overflow-wrap: anywhere; }
+.info dd.empty-v { color: var(--text-3); }
+.edit-form .panel-body { display: grid; gap: var(--s-4); }
+.form-foot { display: flex; justify-content: flex-end; gap: var(--s-2); padding: var(--s-4) var(--s-5); border-top: 1px solid var(--line); background: var(--surface); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.unsaved { display: flex; gap: var(--s-2); align-items: flex-start; padding: var(--s-3); border-radius: var(--r-md); background: var(--warn-bg); color: var(--warn); font-size: var(--fs-xs); font-weight: 500; }
+.svc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-4) var(--s-5); }
+.svc b { display: block; font-weight: 600; }
+.svc p { color: var(--text-2); font-size: var(--fs-sm); max-width: 60ch; }
+
+.pw { position: relative; }
+.pw input { padding-right: 48px !important; }
+.pw .icon-btn { position: absolute; right: 0; top: 0; }
+.strength { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-1); margin-top: var(--s-1); }
+.strength i { height: 4px; border-radius: 2px; background: var(--surface-2); }
+.strength[data-s="1"] i:nth-child(-n+1) { background: var(--nonveg); }
+.strength[data-s="2"] i:nth-child(-n+2) { background: #d97706; }
+.strength[data-s="3"] i:nth-child(-n+3) { background: var(--accent); }
+.strength[data-s="4"] i { background: var(--veg); }
+.pw-note { padding: var(--s-3); border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); color: var(--text-2); font-size: var(--fs-xs); }
+.form-ok { padding: var(--s-3); border-radius: var(--r-md); background: var(--ok-bg); color: var(--ok); font-weight: 500; }
+
+.photo-pick { display: grid; justify-items: center; gap: var(--s-3); }
+.photo-pick .avatar.lg { width: 120px; height: 120px; font-size: 2.25rem; }
+.choose { position: relative; display: grid; justify-items: center; gap: var(--s-1); width: 100%; padding: var(--s-5); border: 1px dashed var(--line-strong); border-radius: var(--r-md); text-align: center; cursor: pointer; }
+.choose:hover { background: var(--surface); }
+.choose:focus-within { box-shadow: var(--focus); }
+.choose input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.choose b { color: var(--accent-ink); }
+.p-avatar img, .photo-pick img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+</style>
+</head>
+<body data-page="profile">
+<div class="app">
+<main id="main" class="page">
+  <!-- ProfileHeader -->
+  <section class="panel p-head" aria-label="Profile summary">
+    <div class="p-avatar">
+      <span class="avatar soft lg js-avatar" aria-hidden="true">P</span>
+      <button class="icon-btn bordered cam" type="button" data-open="photo" aria-label="Change profile photo"><svg class="icon icon-sm"><use href="#i-camera"/></svg></button>
+    </div>
+    <div class="p-id">
+      <h1 class="js-name">Priya Sharma</h1>
+      <p class="role">Restaurant Owner · Spice Route</p>
+      <p class="p-tags">
+        <span><svg class="icon icon-sm"><use href="#i-pin"/></svg><span class="js-loc">Mumbai, Maharashtra</span></span>
+        <span><svg class="icon icon-sm"><use href="#i-mail"/></svg>owner.a@restroly.test</span>
+        <span><svg class="icon icon-sm"><use href="#i-calendar"/></svg>Joined 12 Mar 2025</span>
+      </p>
+    </div>
+  </section>
+
+  <div class="p-grid">
+    <!-- ProfileSidebar -->
+    <aside class="p-side">
+      <section class="panel" aria-labelledby="ov-h">
+        <div class="panel-head"><h2 id="ov-h">Overview</h2><span class="meta">Today</span></div>
+        <dl class="ov">
+          <div><dt>Today's Orders</dt><dd class="num">38</dd></div>
+          <div><dt>Pending</dt><dd class="num">2</dd></div>
+          <div><dt>Active Tables</dt><dd class="num">9</dd></div>
+          <div><dt>Branches</dt><dd class="num">2</dd></div>
+        </dl>
+      </section>
+      <nav class="panel" aria-labelledby="set-h">
+        <div class="panel-head set-nav-head"><h2 id="set-h">Settings</h2></div>
+        <div class="set-nav" role="tablist" aria-orientation="vertical" aria-labelledby="set-h">
+          <button class="sb-link" role="tab" id="t-personal" aria-selected="true" aria-controls="p-personal" type="button"><svg class="icon"><use href="#i-user"/></svg>Personal Info</button>
+          <button class="sb-link" role="tab" id="t-rest" aria-selected="false" aria-controls="p-rest" tabindex="-1" type="button"><svg class="icon"><use href="#i-store"/></svg>Restaurant Info</button>
+          <button class="sb-link" role="tab" id="t-sec" aria-selected="false" aria-controls="p-sec" tabindex="-1" type="button"><svg class="icon"><use href="#i-lock"/></svg>Security</button>
+        </div>
+      </nav>
+      <section class="panel" aria-labelledby="ct-h">
+        <div class="panel-head"><h2 id="ct-h">Contact</h2></div>
+        <ul class="contact">
+          <li><svg class="icon icon-sm"><use href="#i-mail"/></svg><div><b>Email</b><span>owner.a@restroly.test</span></div></li>
+          <li><svg class="icon icon-sm"><use href="#i-phone"/></svg><div><b>Phone</b><span class="num js-phone">+91 98200 11223</span></div></li>
+          <li><svg class="icon icon-sm"><use href="#i-pin"/></svg><div><b>Location</b><span class="js-loc">Mumbai, Maharashtra</span></div></li>
+        </ul>
+      </section>
+    </aside>
+
+    <div>
+      <!-- PersonalInfoCard: UserProfileResponseDTO / UserProfileRequestDTO -->
+      <section class="panel" id="p-personal" role="tabpanel" aria-labelledby="pi-h">
+        <div class="panel-head">
+          <div><h2 id="pi-h">Personal Information</h2><p>Your personal details and contact info</p></div>
+          <button class="btn btn-secondary js-edit" type="button" data-target="pi"><svg class="icon icon-sm"><use href="#i-pencil"/></svg>Edit</button>
+        </div>
+        <dl class="info" id="pi-view"></dl>
+        <form class="edit-form" id="pi-form" novalidate hidden>
+          <div class="panel-body grid-2">
+            <div class="field"><label for="pi-first">First Name <span class="req" aria-hidden="true">*</span></label><input id="pi-first" name="first" autocomplete="given-name" required aria-describedby="pi-first-err"><span class="err" id="pi-first-err" hidden>First name is required</span></div>
+            <div class="field"><label for="pi-last">Last Name</label><input id="pi-last" name="last" autocomplete="family-name"></div>
+            <div class="field"><label for="pi-email">Email Address</label><input id="pi-email" type="email" disabled title="Email cannot be changed" aria-describedby="pi-email-hint"><span class="hint" id="pi-email-hint">Email cannot be changed</span></div>
+            <div class="field"><label for="pi-phone">Phone Number <span class="req" aria-hidden="true">*</span></label><input id="pi-phone" name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="9876543210" required aria-describedby="pi-phone-err"><span class="err" id="pi-phone-err" hidden>Enter a valid phone number</span></div>
+            <div class="field"><label for="pi-dob">Date of Birth</label><input id="pi-dob" name="dateOfBirth" type="date" autocomplete="bday"></div>
+            <div class="field"><label for="pi-gender">Gender</label><select id="pi-gender" name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div>
+            <div class="field span-2"><label for="pi-addr">Address</label><textarea id="pi-addr" name="address" rows="2" placeholder="Street address" autocomplete="street-address"></textarea></div>
+            <div class="field"><label for="pi-city">City</label><input id="pi-city" name="city" autocomplete="address-level2"></div>
+            <div class="field"><label for="pi-state">State</label><input id="pi-state" name="state" autocomplete="address-level1"></div>
+            <div class="field"><label for="pi-pin">Pincode</label><input id="pi-pin" name="pincode" inputmode="numeric" autocomplete="postal-code" placeholder="400053"></div>
+            <div class="field span-2"><label for="pi-bio">Bio</label><textarea id="pi-bio" name="bio" rows="3" maxlength="200" aria-describedby="pi-bio-c"></textarea><span class="hint num" id="pi-bio-c">0/200 characters</span></div>
+          </div>
+          <div class="form-foot"><button class="btn btn-secondary js-cancel" type="button">Cancel</button><button class="btn btn-primary" type="submit">Save Changes</button></div>
+        </form>
+      </section>
+
+      <!-- RestaurantInfoCard: RestaurantResponseDTO / RestaurantUpdateDTO -->
+      <section class="panel" id="p-rest" role="tabpanel" aria-labelledby="ri-h" hidden>
+        <div class="panel-head">
+          <div><h2 id="ri-h">Restaurant Information</h2><p>Your restaurant details and business info</p></div>
+          <button class="btn btn-secondary js-edit" type="button" data-target="ri"><svg class="icon icon-sm"><use href="#i-pencil"/></svg>Edit</button>
+        </div>
+        <dl class="info" id="ri-view"></dl>
+        <form class="edit-form" id="ri-form" novalidate hidden>
+          <div class="panel-body">
+            <p class="unsaved"><svg class="icon icon-sm"><use href="#i-info"/></svg>Fields marked "sample only" are shown in the app but have no backend field yet, so they are not saved.</p>
+            <div class="grid-2">
+              <div class="field"><label for="ri-name">Restaurant Name <span class="req" aria-hidden="true">*</span></label><input id="ri-name" required aria-describedby="ri-name-err"><span class="err" id="ri-name-err" hidden>Restaurant name is required</span></div>
+              <div class="field"><label for="ri-tag">Tagline</label><input id="ri-tag"></div>
+              <div class="field"><label for="ri-cuisine">Cuisine Type <span class="meta">sample only</span></label><input id="ri-cuisine"></div>
+              <div class="field"><label for="ri-seats">Seating Capacity <span class="meta">sample only</span></label><input id="ri-seats" type="number" min="0" inputmode="numeric"></div>
+              <div class="field"><label for="ri-open">Opening Time <span class="meta">sample only</span></label><input id="ri-open" type="time"></div>
+              <div class="field"><label for="ri-close">Closing Time <span class="meta">sample only</span></label><input id="ri-close" type="time"></div>
+              <div class="field"><label for="ri-gst">GST Number <span class="meta">sample only</span></label><input id="ri-gst" autocapitalize="characters"></div>
+              <div class="field"><label for="ri-fssai">FSSAI License <span class="meta">sample only</span></label><input id="ri-fssai" inputmode="numeric"></div>
+            </div>
+            <fieldset class="group">
+              <legend>Social &amp; Web <span class="meta">sample only</span></legend>
+              <div class="grid-2">
+                <div class="field"><label for="ri-web">Website</label><input id="ri-web" type="url" placeholder="https://"></div>
+                <div class="field"><label for="ri-ig">Instagram</label><input id="ri-ig" placeholder="@handle"></div>
+                <div class="field"><label for="ri-fb">Facebook</label><input id="ri-fb" placeholder="Page name"></div>
+              </div>
+            </fieldset>
+          </div>
+          <div class="form-foot"><button class="btn btn-secondary js-cancel" type="button">Cancel</button><button class="btn btn-primary" type="submit">Save Changes</button></div>
+        </form>
+        <div class="svc" style="border-top: 1px solid var(--line)">
+          <div><b id="svc-l">Customer Service Requests</b><p>Allow table customers to call waiter or request the bill directly from their digital menu page.</p></div>
+          <label class="switch"><input type="checkbox" role="switch" id="svc" checked aria-labelledby="svc-l"><span class="track"></span><span class="js-svc">Enabled</span></label>
+        </div>
+      </section>
+
+      <!-- SecurityCard -->
+      <section class="panel" id="p-sec" role="tabpanel" aria-labelledby="sec-h" hidden>
+        <div class="panel-head"><div><h2 id="sec-h">Change Password</h2><p>Update your password to keep your account secure</p></div></div>
+        <form id="pw-form" novalidate>
+          <div class="panel-body" style="display: grid; gap: var(--s-4); max-width: 520px">
+            <p class="form-ok" id="pw-ok" role="status" hidden>Password updated successfully</p>
+            <div class="field"><label for="pw-cur">Current Password</label><div class="pw"><input id="pw-cur" type="password" autocomplete="current-password" placeholder="••••••••" aria-describedby="pw-cur-err"><button class="icon-btn" type="button" data-show="pw-cur" aria-label="Show password" aria-pressed="false"><svg class="icon icon-sm"><use href="#i-eye"/></svg></button></div><span class="err" id="pw-cur-err" hidden>Required</span></div>
+            <div class="field"><label for="pw-new">New Password</label><div class="pw"><input id="pw-new" type="password" autocomplete="new-password" placeholder="••••••••" aria-describedby="pw-new-err pw-str-l"><button class="icon-btn" type="button" data-show="pw-new" aria-label="Show password" aria-pressed="false"><svg class="icon icon-sm"><use href="#i-eye"/></svg></button></div>
+              <div class="js-str" hidden><div class="strength" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="hint" id="pw-str-l"></span></div>
+              <span class="err" id="pw-new-err" hidden>Min 8 characters</span></div>
+            <div class="field"><label for="pw-con">Confirm New Password</label><div class="pw"><input id="pw-con" type="password" autocomplete="new-password" placeholder="••••••••" aria-describedby="pw-con-err"><button class="icon-btn" type="button" data-show="pw-con" aria-label="Show password" aria-pressed="false"><svg class="icon icon-sm"><use href="#i-eye"/></svg></button></div><span class="err" id="pw-con-err" hidden>Passwords do not match</span></div>
+            <p class="pw-note">Minimum 8 characters, with at least one uppercase letter, one number, and one special character.</p>
+          </div>
+          <div class="form-foot"><button class="btn btn-primary" type="submit"><svg class="icon icon-sm"><use href="#i-shield"/></svg>Update Password</button></div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- ProfileImageModal -->
+  <dialog class="modal" id="photo" aria-labelledby="ph-h" style="width: min(440px, calc(100vw - 24px))">
+    <form class="modal-form" method="dialog" id="ph-form">
+      <div class="modal-head"><div><h2 id="ph-h">Profile Photo</h2></div><button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+      <div class="modal-body photo-pick">
+        <span class="avatar soft lg js-ph-prev" aria-hidden="true">P</span>
+        <label class="choose"><input type="file" accept="image/jpeg,image/png" id="ph-file"><svg class="icon"><use href="#i-camera"/></svg><b>Choose Photo</b><span class="meta">JPG, PNG · Max 5MB</span></label>
+        <p class="err" id="ph-err" hidden role="alert">That file is over 5MB. Choose a smaller photo.</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger" type="button" id="ph-remove" hidden style="margin-right: auto">Remove</button>
+        <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" id="ph-save" disabled>Save</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+</div>
+<script src="proto.js"></script>
+<script>
+(function () {
+  var P = window.PROTO, esc = P.esc;
+  /* UserProfileResponseDTO fields (name is one field; the card splits it into first/last) */
+  var user = { userId: 7, name: 'Priya Sharma', email: 'owner.a@restroly.test', phoneNumber: '+91 98200 11223', role: 'ADMIN', restaurantName: 'Spice Route', branches: 2, joinedDate: '2025-03-12', dateOfBirth: '1988-07-21', gender: 'Female', address: '12 Link Road, Andheri West', city: 'Mumbai', state: 'Maharashtra', pincode: '400053', bio: 'Second-generation restaurateur. Runs Spice Route in Andheri and Bandra.' };
+  /* RestaurantResponseDTO (name, description, phoneNumber, serviceRequestEnabled) + client-only extras the card shows */
+  var rest = { name: 'Spice Route', description: 'North Indian and tandoor, since 2009', cuisine: 'North Indian, Mughlai', seats: 90, open: '12:00', close: '23:30', gst: '27AABCS1429B1Z5', fssai: '11519998000123', web: 'https://spice-route.restroly.in', ig: '@spiceroute.mumbai', fb: 'Spice Route Mumbai' };
+
+  function row(label, v, wide) { return '<div' + (wide ? ' class="wide"' : '') + '><dt>' + label + '</dt><dd' + (v ? '' : ' class="empty-v"') + '>' + (v ? esc(v) : '—') + '</dd></div>'; }
+  function fmtD(d) { return d ? new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+  function t12(t) { if (!t) return ''; var p = t.split(':'), h = +p[0]; return ((h + 11) % 12 + 1) + ':' + p[1] + (h < 12 ? ' am' : ' pm'); }
+  function renderPi() {
+    var parts = user.name.split(' ');
+    document.getElementById('pi-view').innerHTML = row('First Name', parts[0]) + row('Last Name', parts.slice(1).join(' ')) + row('Email', user.email) + row('Phone', user.phoneNumber) +
+      row('Date of Birth', fmtD(user.dateOfBirth)) + row('Gender', user.gender) + row('City', user.city) + row('State', user.state) + row('Pincode', user.pincode) +
+      (user.address ? row('Full Address', user.address, true) : '') + (user.bio ? row('Bio', user.bio, true) : '');
+    document.querySelectorAll('.js-name').forEach(function (e) { e.textContent = user.name; });
+    document.querySelectorAll('.js-loc').forEach(function (e) { e.textContent = [user.city, user.state].filter(Boolean).join(', ') || '—'; });
+    document.querySelector('.js-phone').textContent = user.phoneNumber;
+  }
+  function renderRi() {
+    document.getElementById('ri-view').innerHTML = row('Restaurant Name', rest.name) + row('Tagline', rest.description) + row('Cuisine Type', rest.cuisine) + row('Seating Capacity', rest.seats ? rest.seats + ' seats' : '') +
+      row('Timings', rest.open && rest.close ? t12(rest.open) + ' to ' + t12(rest.close) : '') + row('GST Number', rest.gst) + row('FSSAI License', rest.fssai) + row('Website', rest.web) + row('Instagram', rest.ig) + row('Facebook', rest.fb);
+  }
+  renderPi(); renderRi();
+
+  /* Inline edit per card: Edit, then form, then Cancel or Save Changes */
+  function setEditing(key, on) {
+    var sec = document.getElementById(key === 'pi' ? 'p-personal' : 'p-rest');
+    document.getElementById(key + '-view').hidden = on; document.getElementById(key + '-form').hidden = !on;
+    sec.querySelector('.js-edit').hidden = on;
+    if (on) {
+      if (key === 'pi') {
+        var parts = user.name.split(' ');
+        var v = { 'pi-first': parts[0], 'pi-last': parts.slice(1).join(' '), 'pi-email': user.email, 'pi-phone': user.phoneNumber, 'pi-dob': user.dateOfBirth, 'pi-gender': user.gender, 'pi-addr': user.address, 'pi-city': user.city, 'pi-state': user.state, 'pi-pin': user.pincode, 'pi-bio': user.bio };
+        Object.keys(v).forEach(function (id) { document.getElementById(id).value = v[id] || ''; });
+        bioCount();
+      } else {
+        var r = { 'ri-name': rest.name, 'ri-tag': rest.description, 'ri-cuisine': rest.cuisine, 'ri-seats': rest.seats, 'ri-open': rest.open, 'ri-close': rest.close, 'ri-gst': rest.gst, 'ri-fssai': rest.fssai, 'ri-web': rest.web, 'ri-ig': rest.ig, 'ri-fb': rest.fb };
+        Object.keys(r).forEach(function (id) { document.getElementById(id).value = r[id] || ''; });
+      }
+      sec.querySelectorAll('.err').forEach(function (x) { x.hidden = true; });
+      document.getElementById(key === 'pi' ? 'pi-first' : 'ri-name').focus();
+    } else sec.querySelector('.js-edit').focus();
+  }
+  document.querySelectorAll('.js-edit').forEach(function (b) { b.addEventListener('click', function () { setEditing(b.dataset.target, true); }); });
+  document.querySelectorAll('.js-cancel').forEach(function (b) { b.addEventListener('click', function () { setEditing(b.closest('form').id.slice(0, 2), false); }); });
+  function bioCount() { document.getElementById('pi-bio-c').textContent = document.getElementById('pi-bio').value.length + '/200 characters'; }
+  document.getElementById('pi-bio').addEventListener('input', bioCount);
+  function fieldErr(id, msg) { var e = document.getElementById(id + '-err'), i = document.getElementById(id); e.hidden = !msg; if (msg) e.textContent = msg; i.setAttribute('aria-invalid', String(!!msg)); return !msg; }
+
+  document.getElementById('pi-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var first = document.getElementById('pi-first').value.trim(), phone = document.getElementById('pi-phone').value.trim();
+    var ok1 = fieldErr('pi-first', first ? '' : 'First name is required');
+    var ok2 = fieldErr('pi-phone', !phone ? 'Phone number is required' : /^\+?[0-9\s-]{7,15}$/.test(phone) ? '' : 'Enter a valid phone number');
+    if (!ok1) { document.getElementById('pi-first').focus(); return; }
+    if (!ok2) { document.getElementById('pi-phone').focus(); return; }
+    user.name = (first + ' ' + document.getElementById('pi-last').value.trim()).trim();
+    user.phoneNumber = phone;
+    ['dateOfBirth:pi-dob', 'gender:pi-gender', 'address:pi-addr', 'city:pi-city', 'state:pi-state', 'pincode:pi-pin', 'bio:pi-bio'].forEach(function (p) { var s = p.split(':'); user[s[0]] = document.getElementById(s[1]).value.trim(); });
+    renderPi(); setEditing('pi', false); P.toast('Personal details updated successfully');
+  });
+  document.getElementById('ri-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = document.getElementById('ri-name').value.trim();
+    if (!fieldErr('ri-name', n ? '' : 'Restaurant name is required')) { document.getElementById('ri-name').focus(); return; }
+    rest.name = n;
+    ['description:ri-tag', 'cuisine:ri-cuisine', 'seats:ri-seats', 'open:ri-open', 'close:ri-close', 'gst:ri-gst', 'fssai:ri-fssai', 'web:ri-web', 'ig:ri-ig', 'fb:ri-fb'].forEach(function (p) { var s = p.split(':'); rest[s[0]] = document.getElementById(s[1]).value.trim(); });
+    renderRi(); setEditing('ri', false); P.toast('Restaurant information saved successfully');
+  });
+  document.getElementById('svc').addEventListener('change', function () {
+    document.querySelector('.js-svc').textContent = this.checked ? 'Enabled' : 'Disabled';
+    P.toast('Service requests ' + (this.checked ? 'enabled' : 'disabled'));
+  });
+
+  /* Password */
+  document.querySelectorAll('[data-show]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = document.getElementById(b.dataset.show), show = i.type === 'password';
+      i.type = show ? 'text' : 'password';
+      b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      b.querySelector('use').setAttribute('href', show ? '#i-eyeOff' : '#i-eye');
+    });
+  });
+  var pwNew = document.getElementById('pw-new');
+  pwNew.addEventListener('input', function () {
+    var v = pwNew.value, s = 0;
+    if (v.length >= 8) s++; if (/[A-Z]/.test(v)) s++; if (/[0-9]/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v)) s++;
+    if (v && !s) s = 1;
+    document.querySelector('.js-str').hidden = !v;
+    document.querySelector('.strength').dataset.s = s;
+    document.getElementById('pw-str-l').textContent = 'Strength: ' + ['', 'Weak', 'Fair', 'Good', 'Strong'][s];
+  });
+  document.getElementById('pw-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var cur = document.getElementById('pw-cur').value, nw = pwNew.value, con = document.getElementById('pw-con').value;
+    var a = fieldErr('pw-cur', cur ? '' : 'Required');
+    var b = fieldErr('pw-new', !nw ? 'Required' : nw.length < 8 ? 'Min 8 characters' : '');
+    var c = fieldErr('pw-con', !con ? 'Required' : con !== nw ? 'Passwords do not match' : '');
+    var firstBad = !a ? 'pw-cur' : !b ? 'pw-new' : !c ? 'pw-con' : null;
+    if (firstBad) { document.getElementById(firstBad).focus(); return; }
+    this.reset(); document.querySelector('.js-str').hidden = true;
+    var ok = document.getElementById('pw-ok'); ok.hidden = false; setTimeout(function () { ok.hidden = true; }, 4000);
+  });
+
+  /* Profile photo */
+  var file = document.getElementById('ph-file'), prev = document.querySelector('.js-ph-prev'), save = document.getElementById('ph-save'), removeBtn = document.getElementById('ph-remove');
+  var current = null, pending = null;
+  function paint(el, src) { el.innerHTML = src ? '<img alt="" src="' + src + '">' : esc(user.name.charAt(0)); }
+  document.getElementById('photo').addEventListener('opened', function () { pending = null; file.value = ''; save.disabled = true; paint(prev, current); removeBtn.hidden = !current; document.getElementById('ph-err').hidden = true; });
+  file.addEventListener('change', function () {
+    var f = file.files[0]; if (!f) return;
+    var tooBig = f.size > 5 * 1024 * 1024; document.getElementById('ph-err').hidden = !tooBig;
+    if (tooBig) { save.disabled = true; return; }
+    pending = URL.createObjectURL(f); paint(prev, pending); save.disabled = false;
+  });
+  document.getElementById('ph-form').addEventListener('submit', function () { current = pending; paint(document.querySelector('.js-avatar'), current); P.toast('Profile photo updated successfully'); });
+  removeBtn.addEventListener('click', function () { current = null; paint(document.querySelector('.js-avatar'), null); document.getElementById('photo').close(); P.toast('Profile photo removed'); });
+})();
+</script>
+</body>
+</html>

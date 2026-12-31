@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Menu Management - Restroly admin (prototype)</title>
+<script>
+(function () {
+  var KEY = 'restroly-theme', q = new URLSearchParams(location.search).get('theme'), t;
+  try { if (q === 'light' || q === 'dark') localStorage.setItem(KEY, q); t = localStorage.getItem(KEY); } catch (e) { t = q; }
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="proto.css">
+<style>
+.view-tabs { margin-bottom: var(--s-5); }
+.bulk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-bottom: var(--s-5); }
+.bulk .meta { margin-left: auto; }
+@media (max-width: 639px) { .bulk .btn { flex: 1 1 calc(50% - 4px); } .bulk .meta { margin-left: 0; width: 100%; } }
+
+/* Food items: categories + grid */
+.food-layout { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1024px) { .food-layout { grid-template-columns: 240px minmax(0, 1fr); } }
+.cats { padding: var(--s-3); }
+.cats-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 var(--s-2) var(--s-2); }
+.cats-head h2 { font-size: var(--fs-sm); font-weight: 600; }
+.cat-nav { display: flex; gap: var(--s-2); overflow-x: auto; padding: 2px; }
+@media (min-width: 1024px) { .cat-nav { display: grid; gap: 2px; overflow: visible; padding: 0; } }
+.cat-btn { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 44px; padding: 0 var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: none; font-weight: 500; color: var(--text-2); white-space: nowrap; flex: none; text-align: left; }
+@media (min-width: 1024px) { .cat-btn { border-color: transparent; } }
+.cat-btn:hover { background: var(--surface-2); color: var(--text); }
+.cat-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; border-color: var(--accent-line); }
+@media (min-width: 1024px) { .cat-btn[aria-pressed="true"] { border-color: transparent; } }
+.cat-btn .count { font-size: var(--fs-xs); color: var(--text-3); font-weight: 500; }
+.cat-btn[aria-pressed="true"] .count { color: var(--accent-ink); }
+.add-cat { margin-top: var(--s-2); width: 100%; border-style: dashed; }
+@media (max-width: 1023px) { .add-cat { width: auto; } }
+
+.food-grid { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); margin-top: var(--s-4); }
+.food { display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: start; gap: var(--s-3) var(--s-4); padding: var(--s-4); }
+.food .thumb { position: relative; width: 72px; height: 72px; border-radius: var(--r-md); background: var(--surface-2); color: var(--text-3); display: grid; place-items: center; overflow: hidden; }
+.food .thumb .hidden-tag { position: absolute; inset: auto 0 0 0; background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 11px; font-weight: 600; text-align: center; line-height: 20px; }
+.food .top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-2); }
+.food h3 { font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; }
+.food .price { font-weight: 600; white-space: nowrap; }
+.food .badges { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: 6px; }
+.food .desc { margin-top: var(--s-2); color: var(--text-2); font-size: var(--fs-xs); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.food .acts { grid-column: 1 / -1; display: flex; gap: var(--s-2); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+.food .acts .btn { flex: 1; }
+.food.off h3, .food.off .price { color: var(--text-3); }
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-4); font-size: var(--fs-xs); color: var(--text-3); }
+.pager .row { gap: var(--s-2); }
+
+/* Menus */
+.menu-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--s-5); }
+@media (min-width: 720px) { .menu-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.menu-stats > div { padding: var(--s-4) var(--s-5); border-right: 1px solid var(--line); }
+.menu-stats > div:last-child { border-right: 0; }
+@media (max-width: 719px) { .menu-stats > div:nth-child(2) { border-right: 0; } .menu-stats > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+.menu-stats dt { font-size: var(--fs-xs); color: var(--text-2); font-weight: 500; }
+.menu-stats dd { font-size: var(--fs-xl); font-weight: 600; }
+.menu-tools { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin-bottom: var(--s-5); }
+.menu-tools .date { width: auto; }
+.branch-group + .branch-group { margin-top: var(--s-8); }
+.branch-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-3); }
+.branch-h h2 { font-size: var(--fs-lg); font-weight: 600; }
+.menu-grid { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.mcard { display: flex; flex-direction: column; }
+.mcard-body { padding: var(--s-5); display: grid; gap: var(--s-3); flex: 1; align-content: start; }
+.mcard-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
+.mcard h3 { font-size: var(--fs-md); font-weight: 600; line-height: 1.35; }
+.mcard .where { font-size: var(--fs-xs); color: var(--text-3); margin-top: 2px; }
+.mcard .sched { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.mcard .sched span { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--text-2); font-weight: 500; }
+.mcard .desc { color: var(--text-2); font-size: var(--fs-sm); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mcard dl { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: var(--r-md); }
+.mcard dl > div { padding: var(--s-2) var(--s-3); border-right: 1px solid var(--line); }
+.mcard dl > div:last-child { border-right: 0; }
+.mcard dt { font-size: 11px; color: var(--text-3); font-weight: 500; }
+.mcard dd { font-weight: 600; }
+.mcard .cats-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tagc { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--s-2); border-radius: 6px; background: var(--surface-2); font-size: var(--fs-xs); color: var(--text-2); font-weight: 500; }
+.mcard-foot { display: flex; gap: var(--s-2); padding: var(--s-3) var(--s-5); border-top: 1px solid var(--line); }
+.mcard-foot .btn { flex: 1; }
+.mcard.deleted { opacity: 0.85; }
+.mcard.deleted h3 { color: var(--text-2); }
+
+/* Full view */
+.fv-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r-md); }
+.fv-stats > div { padding: var(--s-3); border-right: 1px solid var(--line); }
+.fv-stats > div:last-child { border-right: 0; }
+@media (max-width: 479px) { .fv-stats { grid-template-columns: repeat(2, 1fr); } .fv-stats > div:nth-child(2) { border-right: 0; } .fv-stats > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+.fv-stats dt { font-size: var(--fs-xs); color: var(--text-3); }
+.fv-stats dd { font-size: var(--fs-lg); font-weight: 600; }
+.acc { border: 1px solid var(--line); border-radius: var(--r-md); }
+.acc + .acc { margin-top: var(--s-2); }
+.acc summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 48px; padding: 0 var(--s-4); cursor: pointer; font-weight: 600; list-style: none; border-radius: var(--r-md); }
+.acc summary::-webkit-details-marker { display: none; }
+.acc summary .icon { transition: transform var(--t-fast) var(--ease); color: var(--text-3); }
+.acc[open] summary .icon { transform: rotate(180deg); }
+.acc summary .meta { margin-left: auto; font-weight: 500; }
+.acc ul { border-top: 1px solid var(--line); }
+.acc li { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s-3); align-items: start; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); }
+.acc li:last-child { border-bottom: 0; }
+.acc li .diet { margin-top: 3px; }
+.acc li b { font-weight: 600; }
+.acc li p { font-size: var(--fs-xs); color: var(--text-2); }
+.acc li .num { font-weight: 600; }
+.acc .acc-empty { color: var(--text-3); padding: var(--s-3) var(--s-4); border-top: 1px solid var(--line); }
+.details-list { display: grid; gap: var(--s-4); }
+.details-list dt { font-size: var(--fs-xs); color: var(--text-3); font-weight: 600; }
+.details-list dd { margin-top: 2px; }
+.legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); font-size: var(--fs-xs); color: var(--text-2); }
+.legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Forms */
+.check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 2px var(--s-3); max-height: 180px; overflow-y: auto; padding: var(--s-2); border: 1px solid var(--line-strong); border-radius: var(--r-md); }
+.check-list label { display: flex; align-items: center; gap: var(--s-2); min-height: 40px; font-size: var(--fs-sm); cursor: pointer; }
+.check-list input { width: 18px; height: 18px; accent-color: var(--accent); }
+.upload { display: grid; justify-items: center; gap: var(--s-1); padding: var(--s-5); border: 1px dashed var(--line-strong); border-radius: var(--r-md); text-align: center; color: var(--text-2); cursor: pointer; position: relative; }
+.upload:hover { background: var(--surface); }
+.upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload:focus-within { box-shadow: var(--focus); }
+.upload b { color: var(--accent-ink); }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); }
+.switch-row b { display: block; font-weight: 600; }
+.switch-row span.meta { display: block; }
+</style>
+</head>
+<body data-page="menu">
+<div class="app">
+<main id="main" class="page">
+  <div class="page-head">
+    <div>
+      <h1>Menu Management</h1>
+      <p>Manage your food items and menus</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-secondary js-food-only" type="button" data-open="menu-form" data-mode="create">Create Menu</button>
+      <button class="btn btn-primary js-food-only" type="button" data-open="item-form"><svg class="icon icon-sm"><use href="#i-plus"/></svg>Add Item</button>
+      <button class="btn btn-primary js-menus-only" type="button" data-open="menu-form" data-mode="create" hidden><svg class="icon icon-sm"><use href="#i-plus"/></svg>Create Menu</button>
+    </div>
+  </div>
+
+  <div class="tabs view-tabs" role="tablist" aria-label="Menu views">
+    <button class="tab" role="tab" id="t-food" aria-selected="true" aria-controls="p-food" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-utensils"/></svg>Food Items</button>
+    <button class="tab" role="tab" id="t-menus" aria-selected="false" aria-controls="p-menus" tabindex="-1" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-list"/></svg>Menus</button>
+  </div>
+
+  <!-- Food items -->
+  <section id="p-food" role="tabpanel" aria-labelledby="t-food">
+    <div class="bulk">
+      <button class="btn btn-secondary" type="button" id="copy-yday"><svg class="icon icon-sm"><use href="#i-copy"/></svg>Copy Yesterday's Menu</button>
+      <button class="btn btn-secondary" type="button" id="hide-sold"><svg class="icon icon-sm"><use href="#i-eyeOff"/></svg>Hide Sold Out</button>
+      <button class="btn btn-secondary" type="button" id="export-menu"><svg class="icon icon-sm"><use href="#i-download"/></svg>Export Menu</button>
+      <span class="sample-note meta"><svg class="icon"><use href="#i-info"/></svg>Sample items for Spice Route</span>
+    </div>
+    <div class="food-layout">
+      <aside class="panel cats" aria-labelledby="cats-h">
+        <div class="cats-head"><h2 id="cats-h">Categories</h2><button class="icon-btn" type="button" id="cats-refresh" aria-label="Refresh categories"><svg class="icon icon-sm"><use href="#i-refresh"/></svg></button></div>
+        <div class="cat-nav" id="cat-nav" role="group" aria-label="Filter by category"></div>
+        <button class="btn btn-secondary add-cat" type="button" data-open="cat-form"><svg class="icon icon-sm"><use href="#i-plus"/></svg>Add Category</button>
+      </aside>
+      <div>
+        <div class="toolbar">
+          <div class="search-field"><svg class="icon icon-sm"><use href="#i-search"/></svg><label class="sr-only" for="food-q">Search menu items</label><input class="input" id="food-q" type="search" placeholder="Search menu items"></div>
+          <button class="btn btn-ghost" type="button" id="food-clear" hidden>Clear</button>
+        </div>
+        <div class="food-grid" id="food-grid"></div>
+        <div class="panel empty" id="food-empty" hidden>
+          <span class="ic"><svg class="icon"><use href="#i-utensils"/></svg></span>
+          <h3>No items found</h3>
+          <p class="js-food-empty">Add your first menu item to get started</p>
+          <button class="btn btn-primary" type="button" data-open="item-form"><svg class="icon icon-sm"><use href="#i-plus"/></svg>Add Item</button>
+        </div>
+        <div class="pager" id="food-pager">
+          <span class="num js-food-count"></span>
+          <div class="row"><span class="num js-page"></span>
+            <button class="icon-btn bordered" type="button" id="prev" aria-label="Previous page"><svg class="icon icon-sm"><use href="#i-chevLeft"/></svg></button>
+            <button class="icon-btn bordered" type="button" id="next" aria-label="Next page"><svg class="icon icon-sm"><use href="#i-chevRight"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menus -->
+  <section id="p-menus" role="tabpanel" aria-labelledby="t-menus" hidden>
+    <dl class="panel menu-stats" id="menu-stats"></dl>
+    <div class="menu-tools">
+      <div class="search-field"><svg class="icon icon-sm"><use href="#i-search"/></svg><label class="sr-only" for="menu-q">Search menus</label><input class="input" id="menu-q" type="search" placeholder="Search menus by name, description, or branch"></div>
+      <button class="fchip" type="button" id="active-today" aria-pressed="false"><svg class="icon icon-sm"><use href="#i-calendar"/></svg>Active Today</button>
+      <label class="sr-only" for="menu-date">Filter by specific date</label><input class="input date" id="menu-date" type="date" title="Filter by specific date">
+      <button class="btn btn-secondary" type="button" id="menus-refresh"><svg class="icon icon-sm"><use href="#i-refresh"/></svg>Refresh</button>
+    </div>
+    <div id="menu-groups"></div>
+    <div class="panel empty" id="menus-empty" hidden>
+      <span class="ic"><svg class="icon"><use href="#i-book"/></svg></span>
+      <h3>No menus found</h3>
+      <p class="js-menus-empty">Create your first menu to organize your food items.</p>
+    </div>
+    <p class="meta num" id="menu-count" style="margin-top: var(--s-4)"></p>
+  </section>
+
+  <!-- Menu full view -->
+  <dialog class="modal wide" id="menu-view" aria-labelledby="mv-h">
+    <div class="modal-form">
+      <div class="modal-head">
+        <div><h2 id="mv-h">Menu</h2><div class="row-wrap js-mv-badges" style="margin-top: 6px"></div></div>
+        <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <dl class="fv-stats js-mv-stats"></dl>
+        <div class="tabs" role="tablist" aria-label="Menu view">
+          <button class="tab" role="tab" id="mv-t1" aria-selected="true" aria-controls="mv-p1" type="button">Full Menu</button>
+          <button class="tab" role="tab" id="mv-t2" aria-selected="false" aria-controls="mv-p2" tabindex="-1" type="button">Details</button>
+        </div>
+        <div id="mv-p1" role="tabpanel" aria-labelledby="mv-t1" class="js-mv-full"></div>
+        <div id="mv-p2" role="tabpanel" aria-labelledby="mv-t2" class="js-mv-details" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" type="button" data-close>Close</button>
+        <button class="btn btn-danger" type="button" id="mv-delete"><svg class="icon icon-sm"><use href="#i-trash"/></svg>Delete</button>
+        <button class="btn btn-primary" type="button" id="mv-edit"><svg class="icon icon-sm"><use href="#i-pencil"/></svg>Edit Menu</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Create / Edit Menu (MenuFormModal.jsx) -->
+  <dialog class="modal" id="menu-form" aria-labelledby="mf-h">
+    <form class="modal-form" id="mf" novalidate>
+      <div class="modal-head">
+        <div><h2 id="mf-h">Create New Menu</h2><p class="js-mf-sub">Fill in the details to create a new menu</p></div>
+        <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="mf-name">Menu Name <span class="req" aria-hidden="true">*</span></label>
+          <input id="mf-name" type="text" required minlength="2" maxlength="100" placeholder="e.g. Lunch Special, Weekend Brunch" aria-describedby="mf-name-err">
+          <span class="err" id="mf-name-err" hidden>Menu name needs at least 2 characters.</span>
+        </div>
+        <div class="field">
+          <label for="mf-branch">Branch</label>
+          <select id="mf-branch"><option value="">Select a branch (optional)</option></select>
+        </div>
+        <div class="field">
+          <label for="mf-desc">Description</label>
+          <textarea id="mf-desc" maxlength="500" rows="3" placeholder="Describe what this menu offers..."></textarea>
+        </div>
+        <fieldset class="group">
+          <legend>Categories</legend>
+          <div class="check-list" id="mf-cats"></div>
+          <span class="hint js-mf-catcount">0 categories selected</span>
+        </fieldset>
+        <fieldset class="group">
+          <legend>Datewise Schedule &amp; Recurrence</legend>
+          <div class="row" style="justify-content: space-between; flex-wrap: wrap"><span class="hint">Assign specific dates or days of the week when this menu is active</span><button class="link-btn" type="button" id="mf-reset">Reset to Everyday</button></div>
+          <div class="grid-2">
+            <div class="field"><label for="mf-start">Active From (Start Date)</label><input id="mf-start" type="date"><span class="hint">Leave blank for no start restriction</span></div>
+            <div class="field"><label for="mf-end">Active Until (End Date)</label><input id="mf-end" type="date"><span class="hint">Leave blank for continuous schedule</span></div>
+          </div>
+          <div class="field">
+            <span class="label" id="mf-days-l">Active Days of Week</span>
+            <div class="days" role="group" aria-labelledby="mf-days-l" id="mf-days"></div>
+            <span class="hint js-mf-dayhint">Active all 7 days</span>
+          </div>
+        </fieldset>
+        <div class="switch-row">
+          <div><b>Menu Status</b><span class="meta">Mark as deleted to hide this menu</span></div>
+          <label class="switch"><input type="checkbox" role="switch" id="mf-active" checked><span class="track"></span><span class="js-mf-status">Active</span></label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span class="note js-mf-note">Creating new menu</span>
+        <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" id="mf-submit">Create Menu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add / Edit Menu Item (FoodItemFormModal.jsx) -->
+  <dialog class="modal" id="item-form" aria-labelledby="if-h">
+    <form class="modal-form" id="if" novalidate>
+      <div class="modal-head">
+        <div><h2 id="if-h">Add Menu Item</h2><p class="js-if-sub">Fill in the details to add a new food item</p></div>
+        <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <div class="field">
+            <label for="if-name">Item Name <span class="req" aria-hidden="true">*</span></label>
+            <input id="if-name" type="text" required minlength="2" maxlength="100" placeholder="e.g. Paneer Tikka, Chicken Biryani" aria-describedby="if-name-err">
+            <span class="err" id="if-name-err" hidden>Item name needs 2 to 100 characters.</span>
+          </div>
+          <div class="field">
+            <label for="if-price">Price (₹) <span class="req" aria-hidden="true">*</span></label>
+            <input id="if-price" type="number" required min="0.01" max="9999.99" step="0.01" inputmode="decimal" placeholder="250.00" aria-describedby="if-price-err">
+            <span class="err" id="if-price-err" hidden>Enter a price between ₹0.01 and ₹9,999.99.</span>
+          </div>
+        </div>
+        <div class="field">
+          <div class="row" style="justify-content: space-between"><label for="if-desc">Description</label><span class="meta num js-if-count">0/500</span></div>
+          <textarea id="if-desc" maxlength="500" rows="3" placeholder="Describe the food item, ingredients, taste..."></textarea>
+        </div>
+        <div class="field">
+          <label for="if-cat">Category <span class="req" aria-hidden="true">*</span></label>
+          <select id="if-cat" required aria-describedby="if-cat-err"><option value="">Select a category</option></select>
+          <span class="err" id="if-cat-err" hidden>Choose a category.</span>
+        </div>
+        <div class="field">
+          <span class="label">Image</span>
+          <label class="upload"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" id="if-file"><svg class="icon"><use href="#i-upload"/></svg><b class="js-if-file">Click to upload</b><span class="meta">PNG, JPG up to 5MB</span></label>
+        </div>
+        <div class="field">
+          <label for="if-url">Image URL</label>
+          <input id="if-url" type="url" placeholder="https://example.com/food-image.jpg" aria-describedby="if-url-hint">
+          <span class="hint" id="if-url-hint">Use a URL when no image file is uploaded.</span>
+        </div>
+        <div class="grid-2">
+          <div class="switch-row"><div><b>Vegetarian</b><span class="meta js-veg-l">Pure veg item</span></div><label class="switch"><input type="checkbox" role="switch" id="if-veg" checked aria-label="Vegetarian"><span class="track"></span></label></div>
+          <div class="switch-row"><div><b>Available</b><span class="meta js-av-l">Visible to customers</span></div><label class="switch"><input type="checkbox" role="switch" id="if-av" checked aria-label="Available"><span class="track"></span></label></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span class="note js-if-note">Adding new food item</span>
+        <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" id="if-submit">Add Item</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add Category (CategoryFormModal.jsx) -->
+  <dialog class="modal" id="cat-form" aria-labelledby="cf-h">
+    <form class="modal-form" id="cf" novalidate>
+      <div class="modal-head">
+        <div><h2 id="cf-h">Add Category</h2></div>
+        <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="cf-name">Category Name <span class="req" aria-hidden="true">*</span></label>
+          <input id="cf-name" type="text" required minlength="2" maxlength="50" placeholder="e.g. Starters" aria-describedby="cf-err">
+          <span class="err" id="cf-err" hidden>Category name is required</span>
+        </div>
+        <div class="field">
+          <label for="cf-desc">Description</label>
+          <textarea id="cf-desc" maxlength="255" rows="3" placeholder="Describe this category..."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit">Add Category</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+</div>
+<script src="proto.js"></script>
+<script>
+(function () {
+  var P = window.PROTO, esc = P.esc, icon = P.icon;
+
+  /* CategoryResponseDTO-like (foodIds derived below) */
+  var CATS = [
+    { categoryId: 1, name: 'Starters', description: 'Tandoor and chaat' },
+    { categoryId: 2, name: 'Main Course', description: 'Curries and gravies' },
+    { categoryId: 3, name: 'Breads & Rice', description: 'Naan, roti, biryani' },
+    { categoryId: 4, name: 'Beverages', description: 'Lassi, chai, coolers' },
+    { categoryId: 5, name: 'Desserts', description: 'Indian sweets' }
+  ];
+  /* FoodResponseDTO: foodId, name, description, price, categoryId, imageUrl, isAvailable, isVeg */
+  var FOODS = [
+    [1, 'Paneer Tikka', 'Cottage cheese cubes marinated in yoghurt and spices, charred in the tandoor', 280, true, true],
+    [1, 'Hara Bhara Kebab', 'Spinach, green peas and potato patties with mint chutney', 240, true, true],
+    [1, 'Chicken 65', 'Crisp fried chicken with curry leaves and green chilli', 320, false, true],
+    [1, 'Tandoori Chicken', 'Half bird, overnight marinade, smoky and juicy', 420, false, false],
+    [2, 'Dal Makhani', 'Black lentils slow-cooked overnight with butter and cream', 260, true, true],
+    [2, 'Paneer Butter Masala', 'Paneer in a rich tomato and cashew gravy', 320, true, true],
+    [2, 'Butter Chicken', 'Tandoori chicken in a velvety makhani sauce', 380, false, true],
+    [2, 'Mutton Rogan Josh', 'Kashmiri-style slow-cooked mutton with whole spices', 460, false, true],
+    [3, 'Butter Naan', 'Leavened flatbread from the tandoor, brushed with butter', 60, true, true],
+    [3, 'Garlic Naan', 'Naan topped with garlic and coriander', 70, true, true],
+    [3, 'Veg Biryani', 'Basmati rice layered with vegetables and saffron', 300, true, true],
+    [3, 'Chicken Biryani', 'Hyderabadi dum biryani with raita', 360, false, true],
+    [4, 'Masala Chai', 'Spiced tea brewed with milk', 50, true, true],
+    [4, 'Sweet Lassi', 'Chilled churned yoghurt, lightly sweetened', 110, true, true],
+    [5, 'Gulab Jamun', 'Two warm milk dumplings in cardamom syrup', 120, true, false]
+  ].map(function (f, i) { return { foodId: 101 + i, categoryId: f[0], name: f[1], description: f[2], price: f[3], isVeg: f[4], isAvailable: f[5], imageUrl: null }; });
+  function catName(id) { var c = CATS.filter(function (x) { return x.categoryId === id; })[0]; return c ? c.name : ''; }
+
+  /* ---------- View tabs: header actions follow the tab, as in Menus.jsx ---------- */
+  document.querySelector('.view-tabs').addEventListener('tabchange', function (e) {
+    var menus = e.detail.id === 't-menus';
+    document.querySelectorAll('.js-food-only').forEach(function (b) { b.hidden = menus; });
+    document.querySelector('.js-menus-only').hidden = !menus;
+  });
+
+  /* ---------- Food items ---------- */
+  var cat = 0, fq = '', pageNo = 1, PER = 9;
+  function renderCats() {
+    var html = '<button class="cat-btn" type="button" aria-pressed="' + (cat === 0) + '" data-cat="0"><span>All Items</span><span class="count num">' + FOODS.length + '</span></button>';
+    html += CATS.map(function (c) {
+      var n = FOODS.filter(function (f) { return f.categoryId === c.categoryId; }).length;
+      return '<button class="cat-btn" type="button" aria-pressed="' + (cat === c.categoryId) + '" data-cat="' + c.categoryId + '"><span>' + esc(c.name) + '</span><span class="count num">' + n + '</span></button>';
+    }).join('');
+    document.getElementById('cat-nav').innerHTML = html;
+  }
+  function foodCard(f) {
+    return '<article class="panel food' + (f.isAvailable ? '' : ' off') + '" data-food="' + f.foodId + '">' +
+      '<div class="thumb" aria-hidden="true">' + icon('image') + (f.isAvailable ? '' : '<span class="hidden-tag">Hidden</span>') + '</div>' +
+      '<div><div class="top"><h3>' + esc(f.name) + '</h3><span class="price num">' + P.inr(f.price) + '</span></div>' +
+      '<div class="badges"><span class="chip plain" style="gap:6px"><i class="diet ' + (f.isVeg ? 'veg' : 'non') + '" aria-hidden="true"></i>' + (f.isVeg ? 'Veg' : 'Non-veg') + '</span>' +
+      '<span class="chip ' + (f.isAvailable ? 'chip-ok' : 'chip-danger') + '">' + (f.isAvailable ? 'Available' : 'Unavailable') + '</span></div>' +
+      '<p class="desc">' + esc(f.description) + '</p></div>' +
+      '<div class="acts"><button class="btn btn-secondary" type="button" data-edit="' + f.foodId + '">' + icon('pencil', 'icon-sm') + 'Edit</button>' +
+      '<button class="btn btn-secondary" type="button" data-toggle="' + f.foodId + '">' + icon(f.isAvailable ? 'eyeOff' : 'eye', 'icon-sm') + (f.isAvailable ? 'Hide' : 'Show') + '</button>' +
+      '<button class="icon-btn bordered danger" type="button" data-del="' + f.foodId + '" aria-label="Delete ' + esc(f.name) + '">' + icon('trash', 'icon-sm') + '</button></div>' +
+    '</article>';
+  }
+  function renderFoods(focusSel) {
+    var list = FOODS.filter(function (f) { return (!cat || f.categoryId === cat) && (!fq || f.name.toLowerCase().indexOf(fq) > -1); })
+      .sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var pages = Math.max(1, Math.ceil(list.length / PER)); if (pageNo > pages) pageNo = pages;
+    var slice = list.slice((pageNo - 1) * PER, pageNo * PER);
+    document.getElementById('food-grid').innerHTML = slice.map(foodCard).join('');
+    document.getElementById('food-empty').hidden = list.length > 0;
+    document.querySelector('.js-food-empty').textContent = fq ? 'No results for "' + fq + '"' : 'Add your first menu item to get started';
+    document.getElementById('food-pager').hidden = list.length === 0;
+    document.querySelector('.js-food-count').textContent = 'Showing ' + slice.length + ' of ' + list.length + ' items';
+    document.querySelector('.js-page').textContent = 'Page ' + pageNo + ' of ' + pages;
+    document.getElementById('prev').disabled = pageNo === 1;
+    document.getElementById('next').disabled = pageNo === pages;
+    if (focusSel) { var el = document.querySelector(focusSel); if (el) el.focus(); }
+  }
+  document.getElementById('cat-nav').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cat]'); if (!b) return;
+    cat = +b.dataset.cat; pageNo = 1; renderCats(); renderFoods('[data-cat="' + cat + '"]');
+  });
+  var fqIn = document.getElementById('food-q'), fClear = document.getElementById('food-clear');
+  fqIn.addEventListener('input', function () { fq = fqIn.value.trim().toLowerCase(); fClear.hidden = !fq; pageNo = 1; renderFoods(); });
+  fClear.addEventListener('click', function () { fqIn.value = ''; fq = ''; fClear.hidden = true; renderFoods(); fqIn.focus(); });
+  document.getElementById('prev').addEventListener('click', function () { pageNo--; renderFoods(); });
+  document.getElementById('next').addEventListener('click', function () { pageNo++; renderFoods(); });
+  function food(id) { return FOODS.filter(function (f) { return f.foodId === id; })[0]; }
+  document.getElementById('food-grid').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-toggle]'), d = e.target.closest('[data-del]'), ed = e.target.closest('[data-edit]');
+    if (t) { var f = food(+t.dataset.toggle); f.isAvailable = !f.isAvailable; renderFoods('[data-toggle="' + f.foodId + '"]'); P.toast('Food item ' + (f.isAvailable ? 'shown' : 'hidden') + ' successfully'); }
+    if (d) { var g = food(+d.dataset.del); if (!confirm('Delete "' + g.name + '"? This action cannot be undone.')) return; FOODS.splice(FOODS.indexOf(g), 1); renderCats(); renderFoods(); fqIn.focus(); P.toast('Food item deleted successfully'); }
+    if (ed) openItem(food(+ed.dataset.edit));
+  });
+  document.getElementById('cats-refresh').addEventListener('click', function () { renderCats(); P.toast('Categories refreshed'); });
+  document.getElementById('copy-yday').addEventListener('click', function () {
+    var n = 0; FOODS.forEach(function (f) { if (!f.isAvailable) { f.isAvailable = true; n++; } });
+    renderFoods(); P.toast(n ? 'Restored ' + n + ' item(s) from yesterday' : 'All items are already available');
+  });
+  document.getElementById('hide-sold').addEventListener('click', function () { P.toast('No items are marked sold out'); });
+  document.getElementById('export-menu').addEventListener('click', function () { P.toast('Menu exported as RestroHub-Menu-Catalog CSV (sample, no file created)'); });
+
+  /* ---------- Item form ---------- */
+  var ifForm = document.getElementById('if'), editing = null;
+  var ifCat = document.getElementById('if-cat');
+  function fillCatSelect() { ifCat.innerHTML = '<option value="">Select a category</option>' + CATS.map(function (c) { return '<option value="' + c.categoryId + '">' + esc(c.name) + '</option>'; }).join(''); }
+  fillCatSelect();
+  function syncSwitches() {
+    document.querySelector('.js-veg-l').textContent = document.getElementById('if-veg').checked ? 'Pure veg item' : 'Non-veg item';
+    document.querySelector('.js-av-l').textContent = document.getElementById('if-av').checked ? 'Visible to customers' : 'Hidden from menu';
+    document.querySelector('.js-if-count').textContent = document.getElementById('if-desc').value.length + '/500';
+  }
+  ifForm.addEventListener('input', syncSwitches); ifForm.addEventListener('change', syncSwitches);
+  document.getElementById('if-file').addEventListener('change', function (e) {
+    var f = e.target.files[0]; document.querySelector('.js-if-file').textContent = f ? f.name : 'Click to upload';
+    document.getElementById('if-url').disabled = !!f;
+  });
+  function openItem(f) {
+    editing = f || null; ifForm.reset(); fillCatSelect();
+    ifForm.querySelectorAll('.err').forEach(function (x) { x.hidden = true; });
+    document.getElementById('if-url').disabled = false; document.querySelector('.js-if-file').textContent = 'Click to upload';
+    document.getElementById('if-h').textContent = f ? 'Edit Menu Item' : 'Add Menu Item';
+    document.querySelector('.js-if-sub').textContent = f ? 'Update the food item details below' : 'Fill in the details to add a new food item';
+    document.querySelector('.js-if-note').textContent = f ? 'Editing item #' + f.foodId : 'Adding new food item';
+    document.getElementById('if-submit').textContent = f ? 'Update Item' : 'Add Item';
+    if (f) {
+      document.getElementById('if-name').value = f.name; document.getElementById('if-price').value = f.price.toFixed(2);
+      document.getElementById('if-desc').value = f.description; ifCat.value = f.categoryId;
+      document.getElementById('if-veg').checked = f.isVeg; document.getElementById('if-av').checked = f.isAvailable;
+    }
+    syncSwitches();
+    var d = document.getElementById('item-form'); if (!d.open) d.showModal();
+  }
+  document.getElementById('item-form').addEventListener('opened', function () { openItem(null); });
+  ifForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = document.getElementById('if-name'), price = document.getElementById('if-price');
+    var checks = [[name, name.value.trim().length >= 2], [price, price.checkValidity() && price.value !== ''], [ifCat, ifCat.value !== '']];
+    var first = null;
+    checks.forEach(function (c) { var err = document.getElementById(c[0].id + '-err'); err.hidden = c[1]; c[0].setAttribute('aria-invalid', String(!c[1])); if (!c[1] && !first) first = c[0]; });
+    if (first) { first.focus(); return; }
+    var data = { name: name.value.trim(), price: +price.value, description: document.getElementById('if-desc').value.trim(), categoryId: +ifCat.value, isVeg: document.getElementById('if-veg').checked, isAvailable: document.getElementById('if-av').checked };
+    if (editing) Object.assign(editing, data); else FOODS.push(Object.assign({ foodId: Math.max.apply(null, FOODS.map(function (f) { return f.foodId; })) + 1, imageUrl: null }, data));
+    document.getElementById('item-form').close();
+    renderCats(); renderFoods();
+    P.toast(editing ? 'Food item updated successfully' : 'Food item added successfully');
+  });
+
+  /* ---------- Category form ---------- */
+  document.getElementById('cf').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = document.getElementById('cf-name'), err = document.getElementById('cf-err'), v = n.value.trim();
+    if (v.length < 2) { err.textContent = v ? 'Minimum 2 characters' : 'Category name is required'; err.hidden = false; n.setAttribute('aria-invalid', 'true'); n.focus(); return; }
+    err.hidden = true; n.removeAttribute('aria-invalid');
+    CATS.push({ categoryId: Math.max.apply(null, CATS.map(function (c) { return c.categoryId; })) + 1, name: v, description: document.getElementById('cf-desc').value.trim() });
+    this.reset(); document.getElementById('cat-form').close();
+    renderCats(); fillCatSelect(); P.toast('Category created successfully');
+  });
+
+  renderCats(); renderFoods();
+
+  /* ---------- Menus: MenuResponseDTO. Several menus per branch. ---------- */
+  var DAYS = [['MONDAY', 'Mon'], ['TUESDAY', 'Tue'], ['WEDNESDAY', 'Wed'], ['THURSDAY', 'Thu'], ['FRIDAY', 'Fri'], ['SATURDAY', 'Sat'], ['SUNDAY', 'Sun']];
+  var y = new Date().getFullYear();
+  var MENUS = [
+    { menuId: 21, menuName: 'Andheri All-Day Menu', menuDesc: 'The full Spice Route menu served from noon to close.', isDeleted: false, startDate: null, endDate: null, dayOfWeek: null, branchId: 11, categoryIds: [1, 2, 3, 4, 5] },
+    { menuId: 24, menuName: 'Weekday Lunch Special', menuDesc: 'Quick thalis and biryanis for the office lunch crowd, 12 to 3 pm.', isDeleted: false, startDate: y + '-12-01', endDate: (y + 1) + '-03-31', dayOfWeek: 'MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY', branchId: 11, categoryIds: [2, 3, 4] },
+    { menuId: 25, menuName: 'Weekend Brunch', menuDesc: 'Chole bhature, parathas and chai for late Saturday and Sunday mornings.', isDeleted: false, startDate: null, endDate: null, dayOfWeek: 'SATURDAY,SUNDAY', branchId: 11, categoryIds: [1, 3, 4] },
+    { menuId: 22, menuName: 'Bandra Express Menu', menuDesc: 'A shorter menu for the express outlet, built for fast turnaround.', isDeleted: false, startDate: null, endDate: null, dayOfWeek: null, branchId: 12, categoryIds: [1, 2, 3, 4] },
+    { menuId: 26, menuName: 'Monsoon Specials', menuDesc: 'Pakoras, bhutta and masala chai for the rains.', isDeleted: true, startDate: y + '-06-15', endDate: y + '-09-30', dayOfWeek: null, branchId: 12, categoryIds: [1, 4] }
+  ];
+  var mq = '', activeToday = false, onDate = '';
+  function branch(id) { return P.BRANCHES.filter(function (b) { return b.branchId === id; })[0]; }
+  function catFoods(cid) { return FOODS.filter(function (f) { return f.categoryId === cid; }); }
+  function menuItems(m) { return m.categoryIds.reduce(function (s, c) { return s + catFoods(c).length; }, 0); }
+  function fmtDate(d) { return new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function dateLabel(m) { return !m.startDate && !m.endDate ? 'All Dates' : (m.startDate ? fmtDate(m.startDate) : 'Any') + ' to ' + (m.endDate ? fmtDate(m.endDate) : 'Ongoing'); }
+  function dayLabel(m) { if (!m.dayOfWeek) return 'Every day'; var s = m.dayOfWeek.split(','); return DAYS.filter(function (d) { return s.indexOf(d[0]) > -1; }).map(function (d) { return d[1]; }).join(', '); }
+  function activeOn(m, iso) {
+    if (m.isDeleted) return false;
+    if (m.startDate && iso < m.startDate) return false;
+    if (m.endDate && iso > m.endDate) return false;
+    if (!m.dayOfWeek) return true;
+    var dow = DAYS[(new Date(iso + 'T00:00').getDay() + 6) % 7][0];
+    return m.dayOfWeek.split(',').indexOf(dow) > -1;
+  }
+  function menuCard(m) {
+    var b = branch(m.branchId), cats = m.categoryIds.map(function (c) { return CATS.filter(function (x) { return x.categoryId === c; })[0]; }).filter(Boolean);
+    return '<article class="panel mcard' + (m.isDeleted ? ' deleted' : '') + '">' +
+      '<div class="mcard-body">' +
+        '<div class="mcard-top"><div><h3>' + esc(m.menuName) + '</h3><p class="where">' + (b ? esc(b.name) + ' · ' + b.address.city : 'No branch') + '</p></div>' +
+        '<span class="chip ' + (m.isDeleted ? 'chip-danger' : 'chip-ok') + '">' + (m.isDeleted ? 'Deleted' : 'Active') + '</span></div>' +
+        '<div class="sched"><span>' + icon('calendar', 'icon-sm') + dateLabel(m) + '</span><span>' + icon('clock', 'icon-sm') + dayLabel(m) + '</span></div>' +
+        (m.menuDesc ? '<p class="desc">' + esc(m.menuDesc) + '</p>' : '') +
+        '<dl><div><dt>Categories</dt><dd class="num">' + cats.length + '</dd></div><div><dt>Items</dt><dd class="num">' + menuItems(m) + '</dd></div><div><dt>Menu ID</dt><dd class="num">#' + m.menuId + '</dd></div></dl>' +
+        '<div class="cats-chips">' + (cats.length ? cats.slice(0, 3).map(function (c) { return '<span class="tagc">' + esc(c.name) + ' (' + catFoods(c.categoryId).length + ')</span>'; }).join('') + (cats.length > 3 ? '<span class="tagc">+' + (cats.length - 3) + ' more</span>' : '') : '<span class="meta">No categories</span>') + '</div>' +
+      '</div>' +
+      '<div class="mcard-foot">' +
+        '<button class="btn btn-secondary" type="button" data-view="' + m.menuId + '">' + icon('eye', 'icon-sm') + 'Full View</button>' +
+        '<button class="btn btn-secondary" type="button" data-medit="' + m.menuId + '">' + icon('pencil', 'icon-sm') + 'Edit</button>' +
+        '<button class="icon-btn bordered danger" type="button" data-mdel="' + m.menuId + '" aria-label="Delete ' + esc(m.menuName) + '">' + icon('trash', 'icon-sm') + '</button>' +
+      '</div></article>';
+  }
+  function renderMenus() {
+    var sel = P.branchId(), todayIso = new Date().toISOString().slice(0, 10);
+    var scoped = MENUS.filter(function (m) { return sel === 'all' || !m.branchId || String(m.branchId) === sel; });
+    var list = scoped.filter(function (m) {
+      var b = branch(m.branchId), hay = (m.menuName + ' ' + (m.menuDesc || '') + ' ' + (b ? b.name : '')).toLowerCase();
+      return (!mq || hay.indexOf(mq) > -1) && (!activeToday || activeOn(m, todayIso)) && (!onDate || activeOn(m, onDate));
+    });
+    document.getElementById('menu-stats').innerHTML =
+      '<div><dt>Total Menus</dt><dd class="num">' + scoped.length + '</dd></div>' +
+      '<div><dt>Active</dt><dd class="num">' + scoped.filter(function (m) { return !m.isDeleted; }).length + '</dd></div>' +
+      '<div><dt>Total Items</dt><dd class="num">' + scoped.reduce(function (s, m) { return s + menuItems(m); }, 0) + '</dd></div>' +
+      '<div><dt>With Branch</dt><dd class="num">' + scoped.filter(function (m) { return m.branchId; }).length + '</dd></div>';
+    var groups = P.BRANCHES.concat([{ branchId: null, name: 'No branch' }]).map(function (b) { return { b: b, menus: list.filter(function (m) { return m.branchId === b.branchId; }) }; }).filter(function (g) { return g.menus.length; });
+    document.getElementById('menu-groups').innerHTML = groups.map(function (g) {
+      return '<section class="branch-group" aria-labelledby="bg-' + g.b.branchId + '"><div class="branch-h"><h2 id="bg-' + g.b.branchId + '">' + esc(g.b.name) + '</h2><span class="meta">' + g.menus.length + ' menu' + (g.menus.length > 1 ? 's' : '') + '</span></div><div class="menu-grid">' + g.menus.map(menuCard).join('') + '</div></section>';
+    }).join('');
+    var empty = document.getElementById('menus-empty');
+    empty.hidden = list.length > 0;
+    document.querySelector('.js-menus-empty').textContent = mq ? 'No results for "' + mq + '"' : (activeToday || onDate) ? 'No menus are active on that date.' : 'Create your first menu to organize your food items.';
+    document.getElementById('menu-count').textContent = 'Showing ' + list.length + ' of ' + scoped.length + ' menus';
+  }
+  document.addEventListener('branchchange', renderMenus);
+  var mqIn = document.getElementById('menu-q');
+  mqIn.addEventListener('input', function () { mq = mqIn.value.trim().toLowerCase(); renderMenus(); });
+  document.getElementById('active-today').addEventListener('click', function () { activeToday = !activeToday; this.setAttribute('aria-pressed', String(activeToday)); renderMenus(); });
+  document.getElementById('menu-date').addEventListener('change', function () { onDate = this.value; renderMenus(); });
+  document.getElementById('menus-refresh').addEventListener('click', function () { renderMenus(); P.toast('Menus refreshed'); });
+  function menu(id) { return MENUS.filter(function (m) { return m.menuId === id; })[0]; }
+  function deleteMenu(m) {
+    if (!confirm('Are you sure you want to delete this menu?')) return false;
+    MENUS.splice(MENUS.indexOf(m), 1); renderMenus(); mqIn.focus(); P.toast('Menu deleted'); return true;
+  }
+  document.getElementById('menu-groups').addEventListener('click', function (e) {
+    var v = e.target.closest('[data-view]'), ed = e.target.closest('[data-medit]'), d = e.target.closest('[data-mdel]');
+    if (v) openView(menu(+v.dataset.view));
+    if (ed) openMenuForm(menu(+ed.dataset.medit));
+    if (d) deleteMenu(menu(+d.dataset.mdel));
+  });
+
+  /* Full view */
+  var viewing = null;
+  function openView(m) {
+    viewing = m;
+    var b = branch(m.branchId), cats = m.categoryIds.map(function (c) { return CATS.filter(function (x) { return x.categoryId === c; })[0]; }).filter(Boolean);
+    var items = cats.reduce(function (a, c) { return a.concat(catFoods(c.categoryId)); }, []);
+    document.getElementById('mv-h').textContent = m.menuName;
+    document.querySelector('.js-mv-badges').innerHTML = '<span class="chip ' + (m.isDeleted ? 'chip-danger' : 'chip-ok') + '">' + (m.isDeleted ? 'Deleted' : 'Active') + '</span><span class="chip plain">' + icon('building', 'icon-sm') + (b ? esc(b.name) : 'No branch') + '</span>';
+    document.querySelector('.js-mv-stats').innerHTML =
+      '<div><dt>Categories</dt><dd class="num">' + cats.length + '</dd></div><div><dt>Total Items</dt><dd class="num">' + items.length + '</dd></div>' +
+      '<div><dt>Veg</dt><dd class="num">' + items.filter(function (f) { return f.isVeg; }).length + '</dd></div><div><dt>Non-Veg</dt><dd class="num">' + items.filter(function (f) { return !f.isVeg; }).length + '</dd></div>';
+    document.querySelector('.js-mv-full').innerHTML =
+      (m.menuDesc ? '<p style="color: var(--text-2); margin-bottom: var(--s-4)">' + esc(m.menuDesc) + '</p>' : '') +
+      '<div class="row-wrap" style="justify-content: space-between; margin-bottom: var(--s-3)"><div class="legend-row"><span><i class="diet veg" aria-hidden="true"></i>Veg</span><span><i class="diet non" aria-hidden="true"></i>Non-Veg</span></div><span class="meta">' + items.length + ' items across ' + cats.length + ' categories</span></div>' +
+      (cats.length ? cats.map(function (c, i) {
+        var fs = catFoods(c.categoryId);
+        return '<details class="acc"' + (i < 3 ? ' open' : '') + '><summary>' + esc(c.name) + '<span class="meta">' + fs.length + ' item' + (fs.length === 1 ? '' : 's') + '</span>' + icon('chevDown', 'icon-sm') + '</summary>' +
+          (fs.length ? '<ul>' + fs.map(function (f) {
+            return '<li><i class="diet ' + (f.isVeg ? 'veg' : 'non') + '" role="img" aria-label="' + (f.isVeg ? 'Veg' : 'Non-veg') + '"></i><div><b>' + esc(f.name) + '</b>' + (f.isAvailable ? '' : ' <span class="chip chip-danger plain">Unavailable</span>') + '<p>' + esc(f.description) + '</p></div><span class="num">' + P.inr(f.price) + '</span></li>';
+          }).join('') + '</ul>' : '<p class="acc-empty">No items in this category yet</p>') + '</details>';
+      }).join('') : '<p class="muted">No categories yet</p>');
+    document.querySelector('.js-mv-details').innerHTML = '<dl class="details-list">' +
+      '<div><dt>Description</dt><dd>' + (m.menuDesc ? esc(m.menuDesc) : 'No description provided') + '</dd></div>' +
+      '<div><dt>Branch</dt><dd>' + (b ? esc(b.name) + ', ' + b.address.city + ', ' + b.address.state : 'No branch assigned') + '</dd></div>' +
+      '<div><dt>All Categories (' + cats.length + ' total)</dt><dd>' + (cats.length ? cats.map(function (c) { return esc(c.name); }).join(', ') : 'No categories assigned') + '</dd></div>' +
+      '<div><dt>Status Info</dt><dd class="num">Menu ID #' + m.menuId + ' · ' + (m.isDeleted ? 'Deleted' : 'Active') + ' · ' + items.length + ' items</dd></div>' +
+      '<div><dt>Assigned Date Range</dt><dd>' + (!m.startDate && !m.endDate ? 'Everyday / All Dates' : dateLabel(m)) + '</dd></div>' +
+      '<div><dt>Active Days of Week</dt><dd>' + (m.dayOfWeek ? dayLabel(m) : 'All 7 Days (Mon - Sun)') + '</dd></div></dl>';
+    var t1 = document.getElementById('mv-t1'); t1.click();
+    document.getElementById('menu-view').showModal();
+  }
+  document.getElementById('mv-delete').addEventListener('click', function () { if (deleteMenu(viewing)) document.getElementById('menu-view').close(); });
+  document.getElementById('mv-edit').addEventListener('click', function () { document.getElementById('menu-view').close(); openMenuForm(viewing); });
+
+  /* Menu form */
+  var mf = document.getElementById('mf'), mEditing = null;
+  document.getElementById('mf-branch').insertAdjacentHTML('beforeend', P.BRANCHES.map(function (b) { return '<option value="' + b.branchId + '">' + b.name + ' — ' + b.address.city + '</option>'; }).join(''));
+  document.getElementById('mf-days').innerHTML = DAYS.map(function (d) { return '<label><input type="checkbox" value="' + d[0] + '" aria-label="' + d[0].charAt(0) + d[0].slice(1).toLowerCase() + '"><span>' + d[1] + '</span></label>'; }).join('');
+  function syncMf() {
+    var days = mf.querySelectorAll('#mf-days input:checked').length;
+    document.querySelector('.js-mf-dayhint').textContent = days === 0 || days === 7 ? 'Active all 7 days' : 'Active on ' + days + ' day(s)';
+    var c = mf.querySelectorAll('#mf-cats input:checked').length;
+    document.querySelector('.js-mf-catcount').textContent = c + ' categor' + (c === 1 ? 'y' : 'ies') + ' selected';
+    document.querySelector('.js-mf-status').textContent = document.getElementById('mf-active').checked ? 'Active' : 'Deleted';
+  }
+  mf.addEventListener('change', syncMf);
+  document.getElementById('mf-start').addEventListener('change', function () { document.getElementById('mf-end').min = this.value; });
+  document.getElementById('mf-reset').addEventListener('click', function () {
+    document.getElementById('mf-start').value = ''; document.getElementById('mf-end').value = '';
+    mf.querySelectorAll('#mf-days input').forEach(function (i) { i.checked = false; }); syncMf();
+  });
+  function openMenuForm(m) {
+    mEditing = m || null; mf.reset();
+    document.getElementById('mf-name-err').hidden = true;
+    document.getElementById('mf-cats').innerHTML = CATS.map(function (c) { return '<label><input type="checkbox" value="' + c.categoryId + '"' + (m && m.categoryIds.indexOf(c.categoryId) > -1 ? ' checked' : '') + '>' + esc(c.name) + '</label>'; }).join('');
+    document.getElementById('mf-h').textContent = m ? 'Edit Menu' : 'Create New Menu';
+    document.querySelector('.js-mf-sub').textContent = m ? 'Update your menu details below' : 'Fill in the details to create a new menu';
+    document.querySelector('.js-mf-note').textContent = m ? 'Editing menu #' + m.menuId : 'Creating new menu';
+    document.getElementById('mf-submit').textContent = m ? 'Update Menu' : 'Create Menu';
+    var sel = P.branchId();
+    document.getElementById('mf-branch').value = m ? (m.branchId || '') : (sel === 'all' ? '' : sel);
+    if (m) {
+      document.getElementById('mf-name').value = m.menuName; document.getElementById('mf-desc').value = m.menuDesc || '';
+      document.getElementById('mf-start').value = m.startDate || ''; document.getElementById('mf-end').value = m.endDate || '';
+      var ds = (m.dayOfWeek || '').split(',');
+      mf.querySelectorAll('#mf-days input').forEach(function (i) { i.checked = ds.indexOf(i.value) > -1; });
+      document.getElementById('mf-active').checked = !m.isDeleted;
+    }
+    syncMf();
+    var d = document.getElementById('menu-form'); if (!d.open) d.showModal();
+  }
+  document.getElementById('menu-form').addEventListener('opened', function () { openMenuForm(null); });
+  mf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = document.getElementById('mf-name');
+    if (n.value.trim().length < 2) { document.getElementById('mf-name-err').hidden = false; n.setAttribute('aria-invalid', 'true'); n.focus(); return; }
+    n.removeAttribute('aria-invalid');
+    var days = Array.prototype.map.call(mf.querySelectorAll('#mf-days input:checked'), function (i) { return i.value; });
+    var data = {
+      menuName: n.value.trim(), menuDesc: document.getElementById('mf-desc').value.trim(),
+      branchId: +document.getElementById('mf-branch').value || null,
+      categoryIds: Array.prototype.map.call(mf.querySelectorAll('#mf-cats input:checked'), function (i) { return +i.value; }),
+      startDate: document.getElementById('mf-start').value || null, endDate: document.getElementById('mf-end').value || null,
+      dayOfWeek: days.length && days.length < 7 ? days.join(',') : null,
+      isDeleted: !document.getElementById('mf-active').checked
+    };
+    if (mEditing) Object.assign(mEditing, data); else MENUS.push(Object.assign({ menuId: Math.max.apply(null, MENUS.map(function (m) { return m.menuId; })) + 1 }, data));
+    document.getElementById('menu-form').close();
+    document.getElementById('t-menus').click();
+    renderMenus();
+    P.toast(mEditing ? 'Menu updated successfully' : 'Menu created successfully');
+  });
+
+  renderMenus();
+})();
+</script>
+</body>
+</html>

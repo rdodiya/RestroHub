@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Dashboard - Restroly admin (prototype)</title>
+<script>
+(function () {
+  var KEY = 'restroly-theme', q = new URLSearchParams(location.search).get('theme'), t;
+  try { if (q === 'light' || q === 'dark') localStorage.setItem(KEY, q); t = localStorage.getItem(KEY); } catch (e) { t = q; }
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="proto.css">
+<style>
+/* Stats: one instrument strip, fields from GET /dashboard/stats */
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 720px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .stats { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.stat { padding: var(--s-4) var(--s-5); border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
+.stat dt { font-size: var(--fs-xs); font-weight: 500; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+.stat dd { font-size: var(--fs-xl); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+.stat.key dd { font-size: 1.625rem; }
+.stat .alert-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--st-pending); }
+.stats .stat:nth-child(2n) { border-right: 0; }
+@media (min-width: 720px) { .stats .stat:nth-child(2n) { border-right: 1px solid var(--line); } .stats .stat:nth-child(4n) { border-right: 0; } }
+@media (min-width: 1280px) { .stats .stat { border-bottom: 0; } .stats .stat:nth-child(4n) { border-right: 1px solid var(--line); } .stats .stat:last-child { border-right: 0; } }
+@media (max-width: 1279px) { .stats .stat:last-child { border-bottom: 0; } }
+@media (min-width: 720px) and (max-width: 1279px) { .stats .stat:nth-child(n+5) { border-bottom: 0; } }
+
+.dash { display: grid; gap: var(--s-6); margin-top: var(--s-6); grid-template-columns: minmax(0, 1fr); grid-template-areas: "quick" "chart" "top" "live"; }
+@media (min-width: 1100px) { .dash { grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "chart quick" "chart top" "live live"; align-items: start; } }
+.quick { grid-area: quick; } .chart-panel { grid-area: chart; } .top { grid-area: top; } .live-panel { grid-area: live; }
+@media (min-width: 1100px) { .chart-panel { align-self: stretch; display: flex; flex-direction: column; } }
+
+.qa-list { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); padding: var(--s-4); }
+.qa-list > :last-child { grid-column: 1 / -1; }
+@media (min-width: 720px) and (max-width: 1099px) { .qa-list { grid-template-columns: repeat(5, minmax(0, 1fr)); } .qa-list > :last-child { grid-column: auto; } }
+@media (max-width: 719px) { .stats .stat:last-child { grid-column: 1 / -1; } }
+@media (min-width: 720px) and (max-width: 1279px) { .stats .stat:last-child { grid-column: span 2; } }
+.qa { display: flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--raised); text-decoration: none; font-weight: 600; font-size: var(--fs-sm); color: var(--text); text-align: left; transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+.qa:hover { background: var(--surface-2); border-color: var(--line-strong); }
+.qa .ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent-ink); flex: none; }
+.qa .ic .icon { width: 18px; height: 18px; }
+
+.live-pill { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--ok); }
+.live-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.chart-sum { display: flex; align-items: baseline; gap: var(--s-2); padding: var(--s-4) var(--s-5) 0; }
+.chart-sum b { font-size: var(--fs-2xl); font-weight: 600; letter-spacing: -0.02em; }
+.chart-sum span { color: var(--text-3); font-size: var(--fs-xs); }
+.chart-box { position: relative; padding: var(--s-2) var(--s-3) var(--s-4) var(--s-2); flex: 1; min-height: 280px; }
+.chart-box svg { width: 100%; height: 100%; min-height: 260px; overflow: visible; }
+.chart-box text { font-family: var(--font-sans); font-size: 11px; fill: var(--text-3); font-variant-numeric: tabular-nums; }
+.chart-box .grid { stroke: var(--chart-grid); stroke-width: 1; }
+.chart-box .area { fill: var(--chart-fill); }
+.chart-box .line { fill: none; stroke: var(--chart-line); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.chart-box .dot { fill: var(--raised); stroke: var(--chart-line); stroke-width: 2; }
+.chart-box .hit { fill: transparent; cursor: crosshair; }
+.chart-tip { position: absolute; pointer-events: none; transform: translate(-50%, -100%); margin-top: -12px; padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); background: var(--text); color: var(--bg); font-size: var(--fs-xs); white-space: nowrap; box-shadow: var(--shadow-lg); }
+.chart-tip b { display: block; font-size: var(--fs-sm); }
+.range { padding: 3px; } .range .tab { min-height: 36px; padding: 0 var(--s-3); }
+@media (pointer: coarse) { .range .tab { min-height: 44px; } }
+
+.top-list { padding: var(--s-2) var(--s-5) var(--s-4); }
+.top-list li { display: grid; grid-template-columns: 20px 1fr auto; gap: 2px var(--s-3); align-items: center; padding: var(--s-2) 0; }
+.top-list .rank { color: var(--text-3); font-size: var(--fs-xs); font-weight: 600; }
+.top-list .nm { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-list .q { font-weight: 600; }
+.top-list .bar { grid-column: 2 / -1; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.top-list .bar i { display: block; height: 100%; border-radius: 2px; background: var(--text-3); }
+.top-list li:first-child .bar i { background: var(--accent); }
+
+.live-panel .panel-body { padding: var(--s-4); }
+.broadcast-mode { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.broadcast-mode label { position: relative; }
+.broadcast-mode input { position: absolute; opacity: 0; inset: 0; }
+.broadcast-mode span { display: grid; place-items: center; min-height: 44px; padding: 0 var(--s-2); border: 1px solid var(--line-strong); border-radius: var(--r-md); font-weight: 600; text-align: center; cursor: pointer; }
+.broadcast-mode input:checked + span { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
+.broadcast-mode input:focus-visible + span { box-shadow: var(--focus); }
+.templates { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.notice { display: flex; gap: var(--s-2); align-items: flex-start; padding: var(--s-3); border-radius: var(--r-md); background: var(--warn-bg); color: var(--warn); font-size: var(--fs-xs); font-weight: 500; }
+</style>
+</head>
+<body data-page="dashboard">
+<div class="app">
+<main id="main" class="page">
+  <div class="page-head">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Here's what's happening today at <span class="js-branch">Spice Route - Andheri</span>.</p>
+    </div>
+    <p class="sample-note"><svg class="icon"><use href="#i-info"/></svg>Sample data, the app reads these from the dashboard API</p>
+  </div>
+
+  <section class="panel" aria-labelledby="stats-h">
+    <h2 id="stats-h" class="sr-only">Today's figures</h2>
+    <dl class="stats">
+      <div class="stat"><dt>Today's Orders</dt><dd class="num">38</dd></div>
+      <div class="stat key"><dt>Gross Order Value</dt><dd class="num">₹41,860</dd></div>
+      <div class="stat"><dt>Average Order Value</dt><dd class="num">₹1,102</dd></div>
+      <div class="stat"><dt><span class="alert-dot" aria-hidden="true"></span>Pending</dt><dd class="num js-pending">2</dd></div>
+      <div class="stat"><dt>Active Tables</dt><dd class="num">9</dd></div>
+      <div class="stat"><dt>Unpaid Orders</dt><dd class="num">6</dd></div>
+      <div class="stat"><dt>Verified Collected</dt><dd class="num">₹29,540</dd></div>
+    </dl>
+  </section>
+
+  <div class="dash">
+    <section class="panel quick" aria-labelledby="qa-h">
+      <div class="panel-head"><div><h2 id="qa-h">Quick actions</h2><p>Shortcuts to frequent tasks</p></div></div>
+      <div class="qa-list">
+        <a class="qa" href="orders.html?create=1"><span class="ic"><svg class="icon"><use href="#i-plus"/></svg></span>New Order</a>
+        <button class="qa" type="button" id="mark-ready"><span class="ic"><svg class="icon"><use href="#i-check"/></svg></span>Mark All Ready</button>
+        <a class="qa" href="menu.html"><span class="ic"><svg class="icon"><use href="#i-book"/></svg></span>Menu Editor</a>
+        <button class="qa" type="button" data-open="broadcast"><span class="ic"><svg class="icon"><use href="#i-send"/></svg></span>Send Broadcast</button>
+        <button class="qa" type="button" id="export"><span class="ic"><svg class="icon"><use href="#i-download"/></svg></span>Export Report</button>
+      </div>
+    </section>
+
+    <section class="panel chart-panel" aria-labelledby="chart-h">
+      <div class="panel-head">
+        <div class="row"><h2 id="chart-h">Gross Order Value Trend</h2><span class="live-pill">Live</span></div>
+        <div class="row">
+          <div class="tabs range" role="group" aria-label="Range">
+            <button class="tab" type="button" aria-pressed="false" data-range="1">Today</button>
+            <button class="tab" type="button" aria-pressed="false" data-range="7">7D</button>
+            <button class="tab" type="button" aria-pressed="true" data-range="30">30D</button>
+          </div>
+          <button class="icon-btn" type="button" id="chart-refresh" aria-label="Refresh revenue data"><svg class="icon"><use href="#i-refresh"/></svg></button>
+        </div>
+      </div>
+      <div class="chart-sum"><b class="num js-total">₹0</b><span class="js-range-label">Total, last 30 days</span></div>
+      <div class="chart-box"><svg id="chart" role="img" aria-labelledby="chart-desc" preserveAspectRatio="none"></svg><p id="chart-desc" class="sr-only"></p><div class="chart-tip" hidden></div></div>
+    </section>
+
+    <section class="panel top" aria-labelledby="top-h">
+      <div class="panel-head"><h2 id="top-h">Top Items</h2><span class="meta">Quantity sold</span></div>
+      <ol class="top-list" id="top-items"></ol>
+    </section>
+
+    <section class="panel live-panel" aria-labelledby="live-h">
+      <div class="panel-head">
+        <div><h2 id="live-h">Live Orders Feed</h2><p class="js-live-count">Active orders</p></div>
+        <a class="link-btn" href="orders.html">View All<svg class="icon icon-sm"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="panel-body">
+        <div class="order-grid" id="live-orders"></div>
+        <div class="empty" id="live-empty" hidden>
+          <span class="ic"><svg class="icon"><use href="#i-receipt"/></svg></span>
+          <h3>No active orders right now</h3>
+          <p>New orders from table and counter QR codes show up here as they arrive.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Send Broadcast (QuickActions.jsx). The send is a stub in the app too. -->
+  <dialog class="modal" id="broadcast" aria-labelledby="bc-h">
+    <form class="modal-form" method="dialog" id="bc-form">
+      <div class="modal-head">
+        <div><h2 id="bc-h">Send WhatsApp Broadcast</h2><p>Reach out to dining customers with deals and updates</p></div>
+        <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p class="notice"><svg class="icon icon-sm"><use href="#i-info"/></svg>Customer broadcast is not available yet. This form is shown as it is in the app.</p>
+        <div class="field">
+          <span class="label" id="aud-l">Audience</span>
+          <div class="broadcast-mode" role="radiogroup" aria-labelledby="aud-l">
+            <label><input type="radio" name="aud" value="active" checked><span>Active Dining Guests</span></label>
+            <label><input type="radio" name="aud" value="phone"><span>Specific Phone Number</span></label>
+          </div>
+        </div>
+        <div class="field" id="bc-phone" hidden>
+          <label for="bc-phone-in">Phone Number (e.g. +91 9876543210)</label>
+          <input id="bc-phone-in" type="tel" inputmode="tel" autocomplete="tel" placeholder="Enter phone with country code">
+        </div>
+        <div class="field">
+          <div class="row" style="justify-content: space-between"><label for="bc-msg">Broadcast Message</label><span class="meta num" id="bc-count">0</span></div>
+          <textarea id="bc-msg" rows="4">Special Offer today at Spice Route! Enjoy 20% off on all main courses. Show this message at your table to redeem.</textarea>
+        </div>
+        <div class="field">
+          <span class="label">Quick templates</span>
+          <div class="templates">
+            <button class="btn btn-secondary" type="button" data-tpl="Special Offer today at Spice Route! Enjoy 20% off on all main courses. Show this message at your table to redeem.">20% Discount</button>
+            <button class="btn btn-secondary" type="button" data-tpl="Chef's special today: Mutton Rogan Josh with saffron rice. Ask your server.">Chef's Special</button>
+            <button class="btn btn-secondary" type="button" data-tpl="Thank you for dining with us. Tell us how your meal was by replying to this message.">Dining Feedback</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit"><svg class="icon icon-sm"><use href="#i-send"/></svg>Send Broadcast</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+</div>
+<script src="proto.js"></script>
+<script>
+(function () {
+  var P = window.PROTO;
+
+  /* Branch label */
+  function syncBranch() {
+    var s = document.getElementById('branch-select');
+    document.querySelector('.js-branch').textContent = s.value === 'all' ? 'all branches' : s.options[s.selectedIndex].text;
+  }
+  syncBranch(); document.addEventListener('branchchange', syncBranch);
+
+  /* Trend chart: GET /dashboard/trends?days=1|7|30 returns [{label, value}] */
+  var DATA = {
+    1: [['11:00', 1240], ['12:00', 5680], ['13:00', 9420], ['14:00', 7150], ['15:00', 2380], ['16:00', 1610], ['17:00', 2240], ['18:00', 4310], ['19:00', 7830]],
+    7: [['Tue', 38420], ['Wed', 35190], ['Thu', 39870], ['Fri', 52310], ['Sat', 61480], ['Sun', 58920], ['Mon', 41860]],
+    30: [24180, 26540, 31290, 29870, 41250, 48630, 44120, 27310, 25980, 30460, 33720, 45890, 52140, 47380, 28650, 27420, 32810, 34960, 49270, 56380, 51040, 30120, 29310, 35480, 38420, 35190, 39870, 52310, 61480, 58920].map(function (v, i) {
+      var d = new Date(); d.setDate(d.getDate() - (29 - i));
+      return [d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }), v];
+    })
+  };
+  var LABEL = { 1: 'Total, today', 7: 'Total, last 7 days', 30: 'Total, last 30 days' };
+  var svg = document.getElementById('chart'), tip = document.querySelector('.chart-tip');
+  function k(v) { return '₹' + (v >= 1000 ? Math.round(v / 1000) + 'k' : v); }
+  function draw(range) {
+    var pts = DATA[range], W = svg.clientWidth || 600, H = svg.clientHeight || 260, L = 44, R = 8, T = 12, B = 28;
+    var max = Math.max.apply(null, pts.map(function (p) { return p[1]; }));
+    var step = max > 40000 ? 20000 : max > 8000 ? 4000 : 2000, top = Math.ceil(max / step) * step;
+    var x = function (i) { return L + (pts.length === 1 ? 0 : i * (W - L - R) / (pts.length - 1)); };
+    var y = function (v) { return T + (1 - v / top) * (H - T - B); };
+    var out = '';
+    for (var g = 0; g <= top; g += step) out += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g) + '" y2="' + y(g) + '"/><text x="' + (L - 8) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + k(g) + '</text>';
+    var every = pts.length > 10 ? Math.ceil(pts.length / (W < 500 ? 4 : 7)) : (W < 420 && pts.length > 7 ? 2 : 1);
+    pts.forEach(function (p, i) { if ((pts.length - 1 - i) % every === 0) out += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="' + (i === pts.length - 1 ? 'end' : i === 0 ? 'start' : 'middle') + '">' + p[0] + '</text>'; });
+    var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1); }).join(' ');
+    out += '<path class="area" d="' + line + ' L' + x(pts.length - 1) + ' ' + y(0) + ' L' + x(0) + ' ' + y(0) + 'Z"/>';
+    out += '<path class="line" d="' + line + '"/>';
+    var last = pts.length - 1;
+    out += '<circle class="dot" r="4" cx="' + x(last) + '" cy="' + y(pts[last][1]) + '"/>';
+    var bw = (W - L - R) / Math.max(pts.length - 1, 1);
+    pts.forEach(function (p, i) { out += '<rect class="hit" data-i="' + i + '" x="' + (x(i) - bw / 2) + '" y="' + T + '" width="' + bw + '" height="' + (H - T - B) + '"/>'; });
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML = out;
+    var total = pts.reduce(function (s, p) { return s + p[1]; }, 0);
+    document.querySelector('.js-total').textContent = P.inr(total);
+    document.querySelector('.js-range-label').textContent = LABEL[range];
+    var hi = pts.reduce(function (a, b) { return b[1] > a[1] ? b : a; });
+    document.getElementById('chart-desc').textContent = 'Gross order value, ' + LABEL[range].replace('Total, ', '') + ': total ' + P.inr(total) + ', highest ' + P.inr(hi[1]) + ' on ' + hi[0] + '.';
+    svg.onmousemove = function (e) {
+      var r = e.target.closest('.hit'); if (!r) { tip.hidden = true; return; }
+      var i = +r.dataset.i, box = svg.getBoundingClientRect(), sx = box.width / W, sy = box.height / H;
+      tip.innerHTML = '<b class="num">' + P.inr(pts[i][1]) + '</b>' + pts[i][0];
+      tip.style.left = (8 + x(i) * sx) + 'px'; tip.style.top = (8 + y(pts[i][1]) * sy) + 'px'; tip.hidden = false;
+    };
+    svg.onmouseleave = function () { tip.hidden = true; };
+  }
+  var current = 30;
+  document.querySelectorAll('[data-range]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-range]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      current = +b.dataset.range; draw(current);
+    });
+  });
+  document.getElementById('chart-refresh').addEventListener('click', function () { draw(current); P.toast('Order value trend refreshed'); });
+  window.addEventListener('resize', function () { draw(current); });
+  draw(current);
+
+  /* Top items: GET /dashboard/top-items returns [{name, quantity}] */
+  var TOP = [['Butter Naan', 64], ['Paneer Tikka', 41], ['Butter Chicken', 37], ['Dal Makhani', 33], ['Masala Chai', 29], ['Veg Biryani', 24]];
+  document.getElementById('top-items').innerHTML = TOP.map(function (t, i) {
+    return '<li><span class="rank num">' + (i + 1) + '</span><span class="nm">' + t[0] + '</span><span class="q num">' + t[1] + '</span><span class="bar" aria-hidden="true"><i style="width:' + Math.round(t[1] / TOP[0][1] * 100) + '%"></i></span></li>';
+  }).join('');
+
+  /* Live orders feed: active statuses from GET /orders/branch/{id}/active */
+  var ACTIVE = ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'BILLED'];
+  var orders = P.ORDERS.filter(function (o) { return ACTIVE.indexOf(o.status) > -1; });
+  var grid = document.getElementById('live-orders');
+  function render() {
+    grid.innerHTML = orders.slice(0, 3).map(P.orderCard).join('');
+    document.getElementById('live-empty').hidden = orders.length > 0;
+    document.querySelector('.js-live-count').textContent = orders.length + ' active, showing the latest ' + Math.min(3, orders.length);
+    document.querySelector('.js-pending').textContent = orders.filter(function (o) { return o.status === 'PENDING'; }).length;
+  }
+  grid.addEventListener('click', function (e) {
+    var adv = e.target.closest('[data-advance]'), can = e.target.closest('[data-cancel]');
+    if (!adv && !can) return;
+    var id = +(adv || can).dataset[adv ? 'advance' : 'cancel'];
+    var o = orders.filter(function (x) { return x.orderId === id; })[0];
+    if (can) {
+      if (!confirm('Are you sure you want to cancel Order #' + id + '?')) return;
+      o.status = 'CANCELLED'; P.toast('Order #' + id + ' cancelled');
+    } else {
+      o.status = P.NEXT[o.status][0]; P.toast('Order #' + id + ' is now ' + P.STATUS[o.status]);
+    }
+    if (o.status === 'COMPLETED' || o.status === 'CANCELLED') orders = orders.filter(function (x) { return x !== o; });
+    render();
+    var card = grid.querySelector('[data-order="' + id + '"]');
+    if (card) { card.classList.add('flash'); (card.querySelector('[data-advance]') || card).focus(); }
+  });
+  render();
+
+  /* Quick actions */
+  document.getElementById('mark-ready').addEventListener('click', function () {
+    // ponytail: assumes mark-all-ready moves PREPARING orders to READY; check OrderServiceImpl before relying on it
+    var n = 0;
+    orders.forEach(function (o) { if (o.status === 'PREPARING') { o.status = 'READY'; n++; } });
+    render();
+    P.toast(n ? 'Successfully marked ' + n + ' order(s) as ready' : 'No active orders in kitchen to mark as ready');
+  });
+  document.getElementById('export').addEventListener('click', function () {
+    P.toast('Exported ' + P.ORDERS.length + ' orders to CSV report (sample, no file created)');
+  });
+
+  /* Broadcast form */
+  var msg = document.getElementById('bc-msg'), count = document.getElementById('bc-count');
+  function syncCount() { count.textContent = msg.value.length + ' characters'; }
+  msg.addEventListener('input', syncCount); syncCount();
+  document.querySelectorAll('[data-tpl]').forEach(function (b) { b.addEventListener('click', function () { msg.value = b.dataset.tpl; syncCount(); }); });
+  document.querySelectorAll('input[name="aud"]').forEach(function (r) { r.addEventListener('change', function () { document.getElementById('bc-phone').hidden = r.value !== 'phone' || !r.checked; }); });
+  document.getElementById('bc-form').addEventListener('submit', function () { P.toast('Customer broadcast is not available yet'); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restroly - Digital Restaurant Ordering System</title>
+<meta name="description" content="QR menus, live orders, a kitchen display and UPI payment links that pay the restaurant directly. No aggregator commission.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Teko:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- tokens ---------- */
+:root {
+  /* counter field */
+  --laminate: #1b2786;
+  --laminate-deep: #141d68;
+  --laminate-lift: #2535a6;
+  --on-laminate: #f4f2ea;
+  --on-laminate-muted: #c9cff2;
+
+  /* steel counter top */
+  --steel: #e9ecf2;
+  --steel-2: #d6dbe6;
+  --steel-edge: #b4bccd;
+  --ink: #0f1436;
+  --ink-muted: #3d4466;
+
+  /* rate board */
+  --board: #10142c;
+  --board-line: #2a3060;
+  --on-board: #f6f2e6;
+  --board-paint: #f4c24f;
+
+  /* token states */
+  --tok-pending: #f2a516;
+  --tok-pending-ink: #1a1200;
+  --tok-preparing: #d2381f;
+  --tok-preparing-ink: #ffffff;
+  --tok-ready: #277a31;
+  --tok-ready-ink: #ffffff;
+  --tok-billed: #c49c47;
+  --tok-billed-ink: #1d1405;
+
+  /* actions and states */
+  --action: var(--tok-pending);
+  --action-hover: #ffb92e;
+  --action-ink: var(--tok-pending-ink);
+  --focus: #ffd166;
+  --focus-on-light: #1b2786;
+  --error: #b3261e;
+  --success: #1f6b29;
+
+  /* type */
+  --font-board: "Teko", "Arial Narrow", sans-serif;
+  --font-body: "Hind", "Segoe UI", sans-serif;
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem);
+  --step-3: clamp(2.4rem, 1.6rem + 3.4vw, 3.8rem);
+  --step-4: clamp(3rem, 1.8rem + 6vw, 6rem);
+
+  /* shape and depth */
+  --r-plate: 6px;
+  --r-pill: 999px;
+  --shadow-plate: 0 1px 2px rgb(5 8 30 / .3), 0 8px 18px -8px rgb(5 8 30 / .5);
+  --shadow-token: 0 2px 3px rgb(5 8 30 / .35), 0 10px 16px -8px rgb(5 8 30 / .55);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+
+  /* layout */
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --max: 72rem;
+  --rail-gap: clamp(1.75rem, 4vw, 3rem);
+  --rail-x: max(clamp(1.1rem, 3vw, 2.25rem), calc((100% - var(--max)) / 2 - var(--rail-gap)));
+  --tap: 44px;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--steel);
+  overflow-x: hidden;
+}
+::selection { background: var(--tok-pending); color: var(--tok-pending-ink); }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: .2em; }
+h1, h2, h3 { font-family: var(--font-board); font-weight: 600; line-height: .95; letter-spacing: .005em; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--focus-on-light); outline-offset: 3px; border-radius: 4px; }
+.on-laminate :focus-visible, .board :focus-visible { outline-color: var(--focus); }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--action); color: var(--action-ink); padding: .7rem 1rem; border-radius: var(--r-plate); font-weight: 700; }
+.skip:focus { top: 1rem; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+
+/* fixed-digit token number: each digit owns one cell */
+.tno { display: inline-flex; font-family: var(--font-board); font-weight: 600; line-height: 1; }
+.tno > span { display: inline-block; width: .56em; text-align: center; }
+
+/* placeholder tag */
+.sample {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-size: var(--step--1); font-weight: 600; line-height: 1.2;
+  padding: .25rem .6rem; border: 1.5px dashed currentColor; border-radius: var(--r-plate);
+  color: var(--ink-muted);
+}
+.on-laminate .sample, .board .sample { color: var(--on-laminate-muted); }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+  min-height: var(--tap); padding: .65rem 1.35rem;
+  font: 700 var(--step-0)/1.1 var(--font-body);
+  text-decoration: none; border-radius: var(--r-pill); border: 2px solid transparent; cursor: pointer;
+  transition: background-color .2s var(--ease-out), transform .2s var(--ease-out), box-shadow .2s var(--ease-out);
+}
+.btn svg { width: 1.15em; height: 1.15em; flex: none; }
+.btn-token {
+  background: var(--action); color: var(--action-ink);
+  border-color: #c98400;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / .45), var(--shadow-token);
+}
+.btn-token:hover { background: var(--action-hover); transform: translateY(-1px); }
+.btn-token:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgb(0 0 0 / .2); }
+.btn-lg { min-height: 56px; padding: .9rem 1.8rem; font-size: var(--step-1); }
+.btn-plain { background: transparent; color: inherit; border-color: currentColor; }
+.btn-plain:hover { background: rgb(255 255 255 / .1); }
+.steel .btn-plain:hover { background: var(--steel-2); }
+
+/* ---------- counter field (laminate) ---------- */
+.on-laminate {
+  color: var(--on-laminate);
+  background-color: var(--laminate);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--laminate) 0%, var(--laminate-deep) 100%);
+}
+
+/* nav */
+.nav { position: sticky; top: 0; z-index: 50; background: var(--laminate-deep); border-bottom: 1px solid var(--laminate-lift); }
+.nav-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; text-decoration: none; min-height: var(--tap); }
+.brand-mark { width: 2.3rem; height: 2.3rem; }
+.brand-name { font-family: var(--font-board); font-size: 2rem; font-weight: 600; line-height: 1; padding-top: .2rem; }
+.nav-links { display: flex; align-items: center; gap: .25rem; list-style: none; margin: 0; padding: 0; }
+.nav-links a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .8rem; text-decoration: none; font-weight: 600; color: var(--on-laminate-muted); border-radius: var(--r-plate); }
+.nav-links a:hover { color: var(--on-laminate); background: var(--laminate-lift); }
+.nav-actions { display: flex; align-items: center; gap: .5rem; }
+.nav-login { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .9rem; font-weight: 600; text-decoration: none; border-radius: var(--r-plate); }
+.nav-login:hover { background: var(--laminate-lift); }
+.menu-btn { display: none; width: var(--tap); height: var(--tap); align-items: center; justify-content: center; background: transparent; color: var(--on-laminate); border: 2px solid var(--laminate-lift); border-radius: var(--r-plate); cursor: pointer; }
+.menu-btn svg { width: 1.4rem; height: 1.4rem; }
+.menu-btn .i-close { display: none; }
+.menu-btn[aria-expanded="true"] .i-open { display: none; }
+.menu-btn[aria-expanded="true"] .i-close { display: block; }
+.mobile-menu { display: none; border-top: 1px solid var(--laminate-lift); padding: .75rem 0 1.25rem; }
+.mobile-menu ul { list-style: none; margin: 0; padding: 0; }
+.mobile-menu a:not(.btn) { display: flex; align-items: center; min-height: 48px; padding: 0 .5rem; font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--laminate-lift); }
+.mobile-menu .btn { width: 100%; margin-top: 1rem; }
+.mobile-menu.open { display: block; }
+
+@media (max-width: 860px) {
+  .nav-links, .nav-actions .nav-login, .nav-actions .btn { display: none; }
+  .menu-btn { display: inline-flex; }
+}
+
+/* hero */
+.hero { padding: clamp(2.5rem, 7vw, 5.5rem) 0 clamp(2rem, 5vw, 3.5rem); }
+.hero h1 { font-size: var(--step-4); font-weight: 600; max-width: 14ch; text-transform: uppercase; }
+.hero h1 em { font-style: normal; color: var(--tok-pending); }
+.hero-lede { margin-top: 1.4rem; max-width: 60ch; font-size: var(--step-1); line-height: 1.55; color: var(--on-laminate-muted); }
+.hero-actions { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.25rem; }
+.hero-notes { margin-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; font-size: var(--step--1); color: var(--on-laminate-muted); }
+.hero-notes .dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--tok-ready); box-shadow: 0 0 0 2px var(--on-laminate); flex: none; }
+.hero-notes span.note { display: inline-flex; align-items: center; gap: .5rem; }
+/* desktop: headline beside the copy, so the token rail starts in the first screen */
+@media (min-width: 1000px) {
+  .hero { display: grid; grid-template-columns: 1.1fr .9fr; column-gap: 3rem; align-content: start; align-items: center; padding: 2.5rem 0 2rem; }
+  .hero h1 { grid-row: 1 / span 3; font-size: min(var(--step-4), 6.2vw); }
+  .hero-lede { margin-top: 0; }
+  .hero-actions { margin-top: 1.25rem; }
+  .hero-notes { margin-top: 1rem; }
+}
+
+/* ---------- token ---------- */
+.token {
+  --tok: var(--tok-pending); --tok-ink: var(--tok-pending-ink);
+  position: relative; display: grid; place-items: center;
+  width: var(--tok-size, 4.5rem); aspect-ratio: 1; border-radius: 50%;
+  background: var(--tok); color: var(--tok-ink);
+  border: 3px solid rgb(0 0 0 / .22);
+  box-shadow: inset 0 3px 0 rgb(255 255 255 / .35), inset 0 -3px 0 rgb(0 0 0 / .15), var(--shadow-token);
+  transition: background-color .45s var(--ease-out), color .45s var(--ease-out);
+}
+.token::before { /* punched hanging hole */
+  content: ""; position: absolute; top: 9%; left: 50%; width: 16%; aspect-ratio: 1; translate: -50% 0;
+  border-radius: 50%; background: var(--hole, var(--laminate-deep)); box-shadow: inset 0 1px 2px rgb(0 0 0 / .5);
+}
+.token::after { /* stamped inner ring */
+  content: ""; position: absolute; inset: 12%; border-radius: 50%; border: 1.5px solid currentColor; opacity: .35;
+}
+.token .tno { font-size: calc(var(--tok-size, 4.5rem) * .42); margin-top: 18%; }
+.s-pending   { --tok: var(--tok-pending);   --tok-ink: var(--tok-pending-ink); }
+.s-preparing { --tok: var(--tok-preparing); --tok-ink: var(--tok-preparing-ink); }
+.s-ready     { --tok: var(--tok-ready);     --tok-ink: var(--tok-ready-ink); }
+.s-billed    { --tok: var(--tok-billed);    --tok-ink: var(--tok-billed-ink); }
+
+/* ---------- signature: the token rail ---------- */
+.demo { padding-bottom: clamp(2.5rem, 6vw, 4rem); }
+.demo-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.demo-head h2 { font-size: var(--step-2); text-transform: uppercase; }
+.demo-head p { color: var(--on-laminate-muted); font-size: var(--step--1); }
+.demo-ctrl { display: flex; gap: .5rem; }
+.ctrl {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: var(--tap); padding: 0 1rem;
+  background: var(--laminate-deep); color: var(--on-laminate); border: 2px solid var(--laminate-lift); border-radius: var(--r-pill);
+  font: 600 var(--step--1)/1 var(--font-body); cursor: pointer;
+}
+.ctrl:hover { border-color: var(--on-laminate-muted); }
+.ctrl svg { width: 1.1rem; height: 1.1rem; }
+.ctrl .i-play { display: none; }
+.ctrl[aria-pressed="true"] .i-play { display: block; }
+.ctrl[aria-pressed="true"] .i-pause { display: none; }
+
+.counter { display: grid; grid-template-columns: 15rem 1fr; gap: clamp(1rem, 2.5vw, 2rem); align-items: stretch; }
+
+/* the phone */
+.phone {
+  background: #0b0f24; border-radius: 1.6rem; padding: .55rem; box-shadow: var(--shadow-plate);
+  border: 2px solid #2b3366;
+}
+.phone-screen { background: var(--steel); color: var(--ink); border-radius: 1.15rem; padding: .9rem .9rem 1rem; height: 100%; display: flex; flex-direction: column; gap: .55rem; }
+.phone-top { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 600; color: var(--ink-muted); }
+.phone h3 { font-size: 1.5rem; text-transform: uppercase; }
+.phone ul { list-style: none; margin: 0; padding: 0; font-size: .92rem; }
+.phone li { display: flex; justify-content: space-between; gap: .5rem; padding: .3rem 0; border-bottom: 1px dashed var(--steel-edge); }
+.phone .total { display: flex; justify-content: space-between; font-weight: 700; }
+.phone-cta {
+  margin-top: auto; display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.6rem; border-radius: var(--r-pill);
+  background: var(--laminate); color: var(--on-laminate); font-weight: 700; font-size: .95rem;
+  transition: background-color .3s var(--ease-out), color .3s var(--ease-out);
+}
+.phone[data-phase="tap"] .phone-cta { background: var(--action); color: var(--action-ink); }
+.phone[data-phase="sent"] .phone-cta { background: var(--steel-2); color: var(--ink); }
+
+/* the rail */
+.rail {
+  position: relative; border-radius: var(--r-plate); padding: 1.25rem 0 1rem;
+  background:
+    radial-gradient(circle at 50% 50%, var(--laminate-deep) 0 4px, transparent 5px) 0 6px / 26px 14px repeat-x,
+    radial-gradient(circle at 50% 50%, var(--laminate-deep) 0 4px, transparent 5px) 0 calc(100% - 6px) / 26px 14px repeat-x,
+    linear-gradient(180deg, #c9cfdb, #a9b1c2 55%, #bcc3d1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), var(--shadow-plate);
+  color: var(--ink);
+  min-width: 0;
+}
+.stations { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 0; padding: 0; position: relative; }
+.station { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 .35rem; }
+.slot { width: 5.6rem; aspect-ratio: 1; border-radius: 50%; background: #8f98ab; box-shadow: inset 0 3px 6px rgb(0 0 0 / .35), 0 1px 0 rgb(255 255 255 / .6); }
+.station-name { margin-top: .7rem; display: inline-flex; align-items: center; gap: .4rem; font-family: var(--font-board); font-size: 1.55rem; font-weight: 600; line-height: 1; text-transform: uppercase; }
+.lamp { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid rgb(0 0 0 / .35); flex: none; opacity: .45; transition: opacity .3s var(--ease-out); }
+.station:nth-child(1) .lamp { background: var(--tok-pending); }
+.station:nth-child(2) .lamp { background: var(--tok-preparing); }
+.station:nth-child(3) .lamp { background: var(--tok-ready); }
+.station:nth-child(4) .lamp { background: var(--tok-billed); }
+.station[aria-current="step"] .lamp { opacity: 1; }
+.station-note { margin-top: .2rem; font-size: .88rem; line-height: 1.35; color: #232947; max-width: 18ch; }
+.station[aria-current="step"] .station-name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .18em; }
+
+.carriage {
+  position: absolute; top: 1.25rem; left: 0; width: 25%; height: 5.6rem;
+  display: grid; place-items: center; pointer-events: none;
+  transform: translate(calc(var(--stop, 0) * 100%), 0);
+  transition: transform .9s var(--ease-out);
+}
+.carriage .token { --tok-size: 5rem; --hole: #9aa3b6; }
+.carriage.waiting { transform: translate(0, -140%); opacity: 0; transition: none; }
+.carriage.dropping { transition: transform .7s var(--ease-out), opacity .2s linear; }
+
+/* ---------- the line: one rail through the rest of the page ---------- */
+.line { position: relative; }
+.line::before {
+  content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; left: var(--rail-x); width: 10px; translate: -50% 0;
+  background:
+    radial-gradient(circle, var(--steel) 0 2.5px, transparent 3.5px) 50% 0 / 10px 18px repeat-y,
+    linear-gradient(90deg, #9aa3b6, #c8ced9 50%, #9aa3b6);
+  border-radius: 0 0 5px 5px;
+}
+.line > section { position: relative; padding-left: calc(var(--rail-x) + var(--rail-gap)); padding-right: var(--gutter); }
+.line .inner { max-width: var(--max); }
+.marker { position: absolute; z-index: 2; left: var(--rail-x); translate: -50% 0; --tok-size: 2.4rem; --hole: var(--steel); }
+.marker .tno { font-size: 1rem; margin-top: 34%; }
+
+/* station sections */
+.stop { padding-block: clamp(3rem, 7vw, 5rem); border-bottom: 1px solid var(--steel-2); }
+.stop .marker { top: calc(clamp(3rem, 7vw, 5rem) - .2rem); }
+.stop-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.stop h2 { font-size: var(--step-3); text-transform: uppercase; }
+.stop h2 .lead { color: var(--laminate); }
+.stop-lede { margin-top: 1rem; max-width: 52ch; color: var(--ink-muted); }
+.items { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.items li { padding: 1rem 0; border-bottom: 1px solid var(--steel-edge); }
+.items h3 { font-size: 1.6rem; text-transform: uppercase; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; }
+.items p { margin-top: .25rem; color: var(--ink-muted); max-width: 60ch; }
+
+/* how it works */
+.how { padding-block: clamp(3rem, 7vw, 5rem); background: var(--steel-2); }
+.how .marker { top: calc(clamp(3rem, 7vw, 5rem) - .2rem); --hole: var(--steel-2); }
+.how h2 { font-size: var(--step-3); text-transform: uppercase; }
+.how h2 + p { margin-top: .75rem; color: var(--ink-muted); }
+.how h3.flow-title { margin-top: 2.5rem; font-size: var(--step-2); text-transform: uppercase; }
+.ticket-row { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: 1fr; }
+@media (min-width: 600px) { .ticket-row { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .ticket-row[data-n="4"] { grid-template-columns: repeat(4, 1fr); } .ticket-row[data-n="6"] { grid-template-columns: repeat(3, 1fr); } }
+.ticket {
+  position: relative; background: var(--steel); border: 1.5px solid var(--steel-edge); border-radius: var(--r-plate);
+  padding: 1rem 1rem 1rem 4.4rem; min-height: 5.5rem;
+}
+.ticket .token { position: absolute; left: .8rem; top: 1rem; --tok-size: 2.8rem; --hole: var(--steel); }
+.ticket .token .tno { font-size: 1.15rem; }
+.ticket strong { display: block; font-family: var(--font-board); font-size: 1.45rem; font-weight: 600; line-height: 1; text-transform: uppercase; padding-top: .2rem; }
+.ticket span.d { display: block; margin-top: .3rem; font-size: .95rem; line-height: 1.45; color: var(--ink-muted); }
+
+/* rate board */
+.board {
+  padding-block: clamp(3rem, 7vw, 5rem); background: var(--board); color: var(--on-board);
+}
+.line > .board .marker { top: calc(clamp(3rem, 7vw, 5rem) - .2rem); --hole: var(--board); }
+.board-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 3px double var(--board-line); }
+.board h2 { font-size: var(--step-3); text-transform: uppercase; color: var(--board-paint); }
+.board-head p { color: var(--on-laminate-muted); max-width: 46ch; margin-top: .5rem; }
+.rates { list-style: none; margin: 0; padding: 0; }
+.rate { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1.5rem; padding: 1.5rem 0; border-bottom: 1px solid var(--board-line); }
+.rate-name { display: flex; align-items: baseline; gap: .75rem; font-family: var(--font-board); font-size: clamp(2rem, 1.4rem + 2vw, 2.8rem); font-weight: 600; line-height: 1; text-transform: uppercase; }
+.rate-name small { font-family: var(--font-body); font-size: var(--step--1); font-weight: 500; text-transform: none; color: var(--on-laminate-muted); }
+.rate-price { font-family: var(--font-board); font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.2rem); font-weight: 600; line-height: 1; color: var(--board-paint); text-align: right; white-space: nowrap; }
+.rate-price small { font-family: var(--font-body); font-size: var(--step--1); color: var(--on-laminate-muted); font-weight: 500; }
+.rate-feats { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; list-style: none; margin: 0; padding: 0; color: #dfe1ef; font-size: .98rem; }
+.rate-feats li { display: inline-flex; align-items: center; gap: .45rem; }
+.rate-feats li::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: var(--board-paint); flex: none; }
+.rate-act { grid-column: 1 / -1; }
+.rate-act a { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--tap); font-weight: 700; color: var(--board-paint); }
+.rate-act a svg { width: 1.1rem; height: 1.1rem; }
+
+/* testimonials */
+.voices { padding-block: clamp(3rem, 7vw, 5rem); }
+.voices .marker { top: calc(clamp(3rem, 7vw, 5rem) - .2rem); }
+.voices-head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.voices h2 { font-size: var(--step-3); text-transform: uppercase; }
+.voices-figs { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; color: var(--ink-muted); }
+.voices-figs b { color: var(--ink); font-weight: 700; }
+.chits { margin-top: 2rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.chit {
+  margin: 0; background: #fff; border: 1.5px solid var(--steel-edge); border-radius: var(--r-plate);
+  padding: 1.25rem 1.25rem 1rem; box-shadow: var(--shadow-plate);
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.chit blockquote { margin: 0; font-size: 1.05rem; }
+.chit figcaption { margin-top: auto; padding-top: .75rem; border-top: 1px dashed var(--steel-edge); font-size: .95rem; color: var(--ink-muted); }
+.chit figcaption b { display: block; color: var(--ink); }
+.stars { display: flex; gap: .15rem; color: #a86f00; }
+.stars svg { width: 1.1rem; height: 1.1rem; }
+
+/* end of the line: register */
+.finish { padding-block: clamp(3.5rem, 8vw, 6rem); }
+.finish .marker { top: calc(clamp(3.5rem, 8vw, 6rem) - .4rem); --tok-size: 3.2rem; --hole: var(--laminate); }
+.finish .marker .tno { font-size: 1.3rem; }
+.finish h2 { font-size: var(--step-4); text-transform: uppercase; max-width: 16ch; }
+.finish p { margin-top: 1rem; max-width: 56ch; color: var(--on-laminate-muted); font-size: var(--step-1); }
+.finish .hero-actions { margin-top: 2rem; }
+
+/* contact */
+.contact { padding-block: clamp(3rem, 7vw, 5rem); }
+.contact-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1.5rem, 4vw, 4rem); }
+.contact h2 { font-size: var(--step-3); text-transform: uppercase; }
+.contact-grid > div > p { margin-top: .75rem; color: var(--ink-muted); max-width: 40ch; }
+form.slip { background: #fff; border: 1.5px solid var(--steel-edge); border-radius: var(--r-plate); padding: clamp(1.25rem, 3vw, 2rem); box-shadow: var(--shadow-plate); display: grid; gap: 1.1rem; }
+.field label { display: block; font-weight: 600; margin-bottom: .35rem; }
+.field label abbr { text-decoration: none; color: var(--error); }
+.field input, .field textarea {
+  width: 100%; min-height: 48px; padding: .7rem .9rem; font: inherit; color: var(--ink); caret-color: var(--laminate);
+  background: var(--steel); border: 2px solid var(--steel-edge); border-radius: var(--r-plate);
+}
+.field input::placeholder, .field textarea::placeholder { color: #5b6283; }
+.field input:hover, .field textarea:hover { border-color: #8b93ab; }
+.field input:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--focus-on-light); outline-offset: 1px; border-color: var(--laminate); background: #fff; }
+.field textarea { resize: vertical; min-height: 7rem; }
+.field [aria-invalid="true"] { border-color: var(--error); }
+.field .err { display: none; margin-top: .3rem; font-size: .92rem; font-weight: 600; color: var(--error); }
+.field [aria-invalid="true"] + .err { display: block; }
+.form-status { font-weight: 600; min-height: 1.5em; }
+.form-status.ok { color: var(--success); }
+form.slip .btn { width: 100%; }
+
+/* footer */
+footer { padding: 3rem 0 2rem; background: var(--laminate-deep); }
+.foot-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 2rem; }
+.foot-grid p { margin-top: .75rem; color: var(--on-laminate-muted); max-width: 32ch; font-size: .95rem; }
+.foot-grid h3 { font-size: 1.4rem; text-transform: uppercase; margin-bottom: .4rem; }
+.foot-grid ul { list-style: none; margin: 0; padding: 0; }
+.foot-grid a:not(.brand) { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--on-laminate-muted); text-decoration: none; }
+.foot-grid a:not(.brand):hover { color: var(--on-laminate); text-decoration: underline; }
+.foot-bottom { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--laminate-lift); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; font-size: .92rem; color: var(--on-laminate-muted); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .counter { grid-template-columns: 1fr; }
+  .phone { border-radius: 1.2rem; }
+  .phone-screen { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; align-items: center; }
+  .phone-top, .phone ul { grid-column: 1 / -1; }
+  .phone-cta { margin-top: 0; padding: 0 1rem; }
+  .stop-grid, .contact-grid { grid-template-columns: 1fr; }
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+  .foot-grid > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .slot { width: 3.9rem; }
+  .carriage { height: 3.9rem; }
+  .carriage .token { --tok-size: 3.6rem; }
+  .station-name { font-size: 1.15rem; flex-direction: column; gap: .3rem; }
+  .station-note { display: none; }
+  .demo-ctrl { width: 100%; }
+  .ctrl { flex: 1; justify-content: center; }
+  .rate { grid-template-columns: 1fr; }
+  .rate-price { text-align: left; }
+  .hero-actions .btn-lg { width: 100%; }
+  .finish .hero-actions .btn { width: 100%; }
+  .rail { padding-bottom: 1.7rem; }
+  .phone-screen { display: flex; align-items: stretch; }
+  .phone-cta { margin-top: .3rem; min-height: var(--tap); }
+}
+@media (max-width: 400px) {
+  .station { padding: 0 .1rem; }
+  .slot { width: 3.3rem; }
+  .carriage { height: 3.3rem; }
+  .carriage .token { --tok-size: 3.1rem; }
+  .station-name { font-size: 1.02rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z" fill="currentColor"/></symbol>
+</svg>
+
+<header class="on-laminate">
+  <nav class="nav" aria-label="Main">
+    <div class="wrap nav-row">
+      <a class="brand" href="#top" aria-label="Restroly home">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" fill="#f2a516" stroke="#c98400" stroke-width="2"/>
+          <circle cx="20" cy="20" r="13.5" fill="none" stroke="#1a1200" stroke-opacity=".35" stroke-width="1.2"/>
+          <circle cx="20" cy="8.5" r="2.6" fill="#141d68"/>
+          <path d="M14.5 29V15.5h6.2a4.2 4.2 0 010 8.4h-6.2M20.2 23.9L25.5 29" fill="none" stroke="#1a1200" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">Restroly</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#testimonials">Testimonials</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="nav-login" href="/login">Log in</a>
+        <a class="btn btn-token" href="/register">Register</a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu">
+          <span class="visually-hidden">Menu</span>
+          <svg class="i-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu wrap" id="mobile-menu">
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#testimonials">Testimonials</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="/login">Log in</a></li>
+      </ul>
+      <a class="btn btn-token" href="/register">Register your restaurant</a>
+    </div>
+  </nav>
+
+  <div class="wrap hero" id="top">
+    <h1>Orders by token. <em>Payment straight to you.</em></h1>
+    <p class="hero-lede">Restroly gives your restaurant a QR menu, a live order counter and a kitchen display. Diners order from their phone and pay you directly by UPI. No aggregator commission, no payment gateway.</p>
+    <div class="hero-actions">
+      <a class="btn btn-token btn-lg" href="/register">Register your restaurant <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-plain" href="#how-it-works">See how it works</a>
+    </div>
+    <div class="hero-notes">
+      <span class="note"><span class="dot" aria-hidden="true"></span>Free plan available</span>
+      <span class="note">Trusted by 5+ restaurants across India <span class="sample">Placeholder figure</span></span>
+    </div>
+  </div>
+
+  <section class="wrap demo" aria-labelledby="demo-title">
+    <div class="demo-head">
+      <div>
+        <h2 id="demo-title">Follow one order to the counter</h2>
+        <p>Demo order. A diner at table 4 orders by phone; the token moves through your kitchen.</p>
+      </div>
+      <div class="demo-ctrl">
+        <button class="ctrl" type="button" id="pause" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>
+          <span id="pause-label">Pause</span>
+        </button>
+        <button class="ctrl" type="button" id="step">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+          Next step
+        </button>
+      </div>
+    </div>
+
+    <div class="counter">
+      <div class="phone" data-phase="cart" aria-hidden="true">
+        <div class="phone-screen">
+          <div class="phone-top"><span>Table 4</span><span>Spice Route</span></div>
+          <h3>Your order</h3>
+          <ul>
+            <li><span>Masala dosa x2</span><span class="num">&#8377;120</span></li>
+            <li><span>Filter coffee x1</span><span class="num">&#8377;30</span></li>
+          </ul>
+          <div class="total"><span>Total</span><span class="num">&#8377;150</span></div>
+          <div class="phone-cta" id="phone-cta">Place order</div>
+        </div>
+      </div>
+
+      <div class="rail">
+        <ol class="stations" aria-label="Order states">
+          <li class="station" data-i="0"><span class="slot" aria-hidden="true"></span><span class="station-name"><span class="lamp" aria-hidden="true"></span>Pending</span><span class="station-note">Order placed from the table</span></li>
+          <li class="station" data-i="1"><span class="slot" aria-hidden="true"></span><span class="station-name"><span class="lamp" aria-hidden="true"></span>Preparing</span><span class="station-note">On the kitchen display</span></li>
+          <li class="station" data-i="2"><span class="slot" aria-hidden="true"></span><span class="station-name"><span class="lamp" aria-hidden="true"></span>Ready</span><span class="station-note">Served to table 4</span></li>
+          <li class="station" data-i="3"><span class="slot" aria-hidden="true"></span><span class="station-name"><span class="lamp" aria-hidden="true"></span>Billed</span><span class="station-note">Paid by UPI, marked by staff</span></li>
+        </ol>
+        <div class="carriage waiting" id="carriage" aria-hidden="true">
+          <div class="token s-pending" id="token"><span class="tno" id="token-no"><span>0</span><span>4</span><span>7</span></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="visually-hidden" aria-live="polite" id="demo-status"></p>
+  </section>
+</header>
+
+<main id="main" class="line">
+  <!-- features -->
+  <section class="stop" id="features" aria-labelledby="f-scan">
+    <span class="token marker s-pending" aria-hidden="true"><span class="tno"><span>1</span></span></span>
+    <div class="inner stop-grid">
+      <div>
+        <h2 id="f-scan"><span class="lead">Scan.</span> The menu opens on their phone.</h2>
+        <p class="stop-lede">Everything a diner needs to order, with no app and no login: name and mobile number only.</p>
+      </div>
+      <ul class="items">
+        <li><h3>QR code menus</h3><p>Generate a QR code for every table, plus a counter QR for takeaway. Customers scan and browse your full menu instantly.</p></li>
+        <li><h3>Multi-language</h3><p>Serve your menu in English, Hindi, Gujarati and more, with Veg, Non-Veg, Egg and Vegan markers.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="stop" aria-labelledby="f-token">
+    <span class="token marker s-pending" aria-hidden="true"><span class="tno"><span>2</span></span></span>
+    <div class="inner stop-grid">
+      <div>
+        <h2 id="f-token"><span class="lead">Token.</span> The order lands on your counter.</h2>
+        <p class="stop-lede">Every order arrives numbered, so nobody shouts across the counter and nothing is missed.</p>
+      </div>
+      <ul class="items">
+        <li><h3>Mobile ordering</h3><p>Receive live orders on your phone or counter PC, with a bell and sound for each new one.</p></li>
+        <li><h3>WhatsApp alerts</h3><p>Order confirmations and ready notifications go to the diner on WhatsApp.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="stop" aria-labelledby="f-kitchen">
+    <span class="token marker s-preparing" aria-hidden="true"><span class="tno"><span>3</span></span></span>
+    <div class="inner stop-grid">
+      <div>
+        <h2 id="f-kitchen"><span class="lead">Kitchen.</span> Staff move the token along.</h2>
+        <p class="stop-lede">Big tap targets for a busy kitchen, in light or dark mode.</p>
+      </div>
+      <ul class="items">
+        <li><h3>Kitchen display</h3><p>Every open token on one screen. Staff tap to move it Preparing, Ready, Billed.</p></li>
+        <li><h3>Call waiter</h3><p>Diners call a waiter from the table; staff see the alert and acknowledge it.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="stop" aria-labelledby="f-upi">
+    <span class="token marker s-billed" aria-hidden="true"><span class="tno"><span>4</span></span></span>
+    <div class="inner stop-grid">
+      <div>
+        <h2 id="f-upi"><span class="lead">UPI.</span> The money comes to you.</h2>
+        <p class="stop-lede">No Zomato or Swiggy commission, no gateway fee, no merchant onboarding.</p>
+      </div>
+      <ul class="items">
+        <li><h3>UPI payments</h3><p>Diners pay with GPay, PhonePe, Paytm or BHIM straight to your UPI ID. Restroly does not verify payments: your staff check and mark the order Billed.</p></li>
+        <li><h3>Smart analytics <span class="sample">Being wired</span></h3><p>Revenue trends, top-selling items and peak hours. The dashboard charts are still being built.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- how it works -->
+  <section class="how" id="how-it-works" aria-labelledby="how-title">
+    <span class="token marker s-ready" aria-hidden="true"><span class="tno"><span>5</span></span></span>
+    <div class="inner">
+      <h2 id="how-title">Up and running</h2>
+      <p>Four steps for you. Six for your diner.</p>
+
+      <h3 class="flow-title">For restaurant owners</h3>
+      <ol class="ticket-row" data-n="4">
+        <li class="ticket"><span class="token s-pending" aria-hidden="true"><span class="tno"><span>0</span><span>1</span></span></span><strong>Register</strong><span class="d">Create your account. The Restroly team approves your restaurant.</span></li>
+        <li class="ticket"><span class="token s-pending" aria-hidden="true"><span class="tno"><span>0</span><span>2</span></span></span><strong>Add your menu</strong><span class="d">Upload items, set prices, import from Excel and generate QR codes.</span></li>
+        <li class="ticket"><span class="token s-preparing" aria-hidden="true"><span class="tno"><span>0</span><span>3</span></span></span><strong>Receive orders</strong><span class="d">Customers scan, order and pay from their phone.</span></li>
+        <li class="ticket"><span class="token s-billed" aria-hidden="true"><span class="tno"><span>0</span><span>4</span></span></span><strong>Serve and bill</strong><span class="d">Check the UPI payment and close the token.</span></li>
+      </ol>
+
+      <h3 class="flow-title">For customers</h3>
+      <ol class="ticket-row" data-n="6">
+        <li class="ticket"><span class="token s-pending" aria-hidden="true"><span class="tno"><span>0</span><span>1</span></span></span><strong>Scan QR code</strong><span class="d">Scan the QR code at the table or the counter.</span></li>
+        <li class="ticket"><span class="token s-pending" aria-hidden="true"><span class="tno"><span>0</span><span>2</span></span></span><strong>Browse menu</strong><span class="d">Explore the full digital menu with photos and prices.</span></li>
+        <li class="ticket"><span class="token s-pending" aria-hidden="true"><span class="tno"><span>0</span><span>3</span></span></span><strong>Add to cart</strong><span class="d">Select items and add them with one tap.</span></li>
+        <li class="ticket"><span class="token s-preparing" aria-hidden="true"><span class="tno"><span>0</span><span>4</span></span></span><strong>Place order</strong><span class="d">Confirm with name and mobile number. No login.</span></li>
+        <li class="ticket"><span class="token s-ready" aria-hidden="true"><span class="tno"><span>0</span><span>5</span></span></span><strong>Live updates</strong><span class="d">Order status updates on WhatsApp.</span></li>
+        <li class="ticket"><span class="token s-billed" aria-hidden="true"><span class="tno"><span>0</span><span>6</span></span></span><strong>Pay via UPI</strong><span class="d">Pay with any UPI app, straight to the restaurant.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- pricing: rate board -->
+  <section class="board" id="pricing" aria-labelledby="rates-title">
+    <span class="token marker s-billed" aria-hidden="true"><span class="tno"><span>6</span></span></span>
+    <div class="inner">
+      <div class="board-head">
+        <div>
+          <h2 id="rates-title">Rate board</h2>
+          <p>Start free and upgrade when you need more.</p>
+        </div>
+        <span class="sample">Sample rates: plans and prices are not final</span>
+      </div>
+      <ul class="rates">
+        <li class="rate">
+          <span class="rate-name">Free <small>To get started</small></span>
+          <span class="rate-price num">&#8377;0</span>
+          <ul class="rate-feats"><li>2 default website templates</li><li>QR menu and ordering</li><li>UPI payment links</li></ul>
+          <span class="rate-act"><a href="/register?plan=free">Register on Free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></span>
+        </li>
+        <li class="rate">
+          <span class="rate-name">Starter <small>Small restaurants</small></span>
+          <span class="rate-price num">&#8377;499<small>/month</small></span>
+          <ul class="rate-feats"><li>2 branches</li><li>15 tables</li><li>500 WhatsApp/month</li><li>Basic analytics</li><li>Email support</li></ul>
+          <span class="rate-act"><a href="/register?plan=starter">Register on Starter <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></span>
+        </li>
+        <li class="rate">
+          <span class="rate-name">Professional <small>Growing businesses</small></span>
+          <span class="rate-price num">&#8377;999<small>/month</small></span>
+          <ul class="rate-feats"><li>5 branches</li><li>Unlimited tables</li><li>2000 WhatsApp/month</li><li>Advanced analytics</li><li>Priority support</li><li>Custom domain</li></ul>
+          <span class="rate-act"><a href="/register?plan=professional">Register on Professional <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></span>
+        </li>
+        <li class="rate">
+          <span class="rate-name">Enterprise <small>Restaurant chains</small></span>
+          <span class="rate-price">Custom</span>
+          <ul class="rate-feats"><li>Unlimited everything</li><li>Dedicated manager</li><li>Custom integrations</li><li>SLA guarantee</li><li>24/7 phone support</li><li>On-site training</li></ul>
+          <span class="rate-act"><a href="#contact">Talk to us <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- testimonials -->
+  <section class="voices" id="testimonials" aria-labelledby="voices-title">
+    <span class="token marker s-ready" aria-hidden="true"><span class="tno"><span>7</span></span></span>
+    <div class="inner">
+      <div class="voices-head">
+        <h2 id="voices-title">Loved by restaurant owners</h2>
+        <span class="sample">Placeholder: sample quotes, not real customers</span>
+      </div>
+      <p class="voices-figs"><span><b class="num">500+</b> restaurants</span><span><b class="num">4.9</b> app rating</span><span class="sample">Placeholder figures</span></p>
+      <div class="chits">
+        <figure class="chit">
+          <span class="stars" role="img" aria-label="5 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span>
+          <blockquote><p>"Restroly doubled our order efficiency. Customers love the QR menu and we love the zero-error billing!"</p></blockquote>
+          <figcaption><b>Ramesh Patel</b>Owner, Rajkot Dhaba</figcaption>
+        </figure>
+        <figure class="chit">
+          <span class="stars" role="img" aria-label="5 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span>
+          <blockquote><p>"The WhatsApp alerts are a game-changer. I know every order status without being in the kitchen."</p></blockquote>
+          <figcaption><b>Priya Sharma</b>Manager, Caf&eacute; Bliss</figcaption>
+        </figure>
+        <figure class="chit">
+          <span class="stars" role="img" aria-label="5 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span>
+          <blockquote><p>"Setup took 10 minutes. We went live the same day. The analytics dashboard is incredibly useful."</p></blockquote>
+          <figcaption><b>Amit Kumar</b>Owner, Spice Garden</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- end of the line -->
+  <section class="finish on-laminate" aria-labelledby="finish-title">
+    <span class="token marker s-billed" aria-hidden="true"><span class="tno"><span>8</span></span></span>
+    <div class="inner">
+      <h2 id="finish-title">Ready to digitize your restaurant?</h2>
+      <p>Join 5+ restaurants across India already using Restroly to serve customers faster. <span class="sample">Placeholder figure</span></p>
+      <div class="hero-actions">
+        <a class="btn btn-token btn-lg" href="/register">Register your restaurant <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-plain" href="/login">Log in</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="contact steel" id="contact" aria-labelledby="contact-title">
+  <div class="wrap contact-grid">
+    <div>
+      <h2 id="contact-title">Get in touch</h2>
+      <p>Have questions about plans, setup or the Enterprise tier? Leave a note and we will call or write back.</p>
+    </div>
+    <form class="slip" id="contact-form" novalidate>
+      <div class="field">
+        <label for="c-name">Full name <abbr title="required">*</abbr></label>
+        <input id="c-name" name="name" autocomplete="name" required placeholder="Ramesh Patel" aria-describedby="e-name">
+        <p class="err" id="e-name">Enter your name.</p>
+      </div>
+      <div class="field">
+        <label for="c-mobile">Mobile number <abbr title="required">*</abbr></label>
+        <input id="c-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" required pattern="^(\+91[\s-]?)?[6-9]\d{4}\s?\d{5}$" placeholder="+91 98765 43210" aria-describedby="e-mobile">
+        <p class="err" id="e-mobile">Enter a 10-digit Indian mobile number.</p>
+      </div>
+      <div class="field">
+        <label for="c-email">Email address <abbr title="required">*</abbr></label>
+        <input id="c-email" name="email" type="email" autocomplete="email" required placeholder="you@restaurant.in" aria-describedby="e-email">
+        <p class="err" id="e-email">Enter an email address like name@example.com.</p>
+      </div>
+      <div class="field">
+        <label for="c-msg">How can we help? <abbr title="required">*</abbr></label>
+        <textarea id="c-msg" name="description" required rows="4" placeholder="Tell us about your restaurant" aria-describedby="e-msg"></textarea>
+        <p class="err" id="e-msg">Write a short message.</p>
+      </div>
+      <button class="btn btn-token" type="submit">Send message <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      <p class="form-status" id="form-status" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<footer class="on-laminate">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="#top" aria-label="Restroly home">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="#f2a516" stroke="#c98400" stroke-width="2"/>
+            <circle cx="20" cy="8.5" r="2.6" fill="#141d68"/>
+            <path d="M14.5 29V15.5h6.2a4.2 4.2 0 010 8.4h-6.2M20.2 23.9L25.5 29" fill="none" stroke="#1a1200" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-name">Restroly</span>
+        </a>
+        <p>Empowering Indian restaurants to go digital: simple, fast and powerful. Open source, MIT licence.</p>
+      </div>
+      <div>
+        <h3>Product</h3>
+        <ul><li><a href="#features">Features</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#testimonials">Testimonials</a></li></ul>
+      </div>
+      <div>
+        <h3>Company</h3>
+        <ul><li><a href="#features">About us</a></li><li><a href="#contact">Contact</a></li></ul>
+      </div>
+      <div>
+        <h3>Legal</h3>
+        <ul><li><a href="/privacy-policy">Privacy policy</a></li><li><a href="/terms-of-service">Terms of service</a></li><li><a href="/refund-policy">Refund policy</a></li></ul>
+      </div>
+    </div>
+    <div class="foot-bottom"><span>&copy; <span id="year">2026</span> Restroly. All rights reserved.</span><span>Made in India</span></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  /* mobile menu */
+  const menuBtn = document.querySelector('.menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  const setMenu = (open) => {
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('open', open);
+  };
+  menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
+  });
+  matchMedia('(min-width: 861px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+
+  /* token rail demo */
+  const STATES = ['pending', 'preparing', 'ready', 'billed'];
+  const LABELS = ['Pending', 'Preparing', 'Ready', 'Billed'];
+  const carriage = document.getElementById('carriage');
+  const token = document.getElementById('token');
+  const tokenNo = document.getElementById('token-no');
+  const phone = document.querySelector('.phone');
+  const phoneCta = document.getElementById('phone-cta');
+  const stations = document.querySelectorAll('.station');
+  const status = document.getElementById('demo-status');
+  const pauseBtn = document.getElementById('pause');
+  const pauseLabel = document.getElementById('pause-label');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  let no = 47;
+  let stop = -1; // -1: still on the phone
+  let timer = null;
+  let paused = reduce.matches;
+
+  const pad = (n) => String(n % 1000).padStart(3, '0');
+  const render = () => {
+    tokenNo.innerHTML = [...pad(no)].map((d) => `<span>${d}</span>`).join('');
+    stations.forEach((s, i) => { if (i === stop) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current'); });
+    if (stop < 0) {
+      carriage.classList.remove('dropping');
+      carriage.classList.add('waiting');
+      phone.dataset.phase = 'tap';
+      phoneCta.textContent = 'Place order';
+      return;
+    }
+    if (carriage.classList.contains('waiting')) {
+      carriage.classList.remove('waiting');
+      carriage.classList.add('dropping');
+    } else {
+      carriage.classList.remove('dropping');
+    }
+    carriage.style.setProperty('--stop', stop);
+    token.className = 'token s-' + STATES[stop];
+    phone.dataset.phase = 'sent';
+    phoneCta.textContent = 'Token ' + pad(no) + ' · ' + LABELS[stop];
+    status.textContent = 'Token ' + pad(no) + ': ' + LABELS[stop];
+  };
+
+  const advance = () => {
+    if (stop >= 3) { no += 1; stop = -1; }
+    else stop += 1;
+    render();
+  };
+
+  const schedule = () => {
+    clearTimeout(timer);
+    if (paused) return;
+    timer = setTimeout(() => { if (!document.hidden) advance(); schedule(); }, stop < 0 ? 1100 : 2000);
+  };
+
+  const setPaused = (p) => {
+    paused = p;
+    pauseBtn.setAttribute('aria-pressed', String(p));
+    pauseLabel.textContent = p ? 'Play' : 'Pause';
+    schedule();
+  };
+
+  pauseBtn.addEventListener('click', () => setPaused(!paused));
+  document.getElementById('step').addEventListener('click', () => { setPaused(true); advance(); });
+  reduce.addEventListener('change', (e) => { if (e.matches) setPaused(true); });
+
+  // reduced motion: a still frame with the token already on the counter
+  if (reduce.matches) { stop = 0; render(); setPaused(true); }
+  else { render(); setPaused(false); }
+
+  /* contact form (prototype: validates, sends nothing) */
+  const form = document.getElementById('contact-form');
+  const formStatus = document.getElementById('form-status');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let first = null;
+    form.querySelectorAll('input, textarea').forEach((f) => {
+      const bad = !f.value.trim() || !f.checkValidity();
+      f.setAttribute('aria-invalid', String(bad));
+      if (bad && !first) first = f;
+    });
+    if (first) { formStatus.className = 'form-status'; formStatus.textContent = 'Check the highlighted fields.'; first.focus(); return; }
+    formStatus.className = 'form-status ok';
+    formStatus.textContent = 'Thanks. This is a design sample, so nothing was sent.';
+    form.reset();
+  });
+  form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true' && e.target.checkValidity() && e.target.value.trim()) e.target.setAttribute('aria-invalid', 'false'); });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
