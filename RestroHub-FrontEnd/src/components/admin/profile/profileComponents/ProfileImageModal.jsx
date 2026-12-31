@@ -47,16 +47,17 @@ const ProfileImageModal = ({ isOpen, onClose, currentImage, onSave }) => {
   };
 
   return (
-    <Dialog open={isOpen} onClose={onClose} className="relative z-50">
-      <div className="fixed inset-0 bg-black/30 backdrop-blur-sm" />
+    <Dialog open={isOpen} onClose={onClose} className="app-ui font-ui relative z-50 text-fg">
+      <div className="fixed inset-0 bg-scrim/60" />
       <div className="fixed inset-0 flex items-center justify-center p-4">
-        <Dialog.Panel className="w-full max-w-sm overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl">
+        <Dialog.Panel className="w-full max-w-sm overflow-hidden rounded-2xl border border-line bg-raised shadow-pop animate-fade-up">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-            <Dialog.Title className="text-lg font-bold text-gray-900">
-              Profile Photo
-            </Dialog.Title>
-            <button onClick={onClose} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100">
+          <div className="flex items-center justify-between border-b border-line px-5 py-4">
+            <Dialog.Title className="text-lg font-bold text-fg">Profile Photo</Dialog.Title>
+            <button
+              onClick={onClose}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-fg-3 hover:bg-surface-2"
+            >
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -64,12 +65,16 @@ const ProfileImageModal = ({ isOpen, onClose, currentImage, onSave }) => {
           {/* Body */}
           <div className="px-5 py-6 text-center">
             {/* Preview */}
-            <div className="mx-auto mb-5 h-32 w-32 overflow-hidden rounded-2xl border-4 border-gray-100 bg-gray-50">
+            <div className="mx-auto mb-5 h-32 w-32 overflow-hidden rounded-2xl border-4 border-line bg-surface">
               {preview || currentImage ? (
-                <img src={preview || currentImage} alt="Preview" className="h-full w-full object-cover" />
+                <img
+                  src={preview || currentImage}
+                  alt="Preview"
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
-                  <Camera className="h-10 w-10 text-gray-300" />
+                  <Camera className="h-10 w-10 text-fg-3/70" />
                 </div>
               )}
             </div>
@@ -86,37 +91,45 @@ const ProfileImageModal = ({ isOpen, onClose, currentImage, onSave }) => {
               onClick={() => fileRef.current?.click()}
               className="
                 inline-flex items-center gap-2 rounded-lg
-                border-2 border-dashed border-gray-200 px-6 py-3
-                text-sm font-medium text-gray-600
-                hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700
-                transition-all
+                border-2 border-dashed border-line px-6 py-3
+                text-sm font-medium text-fg-2
+                hover:border-accent-line hover:bg-accent-soft hover:text-accent-ink
+                transition-colors
               "
             >
               <Upload className="h-4 w-4" />
               Choose Photo
             </button>
-            <p className="mt-2 text-xs text-gray-400">JPG, PNG • Max 5MB</p>
+            <p className="mt-2 text-xs text-fg-3">JPG, PNG • Max 5MB</p>
           </div>
 
           {/* Footer */}
-          <div className="flex items-center gap-3 border-t border-gray-100 px-5 py-4">
+          <div className="flex items-center gap-3 border-t border-line px-5 py-4">
             {currentImage && (
-              <button onClick={handleRemove}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-100"
+              <button
+                onClick={handleRemove}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-danger-bg px-3 py-2 text-sm font-medium text-danger hover:bg-danger-line/40"
               >
                 <Trash2 className="h-4 w-4" /> Remove
               </button>
             )}
             <div className="flex-1" />
-            <button onClick={onClose}
-              className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            <button
+              onClick={onClose}
+              className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-fg-2 hover:bg-surface-2"
             >
               Cancel
             </button>
-            <button onClick={handleSave} disabled={!preview || uploading}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 border border-blue-200 hover:bg-blue-100 disabled:opacity-50"
+            <button
+              onClick={handleSave}
+              disabled={!preview || uploading}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-accent-soft px-4 py-2 text-sm font-medium text-accent-ink border border-accent-line hover:bg-accent-line/40 disabled:opacity-50"
             >
-              {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+              {uploading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )}
               Save
             </button>
           </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import FieldHint from '@components/common/FieldHint';
 import { Shield, Save, Loader2, Eye, EyeOff, AlertCircle, Check } from 'lucide-react';
 import profileService from '../../../../services/user/profileService';
 import toast from 'react-hot-toast';
@@ -6,37 +7,40 @@ import toast from 'react-hot-toast';
 // Defined at module level: declaring it inside SecurityCard remounted the input on every
 // keystroke, so it lost focus after each character.
 const inputClass = `
-  w-full rounded-lg border bg-white
-  pl-4 pr-12 py-2.5 text-sm text-gray-900 placeholder-gray-400
-  outline-none transition-all
-  focus:border-blue-300 focus:ring-2 focus:ring-blue-100
+  w-full rounded-lg border bg-raised
+  pl-4 pr-12 py-2.5 text-sm text-fg placeholder:text-fg-3
+  outline-none transition-colors
+  focus:border-accent-line focus:ring-2 focus:ring-accent/20
 `;
 
-const PasswordField = ({ label, value, field, show, setShow, error, onChange }) => (
+const PasswordField = ({ label, hint, value, field, show, setShow, error, onChange }) => (
   <div>
-    <label className="mb-1.5 block text-sm font-medium text-gray-800">{label}</label>
+    <label htmlFor={`pw-${field}`} className="mb-1.5 block text-sm font-medium text-fg">
+      {label} <FieldHint id={`hint-${field}`} label={label} text={hint} />
+    </label>
     <div className="relative">
       <input
+        id={`pw-${field}`}
         type={show ? 'text' : 'password'}
         value={value}
         onChange={(e) => onChange(field, e.target.value)}
-        className={`${inputClass} ${error ? 'border-red-300' : 'border-gray-200'}`}
+        className={`${inputClass} ${error ? 'border-danger-line' : 'border-line'}`}
         placeholder="••••••••"
         required
         aria-required="true"
         aria-invalid={error ? 'true' : 'false'}
-        aria-describedby={error ? `err-${field}` : undefined}
+        aria-describedby={[`hint-${field}`, error && `err-${field}`].filter(Boolean).join(' ')}
       />
       <button
         type="button"
         onClick={() => setShow(!show)}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-3 hover:text-fg-2 transition-colors"
       >
         {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
       </button>
     </div>
     {error && (
-      <p id={`err-${field}`} className="mt-1 flex items-center gap-1 text-xs text-red-600">
+      <p id={`err-${field}`} className="mt-1 flex items-center gap-1 text-xs text-danger">
         <AlertCircle className="h-3 w-3" /> {error}
       </p>
     )}
@@ -116,26 +120,26 @@ const SecurityCard = () => {
 
   const strength = getStrength(formData.newPassword);
   const strengthLabels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
-  const strengthColors = ['', 'bg-red-500', 'bg-yellow-500', 'bg-blue-500', 'bg-green-500'];
+  const strengthColors = ['', 'bg-danger', 'bg-warn', 'bg-accent', 'bg-ok'];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+    <div className="overflow-hidden rounded-2xl border border-line bg-raised">
       {/* Header */}
-      <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-4 sm:px-6">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50">
-          <Shield className="h-5 w-5 text-blue-600" />
+      <div className="flex items-center gap-3 border-b border-line px-4 py-4 sm:px-6">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft">
+          <Shield className="h-5 w-5 text-accent-ink" />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 sm:text-base">Change Password</h3>
-          <p className="text-xs text-gray-500">Update your password to keep your account secure</p>
+          <h3 className="text-sm font-semibold text-fg sm:text-base">Change Password</h3>
+          <p className="text-xs text-fg-3">Update your password to keep your account secure</p>
         </div>
       </div>
 
       {/* Success */}
       {success && (
-        <div className="mx-4 mt-4 flex items-center gap-2 rounded-lg bg-green-50 p-3 sm:mx-6">
-          <Check className="h-4 w-4 text-green-600" />
-          <span className="text-sm font-medium text-green-700">Password updated successfully!</span>
+        <div className="mx-4 mt-4 flex items-center gap-2 rounded-lg bg-ok-bg p-3 sm:mx-6">
+          <Check className="h-4 w-4 text-ok" />
+          <span className="text-sm font-medium text-ok">Password updated successfully!</span>
         </div>
       )}
 
@@ -144,6 +148,7 @@ const SecurityCard = () => {
         <div className="space-y-4 px-4 py-5 sm:px-6">
           <PasswordField
             label="Current Password"
+            hint="Needed to confirm it is you"
             value={formData.currentPassword}
             field="currentPassword"
             show={showCurrent}
@@ -154,6 +159,7 @@ const SecurityCard = () => {
 
           <PasswordField
             label="New Password"
+            hint="At least 8 characters. Uppercase letters, numbers and symbols raise the strength meter"
             value={formData.newPassword}
             field="newPassword"
             show={showNew}
@@ -170,12 +176,12 @@ const SecurityCard = () => {
                   <div
                     key={i}
                     className={`h-1.5 flex-1 rounded-full ${
-                      i <= strength ? strengthColors[strength] : 'bg-gray-200'
+                      i <= strength ? strengthColors[strength] : 'bg-surface-2'
                     }`}
                   />
                 ))}
               </div>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-fg-3">
                 Strength: {strengthLabels[strength] || 'Too short'}
               </p>
             </div>
@@ -183,6 +189,7 @@ const SecurityCard = () => {
 
           <PasswordField
             label="Confirm New Password"
+            hint="Type the new password again"
             value={formData.confirmPassword}
             field="confirmPassword"
             show={showConfirm}
@@ -192,8 +199,8 @@ const SecurityCard = () => {
           />
 
           {/* Info */}
-          <div className="rounded-lg border border-blue-100 bg-blue-50 p-3">
-            <p className="text-xs leading-relaxed text-blue-700">
+          <div className="rounded-lg border border-accent-line bg-accent-soft p-3">
+            <p className="text-xs leading-relaxed text-accent-ink">
               <strong>Requirements:</strong> Minimum 8 characters, with at least one uppercase
               letter, one number, and one special character.
             </p>
@@ -201,14 +208,14 @@ const SecurityCard = () => {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end border-t border-gray-100 px-4 py-4 sm:px-6">
+        <div className="flex items-center justify-end border-t border-line px-4 py-4 sm:px-6">
           <button
             type="submit"
             disabled={saving}
             className="
               inline-flex items-center gap-1.5 rounded-lg
-              bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700
-              border border-blue-200 hover:bg-blue-100
+              bg-accent-soft px-4 py-2 text-sm font-medium text-accent-ink
+              border border-accent-line hover:bg-accent-line/40
               transition-colors disabled:opacity-50
             "
           >

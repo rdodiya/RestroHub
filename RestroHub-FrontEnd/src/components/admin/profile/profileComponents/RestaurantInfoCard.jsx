@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import FieldHint from '@components/common/FieldHint';
 import { Building2, Save, Loader2, X, Globe, Instagram, Facebook } from 'lucide-react';
 import api from '../../../../services/common/api';
 import toast from 'react-hot-toast';
@@ -127,41 +128,39 @@ const RestaurantInfoCard = ({ profile, onSave }) => {
   };
 
   const inputClass = `
-    w-full rounded-lg border border-gray-200 bg-white
-    px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400
-    outline-none transition-all
-    focus:border-blue-300 focus:ring-2 focus:ring-blue-100
+    w-full rounded-lg border border-line bg-raised
+    px-4 py-2.5 text-sm text-fg placeholder:text-fg-3
+    outline-none transition-colors
+    focus:border-accent-line focus:ring-2 focus:ring-accent/20
   `;
 
-  const labelClass = 'mb-1.5 block text-sm font-medium text-gray-800';
+  const labelClass = 'mb-1.5 block text-sm font-medium text-fg';
 
   const InfoRow = ({ label, value, icon: Icon }) => (
     <div className="flex items-start gap-3">
       {Icon && (
         <div className="mt-0.5 flex h-5 w-5 items-center justify-center">
-          <Icon className="h-4 w-4 text-blue-500" />
+          <Icon className="h-4 w-4 text-accent" />
         </div>
       )}
       <div>
-        <p className="text-xs font-medium text-gray-500">{label}</p>
-        <p className="mt-0.5 text-sm text-gray-900">{value || '—'}</p>
+        <p className="text-xs font-medium text-fg-3">{label}</p>
+        <p className="mt-0.5 text-sm text-fg">{value || '—'}</p>
       </div>
     </div>
   );
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+    <div className="overflow-hidden rounded-2xl border border-line bg-raised">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-gray-100 px-4 py-4 sm:px-6">
+      <div className="flex items-center justify-between border-b border-line px-4 py-4 sm:px-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50">
-            <Building2 className="h-5 w-5 text-blue-600" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft">
+            <Building2 className="h-5 w-5 text-accent-ink" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 sm:text-base">
-              Restaurant Information
-            </h3>
-            <p className="text-xs text-gray-500">Your restaurant details and business info</p>
+            <h3 className="text-sm font-semibold text-fg sm:text-base">Restaurant Information</h3>
+            <p className="text-xs text-fg-3">Your restaurant details and business info</p>
           </div>
         </div>
 
@@ -170,8 +169,8 @@ const RestaurantInfoCard = ({ profile, onSave }) => {
             onClick={handleStartEdit}
             className="
               inline-flex items-center gap-1.5 rounded-lg
-              bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700
-              border border-blue-200 hover:bg-blue-100
+              bg-accent-soft px-3 py-1.5 text-xs font-medium text-accent-ink
+              border border-accent-line hover:bg-accent-line/40
               transition-colors sm:text-sm sm:px-4 sm:py-2
             "
           >
@@ -257,8 +256,17 @@ const RestaurantInfoCard = ({ profile, onSave }) => {
             {/* Legal */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className={labelClass}>GST Number</label>
+                <label htmlFor="rest-gst" className={labelClass}>
+                  GST Number{' '}
+                  <FieldHint
+                    id="hint-rest-gst"
+                    label="GST number"
+                    text="15-character GSTIN, for example 22AAAAA0000A1Z5"
+                  />
+                </label>
                 <input
+                  id="rest-gst"
+                  aria-describedby="hint-rest-gst"
                   type="text"
                   value={formData.gstNumber}
                   onChange={(e) => updateField('gstNumber', e.target.value)}
@@ -267,8 +275,17 @@ const RestaurantInfoCard = ({ profile, onSave }) => {
                 />
               </div>
               <div>
-                <label className={labelClass}>FSSAI License</label>
+                <label htmlFor="rest-fssai" className={labelClass}>
+                  FSSAI License{' '}
+                  <FieldHint
+                    id="hint-rest-fssai"
+                    label="FSSAI licence"
+                    text="14-digit FSSAI licence number"
+                  />
+                </label>
                 <input
+                  id="rest-fssai"
+                  aria-describedby="hint-rest-fssai"
                   type="text"
                   value={formData.fssaiNumber}
                   onChange={(e) => updateField('fssaiNumber', e.target.value)}
@@ -279,8 +296,8 @@ const RestaurantInfoCard = ({ profile, onSave }) => {
             </div>
 
             {/* Social */}
-            <div className="border-t border-gray-100 pt-4">
-              <p className="mb-3 text-sm font-medium text-gray-800">Social & Web</p>
+            <div className="border-t border-line pt-4">
+              <p className="mb-3 text-sm font-medium text-fg">Social & Web</p>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className={labelClass}>Website</label>
@@ -316,13 +333,13 @@ const RestaurantInfoCard = ({ profile, onSave }) => {
             </div>
 
             {/* Service Request Feature Toggle */}
-            <div className="border-t border-gray-100 pt-4">
-              <div className="flex items-center justify-between rounded-xl bg-gray-50 p-4 border border-gray-100">
+            <div className="border-t border-line pt-4">
+              <div className="flex items-center justify-between rounded-xl bg-surface p-4 border border-line">
                 <div className="space-y-0.5">
-                  <label className="text-sm font-semibold text-gray-800 flex items-center gap-1.5">
+                  <label className="text-sm font-semibold text-fg flex items-center gap-1.5">
                     🛎️ Customer Service Requests (FAB)
                   </label>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-fg-3">
                     Allow table customers to call waiter or request the bill directly from their
                     digital menu page.
                   </p>
@@ -334,12 +351,12 @@ const RestaurantInfoCard = ({ profile, onSave }) => {
                   }
                   className={`
                     relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none
-                    ${formData.serviceRequestEnabled ? 'bg-blue-600' : 'bg-gray-200'}
+                    ${formData.serviceRequestEnabled ? 'bg-accent' : 'bg-surface-2'}
                   `}
                 >
                   <span
                     className={`
-                      pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
+                      pointer-events-none inline-block h-5 w-5 transform rounded-full bg-raised shadow ring-0 transition duration-200 ease-in-out
                       ${formData.serviceRequestEnabled ? 'translate-x-5' : 'translate-x-0'}
                     `}
                   />
@@ -349,19 +366,19 @@ const RestaurantInfoCard = ({ profile, onSave }) => {
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end gap-3 border-t border-gray-100 px-4 py-4 sm:px-6">
+          <div className="flex items-center justify-end gap-3 border-t border-line px-4 py-4 sm:px-6">
             <button
               type="button"
               onClick={handleCancelEdit}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line px-4 py-2 text-sm font-medium text-fg-2 hover:bg-surface-2 disabled:opacity-50"
             >
               <X className="h-4 w-4" /> Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 border border-blue-200 hover:bg-blue-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-accent-soft px-4 py-2 text-sm font-medium text-accent-ink border border-accent-line hover:bg-accent-line/40 disabled:opacity-50"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               Save Changes
@@ -380,25 +397,25 @@ const RestaurantInfoCard = ({ profile, onSave }) => {
             <InfoRow label="GST" value={formData.gstNumber} />
             <InfoRow label="FSSAI" value={formData.fssaiNumber} />
           </div>
-          <div className="mt-5 border-t border-gray-100 pt-5">
+          <div className="mt-5 border-t border-line pt-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <InfoRow label="Website" value={formData.website} icon={Globe} />
               <InfoRow label="Instagram" value={formData.instagram} icon={Instagram} />
               <InfoRow label="Facebook" value={formData.facebook} icon={Facebook} />
             </div>
 
-            <div className="flex items-center justify-between gap-3 mt-5 p-4 bg-gray-50 rounded-2xl border border-gray-100">
+            <div className="flex items-center justify-between gap-3 mt-5 p-4 bg-surface rounded-2xl border border-line">
               <div className="flex items-start gap-3">
                 <div className="flex h-5 w-5 items-center justify-center mt-0.5">
-                  <span className="text-blue-500 text-lg">🛎️</span>
+                  <span className="text-accent text-lg">🛎️</span>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-gray-500">Service Requests (FAB)</p>
+                  <p className="text-xs font-semibold text-fg-3">Service Requests (FAB)</p>
                   <div className="mt-1.5 flex items-center gap-2">
                     <span
-                      className={`inline-flex h-2.5 w-2.5 rounded-full ${formData.serviceRequestEnabled ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`}
+                      className={`inline-flex h-2.5 w-2.5 rounded-full ${formData.serviceRequestEnabled ? 'bg-ok animate-pulse' : 'bg-danger'}`}
                     />
-                    <span className="text-sm font-medium text-gray-900">
+                    <span className="text-sm font-medium text-fg">
                       {formData.serviceRequestEnabled
                         ? 'Enabled (Customers can Call Waiter / Request Bill)'
                         : 'Disabled'}
@@ -411,13 +428,13 @@ const RestaurantInfoCard = ({ profile, onSave }) => {
                 disabled={true}
                 className={`
                   relative inline-flex h-6 w-11 shrink-0 cursor-not-allowed opacity-60 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none
-                  ${formData.serviceRequestEnabled ? 'bg-blue-600' : 'bg-gray-200'}
+                  ${formData.serviceRequestEnabled ? 'bg-accent' : 'bg-surface-2'}
                 `}
                 title="Please click 'Edit' above to enable/disable service requests"
               >
                 <span
                   className={`
-                    pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
+                    pointer-events-none inline-block h-5 w-5 transform rounded-full bg-raised shadow ring-0 transition duration-200 ease-in-out
                     ${formData.serviceRequestEnabled ? 'translate-x-5' : 'translate-x-0'}
                   `}
                 />
