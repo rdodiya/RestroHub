@@ -42,20 +42,24 @@ const TableQRModal = ({ isOpen, onClose, table, branchId, restaurantSlug = '1' }
 
         const ctx = canvas.getContext('2d');
         // Fill white background
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = '#ffffff'; // theme-allow: qr-color
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         // Header Table label
-        ctx.fillStyle = '#111827';
+        ctx.fillStyle = '#111827'; // theme-allow: qr-color
         ctx.font = 'bold 36px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(isCounter ? 'Counter / Takeaway' : `Table ${table.number}`, canvas.width / 2, 50);
+        ctx.fillText(
+          isCounter ? 'Counter / Takeaway' : `Table ${table.number}`,
+          canvas.width / 2,
+          50
+        );
 
         // Draw QR code
         ctx.drawImage(img, padding, 70, size, size);
 
         // Subtitle
-        ctx.fillStyle = '#6b7280';
+        ctx.fillStyle = '#6b7280'; // theme-allow: qr-color
         ctx.font = '22px sans-serif';
         ctx.fillText('Scan to view menu & place order', canvas.width / 2, size + 100);
 
@@ -89,25 +93,25 @@ const TableQRModal = ({ isOpen, onClose, table, branchId, restaurantSlug = '1' }
   };
 
   return (
-    <Dialog open={isOpen} onClose={onClose} className="relative z-50">
-      <div className="fixed inset-0 bg-black/30 backdrop-blur-sm" />
+    <Dialog open={isOpen} onClose={onClose} className="app-ui font-ui relative z-50 text-fg">
+      <div className="fixed inset-0 bg-scrim/60" />
       <div className="fixed inset-0 flex items-center justify-center p-4">
         <Dialog.Panel
           className="
             w-full max-w-sm overflow-hidden rounded-2xl
-            border border-gray-200 bg-white shadow-xl
+            border border-line bg-raised shadow-pop animate-fade-up
           "
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-            <Dialog.Title className="text-lg font-bold text-gray-900">
+          <div className="flex items-center justify-between border-b border-line px-5 py-4">
+            <Dialog.Title className="text-lg font-bold text-fg">
               {isCounter ? 'Counter - QR Code' : `Table ${table.number} - QR Code`}
             </Dialog.Title>
             <button
               onClick={onClose}
               className="
                 inline-flex h-8 w-8 items-center justify-center
-                rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600
+                rounded-lg text-fg-3 hover:bg-surface-2 hover:text-fg-2 btn-press
               "
             >
               <X className="h-5 w-5" />
@@ -116,40 +120,34 @@ const TableQRModal = ({ isOpen, onClose, table, branchId, restaurantSlug = '1' }
 
           {/* Body */}
           <div className="px-5 py-6 text-center sm:px-6 sm:py-8">
-            <div
-              className="
-                mx-auto inline-flex items-center justify-center
-                rounded-2xl border border-gray-200 bg-gray-50 p-5
-                shadow-sm sm:p-6
-              "
-            >
+            {/* QR stays dark-on-white in both themes so it scans; the white frame is its quiet zone */}
+            {/* theme-allow: qr-color */}
+            <div className="mx-auto inline-flex items-center justify-center rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
               <QRCode id="qr-code-svg" value={qrUrl} size={180} level="H" />
             </div>
 
-            <p className="mt-4 text-sm font-medium text-gray-700">
-              Scan to view menu & place order
-            </p>
+            <p className="mt-4 text-sm font-medium text-fg-2">Scan to view menu & place order</p>
 
             {/* URL Preview */}
             <div
               className="
                 mt-3 flex items-center justify-center gap-1.5
-                rounded-lg bg-gray-50 px-3 py-2
+                rounded-lg bg-surface px-3 py-2
               "
             >
-              <ExternalLink className="h-3 w-3 shrink-0 text-gray-400" />
-              <p className="truncate text-xs text-gray-500">{qrUrl}</p>
+              <ExternalLink className="h-3 w-3 shrink-0 text-fg-3" />
+              <p className="truncate text-xs text-fg-3">{qrUrl}</p>
             </div>
           </div>
 
           {/* Footer */}
-          <div className="flex items-center gap-3 border-t border-gray-100 px-5 py-4">
+          <div className="flex items-center gap-3 border-t border-line px-5 py-4">
             <button
               onClick={onClose}
               className="
-                flex-1 rounded-lg border border-gray-200 px-4 py-2.5
-                text-sm font-medium text-gray-700
-                hover:bg-gray-50 transition-colors
+                flex-1 rounded-lg border border-line px-4 py-2.5
+                text-sm font-medium text-fg-2
+                hover:bg-surface-2 btn-press
               "
             >
               Close
@@ -159,10 +157,10 @@ const TableQRModal = ({ isOpen, onClose, table, branchId, restaurantSlug = '1' }
               disabled={downloading}
               className="
                 flex-1 inline-flex items-center justify-center gap-2
-                rounded-lg bg-blue-50 px-4 py-2.5
-                text-sm font-medium text-blue-700
-                border border-blue-200
-                hover:bg-blue-100 transition-colors
+                rounded-lg bg-accent-soft px-4 py-2.5
+                text-sm font-medium text-accent-ink
+                border border-accent-line
+                hover:bg-accent-line/40 btn-press
                 disabled:opacity-50
               "
             >
