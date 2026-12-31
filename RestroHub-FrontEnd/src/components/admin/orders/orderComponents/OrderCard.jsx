@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   Clock,
   UserCheck,
@@ -51,65 +51,65 @@ const formatAmount = (value) => {
 
 const statusConfig = {
   PENDING: {
-    bg: 'bg-yellow-50',
-    text: 'text-yellow-700',
-    border: 'border-yellow-200',
+    bg: 'bg-st-pending-bg',
+    text: 'text-st-pending',
+    border: 'border-st-pending/30',
     icon: Clock,
     label: 'Pending',
   },
 
   CONFIRMED: {
-    bg: 'bg-indigo-50',
-    text: 'text-indigo-700',
-    border: 'border-indigo-200',
+    bg: 'bg-st-confirmed-bg',
+    text: 'text-st-confirmed',
+    border: 'border-st-confirmed/30',
     icon: UserCheck,
     label: 'Confirmed',
   },
 
   PREPARING: {
-    bg: 'bg-blue-50',
-    text: 'text-blue-700',
-    border: 'border-blue-200',
+    bg: 'bg-st-preparing-bg',
+    text: 'text-st-preparing',
+    border: 'border-st-preparing/30',
     icon: ChefHat,
     label: 'Preparing',
   },
 
   READY: {
-    bg: 'bg-green-50',
-    text: 'text-green-700',
-    border: 'border-green-200',
+    bg: 'bg-st-ready-bg',
+    text: 'text-st-ready',
+    border: 'border-st-ready/30',
     icon: CheckCircle2,
     label: 'Ready',
   },
 
   SERVED: {
-    bg: 'bg-teal-50',
-    text: 'text-teal-700',
-    border: 'border-teal-200',
+    bg: 'bg-st-served-bg',
+    text: 'text-st-served',
+    border: 'border-st-served/30',
     icon: UtensilsCrossed,
     label: 'Served',
   },
 
   BILLED: {
-    bg: 'bg-purple-50',
-    text: 'text-purple-700',
-    border: 'border-purple-200',
+    bg: 'bg-st-billed-bg',
+    text: 'text-st-billed',
+    border: 'border-st-billed/30',
     icon: Receipt,
     label: 'Billed',
   },
 
   COMPLETED: {
-    bg: 'bg-gray-50',
-    text: 'text-gray-600',
-    border: 'border-gray-200',
+    bg: 'bg-st-completed-bg',
+    text: 'text-st-completed',
+    border: 'border-st-completed/30',
     icon: CreditCard,
     label: 'Completed',
   },
 
   CANCELLED: {
-    bg: 'bg-red-50',
-    text: 'text-red-700',
-    border: 'border-red-200',
+    bg: 'bg-st-cancelled-bg',
+    text: 'text-st-cancelled',
+    border: 'border-st-cancelled/30',
     icon: XCircle,
     label: 'Cancelled',
   },
@@ -124,50 +124,50 @@ const actionConfig = {
     label: 'Start Preparing',
     next: 'PREPARING',
     icon: ChefHat,
-    bg: 'bg-blue-50',
-    text: 'text-blue-700',
-    hoverBg: 'hover:bg-blue-100',
-    border: 'border border-blue-200',
+    bg: 'bg-accent-soft',
+    text: 'text-accent-ink',
+    hoverBg: 'hover:border-accent',
+    border: 'border border-accent-line',
   },
 
   CONFIRMED: {
     label: 'Start Preparing',
     next: 'PREPARING',
     icon: ChefHat,
-    bg: 'bg-blue-50',
-    text: 'text-blue-700',
-    hoverBg: 'hover:bg-blue-100',
-    border: 'border border-blue-200',
+    bg: 'bg-accent-soft',
+    text: 'text-accent-ink',
+    hoverBg: 'hover:border-accent',
+    border: 'border border-accent-line',
   },
 
   PREPARING: {
     label: 'Mark Ready',
     next: 'READY',
     icon: CheckCircle2,
-    bg: 'bg-green-50',
-    text: 'text-green-700',
-    hoverBg: 'hover:bg-green-100',
-    border: 'border border-green-200',
+    bg: 'bg-ok-bg',
+    text: 'text-ok',
+    hoverBg: 'hover:border-ok',
+    border: 'border border-ok/30',
   },
 
   READY: {
     label: 'Generate Bill',
     next: 'BILLED',
     icon: Receipt,
-    bg: 'bg-purple-50',
-    text: 'text-purple-700',
-    hoverBg: 'hover:bg-purple-100',
-    border: 'border border-purple-200',
+    bg: 'bg-st-billed-bg',
+    text: 'text-st-billed',
+    hoverBg: 'hover:border-st-billed',
+    border: 'border border-st-billed/30',
   },
 
   BILLED: {
     label: 'Complete Order',
     next: 'COMPLETED',
     icon: CreditCard,
-    bg: 'bg-gray-50',
-    text: 'text-gray-700',
-    hoverBg: 'hover:bg-gray-100',
-    border: 'border border-gray-200',
+    bg: 'bg-surface',
+    text: 'text-fg-2',
+    hoverBg: 'hover:bg-surface-2 hover:border-line-strong',
+    border: 'border border-line',
   },
 };
 
@@ -181,9 +181,9 @@ const OrderCard = ({ order, onStatusUpdate, compact = false }) => {
   const currentStatus = order?.status?.toUpperCase() || 'PENDING';
 
   const status = statusConfig[currentStatus] || {
-    bg: 'bg-gray-50',
-    text: 'text-gray-600',
-    border: 'border-gray-200',
+    bg: 'bg-surface',
+    text: 'text-fg-2',
+    border: 'border-line',
     icon: Clock,
     label: order?.status || 'Unknown',
   };
@@ -206,26 +206,17 @@ const OrderCard = ({ order, onStatusUpdate, compact = false }) => {
 
       const backendStatus = action.next.toUpperCase();
 
-      await api.patch(
-        `/secure/api/v1/orders/${order.orderId}/status`,
-        {
-          status: backendStatus,
-        }
-      );
+      await api.patch(`/secure/api/v1/orders/${order.orderId}/status`, {
+        status: backendStatus,
+      });
 
       if (onStatusUpdate) {
         onStatusUpdate(order.orderId, backendStatus);
       }
     } catch (err) {
-      console.error(
-        'Failed to update order status:',
-        err.response?.data || err
-      );
+      console.error('Failed to update order status:', err.response?.data || err);
 
-      toast.error(
-        err.response?.data?.message ||
-          'Failed to update order status'
-      );
+      toast.error(err.response?.data?.message || 'Failed to update order status');
     } finally {
       setUpdating(false);
     }
@@ -233,9 +224,7 @@ const OrderCard = ({ order, onStatusUpdate, compact = false }) => {
 
   const handleCancel = async () => {
     if (!order?.orderId) return;
-    const isConfirmed = window.confirm(
-      `Are you sure you want to cancel Order #${order.orderId}?`,
-    );
+    const isConfirmed = window.confirm(`Are you sure you want to cancel Order #${order.orderId}?`);
     if (!isConfirmed) return;
 
     try {
@@ -258,25 +247,23 @@ const OrderCard = ({ order, onStatusUpdate, compact = false }) => {
   // ------------------------------------
 
   return (
-    <div className={`bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-100 transition-all ${compact ? 'p-3.5' : 'p-5'}`}>
-
+    <div
+      className={`bg-raised rounded-2xl shadow-sm border border-line hover:border-line-strong transition-colors ${compact ? 'p-3.5' : 'p-5'}`}
+    >
       {/* Header */}
       <div className={`flex items-start justify-between ${compact ? 'mb-2.5' : 'mb-4'}`}>
-
         <div className="flex items-center gap-2.5">
-
           {/* Order ID */}
-          <div className={`${compact ? 'w-9 h-9 text-xs' : 'w-12 h-12 text-sm'} bg-blue-50 rounded-xl flex items-center justify-center border border-blue-100 shrink-0`}>
-            <span className="font-bold text-blue-700">
-              #{order?.orderId}
-            </span>
+          <div
+            className={`${compact ? 'w-9 h-9 text-xs' : 'w-12 h-12 text-sm'} bg-accent-soft rounded-xl flex items-center justify-center border border-accent-line shrink-0`}
+          >
+            <span className="font-bold text-accent-ink">#{order?.orderId}</span>
           </div>
 
           <div>
             <div className="flex items-center gap-1.5 flex-wrap">
-
               {/* Table */}
-              <span className={`font-semibold text-gray-900 ${compact ? 'text-sm' : ''}`}>
+              <span className={`font-semibold text-fg ${compact ? 'text-sm' : ''}`}>
                 Table {order?.tableNumber || order?.table || '—'}
               </span>
 
@@ -287,91 +274,71 @@ const OrderCard = ({ order, onStatusUpdate, compact = false }) => {
                 <StatusIcon className="w-3 h-3" />
                 {status.label}
               </span>
-
             </div>
 
-            <p className="text-xs text-gray-500 mt-0.5">
-              {formatTime(order?.createdAt)}
-            </p>
+            <p className="text-xs text-fg-3 mt-0.5">{formatTime(order?.createdAt)}</p>
           </div>
-
         </div>
 
         {/* More Button */}
         <button
           type="button"
-          className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors text-gray-400 hover:text-gray-600"
+          className="p-1.5 hover:bg-surface-2 rounded-lg transition-colors text-fg-3 hover:text-fg-2"
         >
           <MoreVertical className="w-4 h-4" />
         </button>
-
       </div>
 
       {/* Customer Information */}
-      <div className={`flex items-center gap-2.5 bg-gray-50 rounded-xl border border-gray-100 ${compact ? 'p-2 mb-2.5' : 'p-3 mb-4'}`}>
-
-        <div className={`${compact ? 'w-7 h-7 text-xs' : 'w-8 h-8 text-sm'} bg-blue-50 rounded-full flex items-center justify-center border border-blue-100 shrink-0`}>
-          <span className="font-semibold text-blue-700">
-            {(order?.customerName || 'C')
-              .charAt(0)
-              .toUpperCase()}
+      <div
+        className={`flex items-center gap-2.5 bg-surface rounded-xl border border-line ${compact ? 'p-2 mb-2.5' : 'p-3 mb-4'}`}
+      >
+        <div
+          className={`${compact ? 'w-7 h-7 text-xs' : 'w-8 h-8 text-sm'} bg-accent-soft rounded-full flex items-center justify-center border border-accent-line shrink-0`}
+        >
+          <span className="font-semibold text-accent-ink">
+            {(order?.customerName || 'C').charAt(0).toUpperCase()}
           </span>
         </div>
 
         <div className="flex-1 min-w-0">
-
-          <p className="text-xs font-semibold text-gray-900 truncate">
+          <p className="text-xs font-semibold text-fg truncate">
             {order?.customerName || 'Walk-in'}
           </p>
 
-          <div className="flex items-center gap-1 text-[11px] text-gray-500 truncate">
+          <div className="flex items-center gap-1 text-[11px] text-fg-3 truncate">
             <Phone className="w-3 h-3 shrink-0" />
 
-            <span className="truncate">
-              {order?.customerPhone || '—'}
-            </span>
+            <span className="truncate">{order?.customerPhone || '—'}</span>
           </div>
-
         </div>
-
       </div>
 
       {/* Order Items */}
       <div className={`space-y-1.5 ${compact ? 'mb-3' : 'mb-4'}`}>
-
         <div className={compact ? 'max-h-24 overflow-y-auto space-y-1 pr-1' : 'space-y-2'}>
           {(order?.items || []).map((item, index) => (
-            <div
-              key={item?.foodId || index}
-              className="flex justify-between items-center text-xs"
-            >
-
-              <span className="text-gray-600 truncate pr-2">
-                <span className="font-medium text-gray-800">{item?.quantity || 0}x</span>{' '}
+            <div key={item?.foodId || index} className="flex justify-between items-center text-xs">
+              <span className="text-fg-2 truncate pr-2">
+                <span className="font-medium text-fg">{item?.quantity || 0}x</span>{' '}
                 {item?.foodName || 'Unknown Item'}
               </span>
 
-              <span className="text-gray-800 font-medium whitespace-nowrap">
+              <span className="text-fg font-medium whitespace-nowrap">
                 {formatAmount(item?.subtotal)}
               </span>
-
             </div>
           ))}
         </div>
 
         {/* Total */}
-        <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+        <div className="flex justify-between items-center pt-2 border-t border-line">
+          <span className="font-semibold text-fg-2 text-xs">Total</span>
 
-          <span className="font-semibold text-gray-700 text-xs">
-            Total
-          </span>
-
-          <span className={`font-bold text-gray-900 ${compact ? 'text-base' : 'text-lg'}`}>
+          <span className={`font-bold text-fg ${compact ? 'text-base' : 'text-lg'}`}>
             {formatAmount(order?.totalAmount ?? order?.amount)}
           </span>
-
         </div>
-
       </div>
 
       {/* Action Button */}
@@ -381,26 +348,22 @@ const OrderCard = ({ order, onStatusUpdate, compact = false }) => {
             type="button"
             onClick={handleAction}
             disabled={updating}
-            className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl transition-all font-semibold disabled:opacity-50 ${compact ? 'px-2.5 py-2 text-xs' : 'px-4 py-2.5 text-sm'} ${action.bg} ${action.text} ${action.hoverBg} ${action.border}`}
+            className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl transition-colors font-semibold disabled:opacity-50 ${compact ? 'px-2.5 py-2 text-xs' : 'px-4 py-2.5 text-sm'} ${action.bg} ${action.text} ${action.hoverBg} ${action.border}`}
           >
-
             {updating ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
               <action.icon className="w-3.5 h-3.5" />
             )}
 
-            {updating
-              ? 'Updating...'
-              : action.label}
-
+            {updating ? 'Updating...' : action.label}
           </button>
           {currentStatus === 'PENDING' && (
             <button
               type="button"
               onClick={handleCancel}
               disabled={updating}
-              className={`flex items-center justify-center gap-1 rounded-xl transition-all font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 disabled:opacity-50 ${compact ? 'px-2 py-2 text-xs' : 'px-3 py-2.5 text-sm'}`}
+              className={`flex items-center justify-center gap-1 rounded-xl transition-colors font-semibold text-danger bg-danger-bg hover:bg-danger-bg border border-danger-line disabled:opacity-50 ${compact ? 'px-2 py-2 text-xs' : 'px-3 py-2.5 text-sm'}`}
             >
               <X className="w-3.5 h-3.5" />
               Cancel
@@ -408,7 +371,6 @@ const OrderCard = ({ order, onStatusUpdate, compact = false }) => {
           )}
         </div>
       )}
-
     </div>
   );
 };

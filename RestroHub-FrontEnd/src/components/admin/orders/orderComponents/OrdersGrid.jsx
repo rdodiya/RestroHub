@@ -6,41 +6,41 @@ import AdminSkeleton from '../../AdminSkeleton';
 import toast from 'react-hot-toast';
 
 const OrderCardSkeleton = () => (
-  <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 animate-pulse">
+  <div className="bg-raised rounded-2xl p-5 shadow-sm border border-line animate-pulse">
     <div className="flex items-start justify-between mb-4">
       <div className="flex items-center gap-3">
-        <div className="w-12 h-12 bg-gray-100 rounded-xl" />
+        <div className="w-12 h-12 bg-surface-2 rounded-xl" />
         <div>
-          <div className="w-28 h-5 bg-gray-100 rounded mb-1" />
-          <div className="w-20 h-3 bg-gray-100 rounded" />
+          <div className="w-28 h-5 bg-surface-2 rounded mb-1" />
+          <div className="w-20 h-3 bg-surface-2 rounded" />
         </div>
       </div>
-      <div className="w-8 h-8 bg-gray-100 rounded-lg" />
+      <div className="w-8 h-8 bg-surface-2 rounded-lg" />
     </div>
-    <div className="p-3 bg-gray-50 rounded-xl mb-4">
+    <div className="p-3 bg-surface rounded-xl mb-4">
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 bg-gray-100 rounded-full" />
+        <div className="w-8 h-8 bg-surface-2 rounded-full" />
         <div>
-          <div className="w-24 h-4 bg-gray-100 rounded mb-1" />
-          <div className="w-20 h-3 bg-gray-100 rounded" />
+          <div className="w-24 h-4 bg-surface-2 rounded mb-1" />
+          <div className="w-20 h-3 bg-surface-2 rounded" />
         </div>
       </div>
     </div>
     <div className="space-y-2 mb-4">
       <div className="flex justify-between">
-        <div className="w-32 h-4 bg-gray-100 rounded" />
-        <div className="w-12 h-4 bg-gray-100 rounded" />
+        <div className="w-32 h-4 bg-surface-2 rounded" />
+        <div className="w-12 h-4 bg-surface-2 rounded" />
       </div>
       <div className="flex justify-between">
-        <div className="w-24 h-4 bg-gray-100 rounded" />
-        <div className="w-12 h-4 bg-gray-100 rounded" />
+        <div className="w-24 h-4 bg-surface-2 rounded" />
+        <div className="w-12 h-4 bg-surface-2 rounded" />
       </div>
       <div className="flex justify-between pt-2 border-t">
-        <div className="w-16 h-5 bg-gray-100 rounded" />
-        <div className="w-16 h-6 bg-gray-100 rounded" />
+        <div className="w-16 h-5 bg-surface-2 rounded" />
+        <div className="w-16 h-6 bg-surface-2 rounded" />
       </div>
     </div>
-    <div className="w-full h-10 bg-gray-100 rounded-xl" />
+    <div className="w-full h-10 bg-surface-2 rounded-xl" />
   </div>
 );
 
@@ -140,12 +140,12 @@ const OrdersGrid = ({
 
   if (error && orders.length === 0) {
     return (
-      <div className="bg-white rounded-2xl p-12 border border-gray-100 text-center">
-        <AlertCircle className="w-16 h-16 text-red-300 mx-auto mb-4" />
-        <p className="text-red-600 font-medium mb-2">{error}</p>
+      <div className="bg-raised rounded-2xl p-12 border border-line text-center">
+        <AlertCircle className="w-16 h-16 text-danger/50 mx-auto mb-4" />
+        <p className="text-danger font-medium mb-2">{error}</p>
         <button
           onClick={fetchBranchIdAndOrders}
-          className="flex items-center gap-2 mx-auto px-4 py-2 text-sm text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors font-medium"
+          className="flex items-center gap-2 mx-auto px-4 py-2 text-sm text-accent-ink bg-accent-soft hover:bg-accent-line/40 rounded-xl transition-colors font-medium"
         >
           <RefreshCw className="w-4 h-4" />
           Try Again
@@ -156,10 +156,10 @@ const OrdersGrid = ({
 
   if (filteredOrders.length === 0) {
     return (
-      <div className="bg-white rounded-2xl p-12 border border-gray-100 text-center">
-        <ClipboardList className="w-16 h-16 text-blue-200 mx-auto mb-4" />
-        <p className="text-gray-700 font-medium mb-1">No orders found</p>
-        <p className="text-gray-500 text-sm">
+      <div className="bg-raised rounded-2xl p-12 border border-line text-center">
+        <ClipboardList className="w-16 h-16 text-accent/40 mx-auto mb-4" />
+        <p className="text-fg-2 font-medium mb-1">No orders found</p>
+        <p className="text-fg-3 text-sm">
           {searchQuery
             ? `No results for "${searchQuery}"`
             : activeFilter !== 'all'
@@ -174,7 +174,7 @@ const OrdersGrid = ({
     <div>
       {/* Refresh indicator */}
       {refreshing && (
-        <div className="flex items-center gap-2 mb-4 text-sm text-blue-600">
+        <div className="flex items-center gap-2 mb-4 text-sm text-accent-ink">
           <RefreshCw className="w-4 h-4 animate-spin" />
           <span>Refreshing orders...</span>
         </div>
@@ -189,7 +189,7 @@ const OrdersGrid = ({
 
       {/* Results Count */}
       <div className="mt-4 text-center">
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-fg-3">
           Showing {filteredOrders.length} of {orders.length} orders
         </p>
       </div>
