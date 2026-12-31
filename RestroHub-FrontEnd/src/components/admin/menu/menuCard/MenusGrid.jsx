@@ -42,83 +42,16 @@ import toast from 'react-hot-toast';
 // ============================================
 // CONSTANTS
 // ============================================
-const cardGradients = [
-  'from-blue-500 via-blue-600 to-indigo-600',
-  'from-violet-500 via-purple-600 to-indigo-600',
-  'from-emerald-500 via-green-600 to-teal-600',
-  'from-orange-500 via-amber-600 to-yellow-600',
-  'from-pink-500 via-rose-600 to-red-600',
-  'from-cyan-500 via-teal-600 to-emerald-600',
-  'from-fuchsia-500 via-purple-600 to-violet-600',
-  'from-sky-500 via-blue-600 to-cyan-600',
-];
-
-const getCardGradient = (id) => cardGradients[(id || 0) % cardGradients.length];
+// One accent for every menu (was eight hue gradients); kept as a function so call sites stay as they are.
+const getCardGradient = () => 'bg-accent';
 
 const categoryStyleSets = [
   {
-    bg: 'bg-blue-50',
-    text: 'text-blue-700',
-    border: 'border-blue-200',
-    dot: 'bg-blue-500',
-    light: 'bg-blue-100',
-    accent: 'from-blue-500 to-blue-600',
-  },
-  {
-    bg: 'bg-purple-50',
-    text: 'text-purple-700',
-    border: 'border-purple-200',
-    dot: 'bg-purple-500',
-    light: 'bg-purple-100',
-    accent: 'from-purple-500 to-purple-600',
-  },
-  {
-    bg: 'bg-emerald-50',
-    text: 'text-emerald-700',
-    border: 'border-emerald-200',
-    dot: 'bg-emerald-500',
-    light: 'bg-emerald-100',
-    accent: 'from-emerald-500 to-emerald-600',
-  },
-  {
-    bg: 'bg-orange-50',
-    text: 'text-orange-700',
-    border: 'border-orange-200',
-    dot: 'bg-orange-500',
-    light: 'bg-orange-100',
-    accent: 'from-orange-500 to-orange-600',
-  },
-  {
-    bg: 'bg-pink-50',
-    text: 'text-pink-700',
-    border: 'border-pink-200',
-    dot: 'bg-pink-500',
-    light: 'bg-pink-100',
-    accent: 'from-pink-500 to-pink-600',
-  },
-  {
-    bg: 'bg-teal-50',
-    text: 'text-teal-700',
-    border: 'border-teal-200',
-    dot: 'bg-teal-500',
-    light: 'bg-teal-100',
-    accent: 'from-teal-500 to-teal-600',
-  },
-  {
-    bg: 'bg-amber-50',
-    text: 'text-amber-700',
-    border: 'border-amber-200',
-    dot: 'bg-amber-500',
-    light: 'bg-amber-100',
-    accent: 'from-amber-500 to-amber-600',
-  },
-  {
-    bg: 'bg-indigo-50',
-    text: 'text-indigo-700',
-    border: 'border-indigo-200',
-    dot: 'bg-indigo-500',
-    light: 'bg-indigo-100',
-    accent: 'from-indigo-500 to-indigo-600',
+    bg: 'bg-accent-soft',
+    text: 'text-accent-ink',
+    border: 'border-accent-line',
+    dot: 'bg-accent',
+    light: 'bg-raised',
   },
 ];
 
@@ -131,11 +64,11 @@ const VegIndicator = ({ isVeg }) => (
   <div
     className={`
       w-5 h-5 border-2 rounded-sm flex items-center justify-center shrink-0
-      ${isVeg ? 'border-green-600' : 'border-red-600'}
+      ${isVeg ? 'border-veg' : 'border-nonveg'}
     `}
     title={isVeg ? 'Vegetarian' : 'Non-Vegetarian'}
   >
-    <div className={`w-2 h-2 rounded-full ${isVeg ? 'bg-green-600' : 'bg-red-600'}`} />
+    <div className={`w-2 h-2 rounded-full ${isVeg ? 'bg-veg' : 'bg-nonveg'}`} />
   </div>
 );
 
@@ -149,21 +82,20 @@ const FoodItemRow = ({ food, isLast }) => {
     <div
       className={`
         flex items-start gap-3 sm:gap-4 py-4 group/food
-        ${!isLast ? 'border-b border-dashed border-gray-200' : ''}
-        hover:bg-gray-50/50 -mx-3 px-3 rounded-lg transition-colors
+        ${!isLast ? 'border-b border-dashed border-line' : ''}
+        hover:bg-surface-2/60 -mx-3 px-3 rounded-lg transition-colors
       `}
     >
       {/* Food Image or Placeholder */}
       <div
         className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0
-                      bg-gray-100 border border-gray-200"
+                      bg-surface-2 border border-line"
       >
         {food.imageUrl ? (
           <img
             src={food.imageUrl}
             alt={food.name}
-            className="w-full h-full object-cover group-hover/food:scale-105
-                       transition-transform duration-300"
+            className="w-full h-full object-cover"
             onError={(e) => {
               e.target.style.display = 'none';
               e.target.nextSibling.style.display = 'flex';
@@ -171,10 +103,10 @@ const FoodItemRow = ({ food, isLast }) => {
           />
         ) : null}
         <div
-          className={`w-full h-full items-center justify-center bg-gray-50
+          className={`w-full h-full items-center justify-center bg-surface
                       ${food.imageUrl ? 'hidden' : 'flex'}`}
         >
-          <Coffee className="w-6 h-6 text-gray-300" />
+          <Coffee className="w-6 h-6 text-fg-3/70" />
         </div>
       </div>
 
@@ -184,12 +116,10 @@ const FoodItemRow = ({ food, isLast }) => {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1">
               <VegIndicator isVeg={food.isVeg} />
-              <h4 className="font-semibold text-gray-800 text-sm sm:text-base truncate">
-                {food.name}
-              </h4>
+              <h4 className="font-semibold text-fg text-sm sm:text-base truncate">{food.name}</h4>
               {!food.isAvailable && (
                 <span
-                  className="px-2 py-0.5 bg-red-100 text-red-600 text-[10px] font-bold
+                  className="px-2 py-0.5 bg-danger-bg text-danger text-[10px] font-bold
                                  rounded-full uppercase tracking-wider shrink-0"
                 >
                   Unavailable
@@ -198,7 +128,7 @@ const FoodItemRow = ({ food, isLast }) => {
             </div>
 
             {food.description && (
-              <p className="text-xs sm:text-sm text-gray-400 line-clamp-2 leading-relaxed mb-1.5">
+              <p className="text-xs sm:text-sm text-fg-3 line-clamp-2 leading-relaxed mb-1.5">
                 {food.description}
               </p>
             )}
@@ -206,19 +136,19 @@ const FoodItemRow = ({ food, isLast }) => {
             {/* Meta Tags */}
             <div className="flex flex-wrap items-center gap-2">
               {food.preparationTime && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-gray-400 font-medium">
+                <span className="inline-flex items-center gap-1 text-[11px] text-fg-3 font-medium">
                   <Clock className="w-3 h-3" />
                   {food.preparationTime} min
                 </span>
               )}
               {food.servingSize && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-gray-400 font-medium">
+                <span className="inline-flex items-center gap-1 text-[11px] text-fg-3 font-medium">
                   <UtensilsCrossed className="w-3 h-3" />
                   {food.servingSize}
                 </span>
               )}
               {food.foodType && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-gray-400 font-medium">
+                <span className="inline-flex items-center gap-1 text-[11px] text-fg-3 font-medium">
                   <Flame className="w-3 h-3" />
                   {food.foodType}
                 </span>
@@ -231,22 +161,16 @@ const FoodItemRow = ({ food, isLast }) => {
             {hasDiscount ? (
               <>
                 <div className="flex items-center gap-1 justify-end mb-0.5">
-                  <BadgePercent className="w-3.5 h-3.5 text-green-500" />
-                  <span className="text-xs text-green-600 font-bold">OFFER</span>
+                  <BadgePercent className="w-3.5 h-3.5 text-ok" />
+                  <span className="text-xs text-ok font-bold">OFFER</span>
                 </div>
-                <p className="text-sm text-gray-400 line-through">
-                  ₹{Number(food.price).toFixed(0)}
-                </p>
-                <p className="text-lg font-bold text-green-600">
+                <p className="text-sm text-fg-3 line-through">₹{Number(food.price).toFixed(0)}</p>
+                <p className="text-lg font-bold text-ok">
                   ₹{Number(food.discountedPrice).toFixed(0)}
                 </p>
               </>
             ) : (
-              <p
-                className={`text-lg font-bold ${
-                  food.isAvailable ? 'text-gray-800' : 'text-gray-400'
-                }`}
-              >
+              <p className={`text-lg font-bold ${food.isAvailable ? 'text-fg' : 'text-fg-3'}`}>
                 ₹{Number(food.price).toFixed(0)}
               </p>
             )}
@@ -267,34 +191,34 @@ const CategoryMenuSection = ({ category, index, defaultExpanded = true }) => {
 
   return (
     <div
-      className={`rounded-2xl border overflow-hidden transition-all duration-300
-                     ${expanded ? `${style.border} shadow-sm` : 'border-gray-200'}`}
+      className={`rounded-2xl border overflow-hidden transition-colors duration-200
+                     ${expanded ? `${style.border} shadow-sm` : 'border-line'}`}
     >
       {/* Category Header */}
       <button
         onClick={() => setExpanded(!expanded)}
         className={`
           w-full flex items-center justify-between px-5 py-4 text-left
-          transition-all duration-300
-          ${expanded ? `${style.bg} border-b ${style.border}` : 'bg-white hover:bg-gray-50'}
+          transition-colors duration-200
+          ${expanded ? `${style.bg} border-b ${style.border}` : 'bg-raised hover:bg-surface-2'}
         `}
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0
-                           ${expanded ? style.light : 'bg-gray-100'}`}
+                           ${expanded ? style.light : 'bg-surface-2'}`}
           >
-            <Tag className={`w-4 h-4 ${expanded ? style.text : 'text-gray-400'}`} />
+            <Tag className={`w-4 h-4 ${expanded ? style.text : 'text-fg-3'}`} />
           </div>
           <div className="min-w-0">
             <h3
               className={`font-bold text-sm sm:text-base truncate
-                           ${expanded ? style.text : 'text-gray-700'}`}
+                           ${expanded ? style.text : 'text-fg-2'}`}
             >
               {category.name}
             </h3>
             {category.description && (
-              <p className="text-xs text-gray-400 truncate mt-0.5">{category.description}</p>
+              <p className="text-xs text-fg-3 truncate mt-0.5">{category.description}</p>
             )}
           </div>
         </div>
@@ -303,22 +227,22 @@ const CategoryMenuSection = ({ category, index, defaultExpanded = true }) => {
           <span
             className={`
             px-2.5 py-1 text-xs font-bold rounded-full
-            ${expanded ? `${style.light} ${style.text}` : 'bg-gray-100 text-gray-500'}
+            ${expanded ? `${style.light} ${style.text}` : 'bg-surface-2 text-fg-3'}
           `}
           >
             {foodCount} {foodCount === 1 ? 'item' : 'items'}
           </span>
           <ChevronDown
-            className={`w-5 h-5 transition-transform duration-300
+            className={`w-5 h-5 transition-transform duration-200
                        ${expanded ? 'rotate-180' : ''}
-                       ${expanded ? style.text : 'text-gray-400'}`}
+                       ${expanded ? style.text : 'text-fg-3'}`}
           />
         </div>
       </button>
 
       {/* Food Items List */}
       {expanded && (
-        <div className="bg-white px-5 py-2">
+        <div className="bg-raised px-5 py-2">
           {category.foods && category.foods.length > 0 ? (
             category.foods.map((food, idx) => (
               <FoodItemRow
@@ -329,8 +253,8 @@ const CategoryMenuSection = ({ category, index, defaultExpanded = true }) => {
             ))
           ) : (
             <div className="py-8 text-center">
-              <Coffee className="w-8 h-8 text-gray-200 mx-auto mb-2" />
-              <p className="text-sm text-gray-400 italic">No items in this category yet</p>
+              <Coffee className="w-8 h-8 text-fg-3/50 mx-auto mb-2" />
+              <p className="text-sm text-fg-3 italic">No items in this category yet</p>
             </div>
           )}
         </div>
@@ -360,24 +284,21 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
   const nonVegCount = totalFoods - vegCount;
 
   return (
-    <Dialog open={isOpen} onClose={onClose} className="relative z-50">
-      <div
-        className="fixed inset-0 bg-gradient-to-br from-black/40 to-black/60 backdrop-blur-sm"
-        aria-hidden="true"
-      />
+    <Dialog open={isOpen} onClose={onClose} className="app-ui font-ui relative z-50 text-fg">
+      <div className="fixed inset-0 bg-scrim/60" aria-hidden="true" />
 
       <div className="fixed inset-0 flex items-center justify-center p-3 sm:p-4">
         <Dialog.Panel
-          className="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-gray-100
+          className="w-full max-w-3xl bg-raised rounded-3xl shadow-pop border border-line animate-fade-up
                      max-h-[94vh] overflow-hidden flex flex-col"
         >
           {/* ========== HERO HEADER ========== */}
-          <div className={`relative bg-gradient-to-r ${gradient} shrink-0 overflow-hidden`}>
+          <div className={`relative ${gradient} shrink-0 overflow-hidden`}>
             {/* Decorative Elements */}
             <div className="absolute inset-0">
-              <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10" />
-              <div className="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-white/5" />
-              <div className="absolute top-1/2 right-1/4 w-24 h-24 rounded-full bg-white/5" />
+              <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-on-accent/10" />
+              <div className="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-on-accent/5" />
+              <div className="absolute top-1/2 right-1/4 w-24 h-24 rounded-full bg-on-accent/5" />
               {/* Pattern overlay */}
               <div
                 className="absolute inset-0 opacity-5"
@@ -392,37 +313,37 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
               {/* Close */}
               <button
                 onClick={onClose}
-                className="absolute top-4 right-4 p-2 bg-white/15 hover:bg-white/25
-                           rounded-xl transition-colors backdrop-blur-sm"
+                className="absolute top-4 right-4 p-2 bg-on-accent/15 hover:bg-on-accent/25
+                           rounded-xl transition-colors"
               >
-                <X className="w-5 h-5 text-white" />
+                <X className="w-5 h-5 text-on-accent" />
               </button>
 
               {/* Title Row */}
               <div className="flex items-start gap-4 mb-4">
                 <div
-                  className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center
-                                justify-center border border-white/20 shadow-lg shrink-0"
+                  className="w-14 h-14 bg-on-accent/20 rounded-2xl flex items-center
+                                justify-center border border-on-accent/20 shrink-0"
                 >
-                  <UtensilsCrossed className="w-7 h-7 text-white" />
+                  <UtensilsCrossed className="w-7 h-7 text-on-accent" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <Dialog.Title className="text-xl sm:text-2xl font-bold text-white leading-tight">
+                  <Dialog.Title className="text-xl sm:text-2xl font-bold text-on-accent leading-tight">
                     {menu.menuName}
                   </Dialog.Title>
                   <div className="flex items-center gap-3 mt-2 flex-wrap">
                     <span
                       className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold
-                                      rounded-full backdrop-blur-sm border
+                                      rounded-full border
                                       ${
                                         menu.isDeleted
-                                          ? 'bg-red-500/20 text-red-100 border-red-300/30'
-                                          : 'bg-green-500/20 text-green-100 border-green-300/30'
+                                          ? 'bg-on-accent/15 text-on-accent border-on-accent/20'
+                                          : 'bg-on-accent/15 text-on-accent border-on-accent/20'
                                       }`}
                     >
                       <span
                         className={`w-2 h-2 rounded-full ${
-                          menu.isDeleted ? 'bg-red-300' : 'bg-green-300 animate-pulse'
+                          menu.isDeleted ? 'bg-on-accent/60' : 'bg-on-accent animate-pulse'
                         }`}
                       />
                       {menu.isDeleted ? 'Deleted' : 'Active'}
@@ -430,8 +351,8 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                     {menu.branch && (
                       <span
                         className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium
-                                       rounded-full bg-white/15 text-white/90 backdrop-blur-sm
-                                       border border-white/10"
+                                       rounded-full bg-on-accent/15 text-on-accent/90
+                                       border border-on-accent/10"
                       >
                         <MapPin className="w-3 h-3" />
                         {menu.branch.name}
@@ -451,14 +372,14 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                 ].map((stat, i) => (
                   <div
                     key={i}
-                    className="bg-white/15 backdrop-blur-sm rounded-xl px-3 py-2.5
-                                          border border-white/10 text-center"
+                    className="bg-on-accent/15 rounded-xl px-3 py-2.5
+                                          border border-on-accent/10 text-center"
                   >
-                    <stat.icon className="w-4 h-4 text-white/70 mx-auto mb-1" />
-                    <p className="text-lg sm:text-xl font-bold text-white leading-none">
+                    <stat.icon className="w-4 h-4 text-on-accent/70 mx-auto mb-1" />
+                    <p className="text-lg sm:text-xl font-bold text-on-accent leading-none">
                       {stat.value}
                     </p>
-                    <p className="text-[10px] sm:text-xs text-white/60 font-medium mt-0.5">
+                    <p className="text-[10px] sm:text-xs text-on-accent/60 font-medium mt-0.5">
                       {stat.label}
                     </p>
                   </div>
@@ -477,11 +398,11 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                   onClick={() => setActiveSection(tab.id)}
                   className={`
                     flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold
-                    rounded-t-xl transition-all duration-200
+                    rounded-t-xl transition-colors duration-200
                     ${
                       activeSection === tab.id
-                        ? 'bg-white text-gray-800 shadow-sm'
-                        : 'bg-white/10 text-white/70 hover:bg-white/20 hover:text-white'
+                        ? 'bg-raised text-fg shadow-sm'
+                        : 'bg-on-accent/10 text-on-accent/70 hover:bg-on-accent/20 hover:text-on-accent'
                     }
                   `}
                 >
@@ -499,11 +420,11 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
               <div className="px-6 sm:px-8 py-6 space-y-4">
                 {menu.menuDesc && (
                   <div
-                    className="p-4 bg-amber-50/50 rounded-xl border border-amber-100
+                    className="p-4 bg-warn-bg rounded-xl border border-warn/30
                                   flex items-start gap-3"
                   >
-                    <Sparkles className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                    <p className="text-sm text-amber-800 leading-relaxed italic">{menu.menuDesc}</p>
+                    <Sparkles className="w-5 h-5 text-warn shrink-0 mt-0.5" />
+                    <p className="text-sm text-warn leading-relaxed italic">{menu.menuDesc}</p>
                   </div>
                 )}
 
@@ -512,14 +433,14 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                   <div className="flex items-center gap-4">
                     <div className="flex items-center gap-1.5">
                       <VegIndicator isVeg={true} />
-                      <span className="text-xs text-gray-500 font-medium">Veg</span>
+                      <span className="text-xs text-fg-3 font-medium">Veg</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <VegIndicator isVeg={false} />
-                      <span className="text-xs text-gray-500 font-medium">Non-Veg</span>
+                      <span className="text-xs text-fg-3 font-medium">Non-Veg</span>
                     </div>
                   </div>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-fg-3">
                     {totalFoods} items across {menu.categories?.length || 0} categories
                   </span>
                 </div>
@@ -539,13 +460,13 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                 ) : (
                   <div className="py-12 text-center">
                     <div
-                      className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center
+                      className="w-16 h-16 bg-surface-2 rounded-2xl flex items-center
                                     justify-center mx-auto mb-4"
                     >
-                      <UtensilsCrossed className="w-8 h-8 text-gray-300" />
+                      <UtensilsCrossed className="w-8 h-8 text-fg-3/70" />
                     </div>
-                    <p className="text-gray-500 font-medium mb-1">No categories yet</p>
-                    <p className="text-sm text-gray-400">
+                    <p className="text-fg-3 font-medium mb-1">No categories yet</p>
+                    <p className="text-sm text-fg-3">
                       Add categories with food items to build your menu
                     </p>
                   </div>
@@ -559,17 +480,17 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                 {/* Description */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                      <FileText className="w-4 h-4 text-purple-600" />
+                    <div className="w-8 h-8 bg-accent-soft rounded-lg flex items-center justify-center">
+                      <FileText className="w-4 h-4 text-accent" />
                     </div>
-                    <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
+                    <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">
                       Description
                     </h3>
                   </div>
-                  <div className="ml-10 p-4 bg-gray-50 rounded-xl border border-gray-100">
-                    <p className="text-sm text-gray-600 leading-relaxed">
+                  <div className="ml-10 p-4 bg-surface rounded-xl border border-line">
+                    <p className="text-sm text-fg-2 leading-relaxed">
                       {menu.menuDesc || (
-                        <span className="italic text-gray-400">No description provided</span>
+                        <span className="italic text-fg-3">No description provided</span>
                       )}
                     </p>
                   </div>
@@ -578,49 +499,45 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                 {/* Branch */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                      <Building2 className="w-4 h-4 text-green-600" />
+                    <div className="w-8 h-8 bg-ok-bg rounded-lg flex items-center justify-center">
+                      <Building2 className="w-4 h-4 text-ok" />
                     </div>
-                    <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
-                      Branch
-                    </h3>
+                    <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">Branch</h3>
                   </div>
                   <div className="ml-10">
                     {menu.branch ? (
                       <div
-                        className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl
-                                      border border-green-100"
+                        className="p-4 bg-ok-bg rounded-xl
+                                      border border-ok/30"
                       >
                         <div className="flex items-center gap-3">
                           <div
-                            className="w-10 h-10 bg-green-100 rounded-xl flex items-center
+                            className="w-10 h-10 bg-ok-bg rounded-xl flex items-center
                                           justify-center shrink-0"
                           >
-                            <MapPin className="w-5 h-5 text-green-600" />
+                            <MapPin className="w-5 h-5 text-ok" />
                           </div>
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-gray-800">
-                              {menu.branch.name}
-                            </p>
+                            <p className="text-sm font-semibold text-fg">{menu.branch.name}</p>
                             {menu.branch.address?.city && (
-                              <p className="text-xs text-gray-500 mt-0.5">
+                              <p className="text-xs text-fg-3 mt-0.5">
                                 📍 {menu.branch.address.city}
                                 {menu.branch.address?.state ? `, ${menu.branch.address.state}` : ''}
                               </p>
                             )}
                             {menu.branch.phone && (
-                              <p className="text-xs text-gray-400 mt-0.5">📞 {menu.branch.phone}</p>
+                              <p className="text-xs text-fg-3 mt-0.5">📞 {menu.branch.phone}</p>
                             )}
                           </div>
                         </div>
                       </div>
                     ) : (
                       <div
-                        className="p-4 bg-gray-50 rounded-xl border border-dashed border-gray-200
+                        className="p-4 bg-surface rounded-xl border border-dashed border-line
                                       text-center"
                       >
-                        <MapPin className="w-5 h-5 text-gray-300 mx-auto mb-1" />
-                        <p className="text-sm text-gray-400 italic">No branch assigned</p>
+                        <MapPin className="w-5 h-5 text-fg-3/70 mx-auto mb-1" />
+                        <p className="text-sm text-fg-3 italic">No branch assigned</p>
                       </div>
                     )}
                   </div>
@@ -630,16 +547,16 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
-                        <Layers className="w-4 h-4 text-orange-600" />
+                      <div className="w-8 h-8 bg-accent-soft rounded-lg flex items-center justify-center">
+                        <Layers className="w-4 h-4 text-accent" />
                       </div>
-                      <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
+                      <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">
                         All Categories
                       </h3>
                     </div>
                     {menu.categories && menu.categories.length > 0 && (
                       <span
-                        className="px-2.5 py-1 bg-blue-100 text-blue-700 text-xs font-bold
+                        className="px-2.5 py-1 bg-accent-soft text-accent-ink text-xs font-bold
                                        rounded-full"
                       >
                         {menu.categories.length} total
@@ -656,14 +573,14 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                               key={cat.categoryId}
                               className={`flex items-center gap-3 px-4 py-3 rounded-xl border
                                           ${style.bg} ${style.border}
-                                          transition-all hover:shadow-md hover:-translate-y-0.5`}
+                                          transition-colors`}
                             >
                               <div className={`w-2.5 h-2.5 rounded-full ${style.dot} shrink-0`} />
                               <div className="min-w-0 flex-1">
                                 <p className={`text-sm font-semibold ${style.text} truncate`}>
                                   {cat.name}
                                 </p>
-                                <p className="text-xs text-gray-400 mt-0.5">
+                                <p className="text-xs text-fg-3 mt-0.5">
                                   {cat.foodCount || cat.foods?.length || 0} items
                                 </p>
                               </div>
@@ -674,11 +591,11 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                       </div>
                     ) : (
                       <div
-                        className="p-4 bg-gray-50 rounded-xl border border-dashed border-gray-200
+                        className="p-4 bg-surface rounded-xl border border-dashed border-line
                                       text-center"
                       >
-                        <Tag className="w-5 h-5 text-gray-300 mx-auto mb-1" />
-                        <p className="text-sm text-gray-400 italic">No categories assigned</p>
+                        <Tag className="w-5 h-5 text-fg-3/70 mx-auto mb-1" />
+                        <p className="text-sm text-fg-3 italic">No categories assigned</p>
                       </div>
                     )}
                   </div>
@@ -687,42 +604,42 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                 {/* Status Info */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                      <Shield className="w-4 h-4 text-blue-600" />
+                    <div className="w-8 h-8 bg-accent-soft rounded-lg flex items-center justify-center">
+                      <Shield className="w-4 h-4 text-accent-ink" />
                     </div>
-                    <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
+                    <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">
                       Status Info
                     </h3>
                   </div>
                   <div className="ml-10 grid grid-cols-2 gap-3">
-                    <div className="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                      <p className="text-xs text-gray-400 font-medium mb-1">Menu ID</p>
-                      <p className="text-sm font-bold text-gray-800"># {menu.menuId}</p>
+                    <div className="p-3 bg-surface rounded-xl border border-line">
+                      <p className="text-xs text-fg-3 font-medium mb-1">Menu ID</p>
+                      <p className="text-sm font-bold text-fg"># {menu.menuId}</p>
                     </div>
-                    <div className="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                      <p className="text-xs text-gray-400 font-medium mb-1">Status</p>
+                    <div className="p-3 bg-surface rounded-xl border border-line">
+                      <p className="text-xs text-fg-3 font-medium mb-1">Status</p>
                       <div className="flex items-center gap-1.5">
                         <span
                           className={`w-2 h-2 rounded-full ${
-                            menu.isDeleted ? 'bg-red-500' : 'bg-green-500 animate-pulse'
+                            menu.isDeleted ? 'bg-danger' : 'bg-ok animate-pulse'
                           }`}
                         />
                         <p
                           className={`text-sm font-bold ${
-                            menu.isDeleted ? 'text-red-600' : 'text-green-600'
+                            menu.isDeleted ? 'text-danger' : 'text-ok'
                           }`}
                         >
                           {menu.isDeleted ? 'Deleted' : 'Active'}
                         </p>
                       </div>
                     </div>
-                    <div className="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                      <p className="text-xs text-gray-400 font-medium mb-1">Total Items</p>
-                      <p className="text-sm font-bold text-gray-800">{totalFoods}</p>
+                    <div className="p-3 bg-surface rounded-xl border border-line">
+                      <p className="text-xs text-fg-3 font-medium mb-1">Total Items</p>
+                      <p className="text-sm font-bold text-fg">{totalFoods}</p>
                     </div>
-                    <div className="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                      <p className="text-xs text-gray-400 font-medium mb-1">Branch</p>
-                      <p className="text-sm font-bold text-gray-800 truncate">
+                    <div className="p-3 bg-surface rounded-xl border border-line">
+                      <p className="text-xs text-fg-3 font-medium mb-1">Branch</p>
+                      <p className="text-sm font-bold text-fg truncate">
                         {menu.branch?.name || 'Unassigned'}
                       </p>
                     </div>
@@ -732,29 +649,25 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                 {/* Schedule & Recurrence */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center">
-                      <CalendarRange className="w-4 h-4 text-indigo-600" />
+                    <div className="w-8 h-8 bg-accent-soft rounded-lg flex items-center justify-center">
+                      <CalendarRange className="w-4 h-4 text-accent-ink" />
                     </div>
-                    <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
+                    <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">
                       Schedule & Recurrence
                     </h3>
                   </div>
                   <div className="ml-10 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-3 bg-indigo-50/50 rounded-xl border border-indigo-100">
-                      <p className="text-xs text-indigo-500 font-medium mb-1">
-                        Assigned Date Range
-                      </p>
-                      <p className="text-sm font-bold text-indigo-900">
+                    <div className="p-3 bg-accent-soft rounded-xl border border-accent-line">
+                      <p className="text-xs text-accent font-medium mb-1">Assigned Date Range</p>
+                      <p className="text-sm font-bold text-fg">
                         {menu.startDate || menu.endDate
                           ? `${menu.startDate || 'Start'} to ${menu.endDate || 'Ongoing'}`
                           : 'Everyday / All Dates'}
                       </p>
                     </div>
-                    <div className="p-3 bg-purple-50/50 rounded-xl border border-purple-100">
-                      <p className="text-xs text-purple-500 font-medium mb-1">
-                        Active Days of Week
-                      </p>
-                      <p className="text-sm font-bold text-purple-900">
+                    <div className="p-3 bg-surface rounded-xl border border-line">
+                      <p className="text-xs text-fg-3 font-medium mb-1">Active Days of Week</p>
+                      <p className="text-sm font-bold text-fg">
                         {menu.dayOfWeek
                           ? menu.dayOfWeek
                               .split(',')
@@ -771,13 +684,13 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
 
           {/* ========== FOOTER ========== */}
           <div
-            className="sticky bottom-0 bg-white border-t border-gray-100 px-6 sm:px-8 py-4
+            className="sticky bottom-0 bg-raised border-t border-line px-6 sm:px-8 py-4
                           flex items-center justify-between shrink-0"
           >
             <button
               onClick={onClose}
-              className="px-5 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50
-                         transition-colors font-medium text-gray-600 text-sm"
+              className="px-5 py-2.5 border border-line rounded-xl hover:bg-surface-2
+                         transition-colors font-medium text-fg-2 text-sm"
             >
               Close
             </button>
@@ -787,8 +700,8 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                   onClose();
                   setTimeout(() => onDelete(menu.menuId), 200);
                 }}
-                className="flex items-center gap-2 px-4 py-2.5 border border-red-200
-                           text-red-600 rounded-xl hover:bg-red-50 transition-colors
+                className="flex items-center gap-2 px-4 py-2.5 border border-danger-line
+                           text-danger rounded-xl hover:bg-danger-bg transition-colors
                            font-medium text-sm"
               >
                 <Trash2 className="w-4 h-4" />
@@ -799,10 +712,9 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                   onClose();
                   setTimeout(() => onEdit(menu), 200);
                 }}
-                className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600
-                           to-indigo-600 text-white rounded-xl hover:from-blue-700
-                           hover:to-indigo-700 transition-all font-semibold text-sm
-                           shadow-lg shadow-blue-600/25"
+                className="flex items-center gap-2 px-5 py-2.5 bg-accent
+                            text-on-accent rounded-xl hover:bg-accent-hover
+                            transition-colors font-semibold text-sm"
               >
                 <Edit3 className="w-4 h-4" />
                 Edit Menu
@@ -832,19 +744,19 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
   return (
     <div
       className={`
-        group relative bg-white rounded-2xl overflow-hidden
-        transition-all duration-500 ease-out
-        hover:shadow-2xl hover:shadow-gray-300/30 hover:-translate-y-1
+        group relative bg-raised rounded-2xl overflow-hidden
+        transition-colors duration-150 ease-ui
+        hover:border-line-strong
         ${
           menu.isDeleted
-            ? 'border-2 border-red-200 ring-1 ring-red-100'
-            : 'border border-gray-100 shadow-md shadow-gray-100/50'
+            ? 'border-2 border-danger-line ring-1 ring-danger/20'
+            : 'border border-line shadow-card'
         }
       `}
     >
       {/* Gradient Top Bar */}
       <div
-        className={`h-2 bg-gradient-to-r ${gradient}
+        className={`h-2 ${gradient}
                        ${menu.isDeleted ? 'opacity-30' : 'opacity-100'}`}
       />
 
@@ -855,68 +767,61 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
             <div
               className={`
                 relative w-12 h-12 rounded-2xl flex items-center justify-center shrink-0
-                transition-all duration-500 group-hover:scale-110 group-hover:rotate-3
-                shadow-lg
-                ${
-                  menu.isDeleted
-                    ? 'bg-red-100 shadow-red-200/50'
-                    : `bg-gradient-to-br ${gradient} shadow-blue-300/30`
-                }
+                ${menu.isDeleted ? 'bg-danger-bg' : `${gradient}`}
               `}
             >
               <UtensilsCrossed
-                className={`w-5 h-5 transition-transform duration-500
-                            group-hover:scale-110
-                            ${menu.isDeleted ? 'text-red-500' : 'text-white'}`}
+                className={`w-5 h-5
+                            ${menu.isDeleted ? 'text-danger' : 'text-on-accent'}`}
               />
               {!menu.isDeleted && (
                 <div
-                  className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-green-400 rounded-full
-                                border-2 border-white shadow-sm"
+                  className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-ok rounded-full
+                                border-2 border-raised"
                 >
-                  <div className="w-full h-full bg-green-400 rounded-full animate-ping opacity-50" />
+                  <div className="w-full h-full bg-ok rounded-full" />
                 </div>
               )}
             </div>
 
             <div className="min-w-0 flex-1">
               <h3
-                className="font-bold text-gray-800 text-base leading-tight truncate
-                             group-hover:text-blue-700 transition-colors duration-300"
+                className="font-bold text-fg text-base leading-tight truncate
+                             group-hover:text-accent-ink transition-colors duration-150"
               >
                 {menu.menuName}
               </h3>
               {menu.branch ? (
                 <div className="flex items-center gap-1.5 mt-1">
-                  <MapPin className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span className="text-xs text-gray-500 truncate font-medium">
+                  <MapPin className="w-3.5 h-3.5 text-ok shrink-0" />
+                  <span className="text-xs text-fg-3 truncate font-medium">
                     {menu.branch.name}
                     {menu.branch.address?.city ? ` • ${menu.branch.address.city}` : ''}
                   </span>
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5 mt-1">
-                  <MapPin className="w-3.5 h-3.5 text-gray-300 shrink-0" />
-                  <span className="text-xs text-gray-400 italic">No branch</span>
+                  <MapPin className="w-3.5 h-3.5 text-fg-3/70 shrink-0" />
+                  <span className="text-xs text-fg-3 italic">No branch</span>
                 </div>
               )}
 
               {/* Datewise Schedule Badge */}
               <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                 {menu.startDate || menu.endDate ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 bg-blue-50/90 px-2 py-0.5 rounded-md border border-blue-100">
-                    <Calendar className="w-3 h-3 text-blue-500 shrink-0" />
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-accent-ink bg-accent-soft px-2 py-0.5 rounded-md border border-accent-line">
+                    <Calendar className="w-3 h-3 text-accent shrink-0" />
                     {menu.startDate || 'Any'} &rarr; {menu.endDate || 'Ongoing'}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-500 bg-gray-50 px-2 py-0.5 rounded-md border border-gray-100">
-                    <Calendar className="w-3 h-3 text-gray-400 shrink-0" />
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-fg-3 bg-surface px-2 py-0.5 rounded-md border border-line">
+                    <Calendar className="w-3 h-3 text-fg-3 shrink-0" />
                     All Dates
                   </span>
                 )}
                 {menu.dayOfWeek && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-100">
-                    <Clock className="w-3 h-3 text-purple-500 shrink-0" />
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-fg-2 bg-surface-2 px-2 py-0.5 rounded-md border border-line">
+                    <Clock className="w-3 h-3 text-fg-3 shrink-0" />
                     {menu.dayOfWeek
                       .split(',')
                       .map((d) => d.slice(0, 3))
@@ -934,14 +839,14 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
                 inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-full
                 ${
                   menu.isDeleted
-                    ? 'bg-red-100 text-red-600 ring-1 ring-red-200'
-                    : 'bg-green-100 text-green-700 ring-1 ring-green-200'
+                    ? 'bg-danger-bg text-danger ring-1 ring-danger/20'
+                    : 'bg-ok-bg text-ok ring-1 ring-ok/30'
                 }
               `}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  menu.isDeleted ? 'bg-red-500' : 'bg-green-500 animate-pulse'
+                  menu.isDeleted ? 'bg-danger' : 'bg-ok animate-pulse'
                 }`}
               />
               {menu.isDeleted ? 'Deleted' : 'Active'}
@@ -950,28 +855,28 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
             <div className="relative">
               <button
                 onClick={() => setShowActions(!showActions)}
-                className="p-1.5 hover:bg-gray-100 rounded-lg transition-all duration-200
+                className="p-1.5 hover:bg-surface-2 rounded-lg transition-colors duration-200
                            opacity-0 group-hover:opacity-100"
               >
-                <MoreVertical className="w-4 h-4 text-gray-400" />
+                <MoreVertical className="w-4 h-4 text-fg-3" />
               </button>
 
               {showActions && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setShowActions(false)} />
                   <div
-                    className="absolute right-0 top-full mt-1 z-20 bg-white border border-gray-200
-                                  rounded-xl shadow-2xl py-1.5 min-w-[160px]"
+                    className="absolute right-0 top-full mt-1 z-20 bg-raised border border-line
+                                  rounded-xl shadow-pop py-1.5 min-w-[160px] animate-fade-up"
                   >
                     <button
                       onClick={() => {
                         setShowActions(false);
                         onView(menu);
                       }}
-                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700
-                                 hover:bg-blue-50 hover:text-blue-700 transition-colors"
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-fg-2
+                                 hover:bg-accent-soft hover:text-accent-ink transition-colors"
                     >
-                      <Eye className="w-4 h-4 text-blue-500" />
+                      <Eye className="w-4 h-4 text-accent" />
                       View Full Menu
                     </button>
                     <button
@@ -979,21 +884,21 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
                         setShowActions(false);
                         onEdit(menu);
                       }}
-                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700
-                                 hover:bg-amber-50 hover:text-amber-700 transition-colors"
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-fg-2
+                                 hover:bg-warn-bg hover:text-warn transition-colors"
                     >
-                      <Edit3 className="w-4 h-4 text-amber-500" />
+                      <Edit3 className="w-4 h-4 text-warn" />
                       Edit Menu
                     </button>
-                    <div className="h-px bg-gray-100 my-1" />
+                    <div className="h-px bg-line my-1" />
                     <button
                       onClick={() => {
                         setShowActions(false);
                         onDelete(menu.menuId);
                       }}
                       disabled={deleting}
-                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600
-                                 hover:bg-red-50 transition-colors disabled:opacity-50"
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-danger
+                                 hover:bg-danger-bg transition-colors disabled:opacity-50"
                     >
                       <Trash2 className="w-4 h-4" />
                       Delete Menu
@@ -1008,35 +913,35 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
         {/* Description */}
         {menu.menuDesc && (
           <div
-            className="mb-4 p-3 bg-gray-50/80 rounded-xl border border-gray-100/80
-                          group-hover:bg-blue-50/30 group-hover:border-blue-100/50
-                          transition-colors duration-300"
+            className="mb-4 p-3 bg-surface rounded-xl border border-line/80
+                          group-hover:bg-accent-soft/40 group-hover:border-accent-line/50
+                          transition-colors duration-150"
           >
-            <p className="text-sm text-gray-500 line-clamp-2 leading-relaxed">{menu.menuDesc}</p>
+            <p className="text-sm text-fg-3 line-clamp-2 leading-relaxed">{menu.menuDesc}</p>
           </div>
         )}
 
         {/* Quick Stats */}
         <div className="grid grid-cols-3 gap-2 mb-4">
-          <div className="bg-blue-50/60 rounded-xl px-3 py-2 text-center border border-blue-100/50">
-            <p className="text-base font-bold text-blue-700">{menu.categories?.length || 0}</p>
-            <p className="text-[10px] text-blue-500 font-medium">Categories</p>
+          <div className="bg-accent-soft rounded-xl px-3 py-2 text-center border border-accent-line/50">
+            <p className="text-base font-bold text-accent-ink">{menu.categories?.length || 0}</p>
+            <p className="text-[10px] text-accent font-medium">Categories</p>
           </div>
-          <div className="bg-green-50/60 rounded-xl px-3 py-2 text-center border border-green-100/50">
-            <p className="text-base font-bold text-green-700">{totalFoods}</p>
-            <p className="text-[10px] text-green-500 font-medium">Items</p>
+          <div className="bg-ok-bg rounded-xl px-3 py-2 text-center border border-ok/20">
+            <p className="text-base font-bold text-ok">{totalFoods}</p>
+            <p className="text-[10px] text-ok font-medium">Items</p>
           </div>
-          <div className="bg-purple-50/60 rounded-xl px-3 py-2 text-center border border-purple-100/50">
-            <p className="text-base font-bold text-purple-700">#{menu.menuId}</p>
-            <p className="text-[10px] text-purple-500 font-medium">Menu ID</p>
+          <div className="bg-surface rounded-xl px-3 py-2 text-center border border-line">
+            <p className="text-base font-bold text-fg">#{menu.menuId}</p>
+            <p className="text-[10px] text-fg-3 font-medium">Menu ID</p>
           </div>
         </div>
 
         {/* Categories */}
         <div className="mb-1">
           <div className="flex items-center gap-1.5 mb-2">
-            <Tag className="w-3.5 h-3.5 text-gray-300" />
-            <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">
+            <Tag className="w-3.5 h-3.5 text-fg-3/70" />
+            <span className="text-[11px] font-bold text-fg-3 uppercase tracking-widest">
               Categories
             </span>
           </div>
@@ -1049,8 +954,7 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
                     key={cat.categoryId}
                     className={`
                       inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold
-                      rounded-full border transition-all duration-200
-                      hover:shadow-md hover:-translate-y-0.5 cursor-default
+                      rounded-full border cursor-default
                       ${style.bg} ${style.text} ${style.border}
                     `}
                   >
@@ -1066,9 +970,9 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
                 <button
                   onClick={() => onView(menu)}
                   className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold
-                             rounded-full bg-gray-100 text-gray-500 border border-gray-200
-                             hover:bg-blue-100 hover:text-blue-600 hover:border-blue-200
-                             transition-all duration-200"
+                             rounded-full bg-surface-2 text-fg-3 border border-line
+                             hover:bg-accent-soft hover:text-accent-ink hover:border-accent-line
+                             transition-colors duration-200"
                 >
                   +{remainingCount} more
                   <ChevronRight className="w-3 h-3" />
@@ -1076,22 +980,21 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
               )}
             </div>
           ) : (
-            <p className="text-xs text-gray-400 italic pl-1">No categories</p>
+            <p className="text-xs text-fg-3 italic pl-1">No categories</p>
           )}
         </div>
       </div>
 
       {/* Card Footer */}
       <div
-        className="px-5 sm:px-6 py-3.5 bg-gradient-to-r from-gray-50 to-gray-50/50
-                      border-t border-gray-100 flex items-center justify-between"
+        className="px-5 sm:px-6 py-3.5 bg-surface
+                      border-t border-line flex items-center justify-between"
       >
         <button
           onClick={() => onView(menu)}
           className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold
-                     text-indigo-600 bg-indigo-50 border border-indigo-200
-                     hover:bg-indigo-100 rounded-xl transition-all duration-200
-                     shadow-sm hover:shadow-md"
+                     text-accent-ink bg-accent-soft border border-accent-line
+                     hover:bg-accent-line/40 rounded-xl transition-colors duration-200"
         >
           <Eye className="w-3.5 h-3.5" />
           Full View
@@ -1101,9 +1004,8 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
           <button
             onClick={() => onEdit(menu)}
             className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold
-                       text-blue-600 bg-blue-50 border border-blue-200
-                       hover:bg-blue-100 rounded-xl transition-all duration-200
-                       shadow-sm hover:shadow-md"
+                       text-accent-ink bg-accent-soft border border-accent-line
+                       hover:bg-accent-line/40 rounded-xl transition-colors duration-200"
           >
             <Edit3 className="w-3.5 h-3.5" />
             Edit
@@ -1111,10 +1013,10 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
           <button
             onClick={() => onDelete(menu.menuId)}
             disabled={deleting}
-            className="flex items-center justify-center w-9 h-9 text-gray-400
-                       hover:text-red-500 hover:bg-red-50 border border-transparent
-                       hover:border-red-200 rounded-xl transition-all duration-200
-                       disabled:opacity-50 shadow-sm hover:shadow-md"
+            className="flex items-center justify-center w-9 h-9 text-fg-3
+                       hover:text-danger hover:bg-danger-bg border border-transparent
+                       hover:border-danger-line rounded-xl transition-colors duration-200
+                       disabled:opacity-50"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -1123,8 +1025,8 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
 
       {/* Bottom Accent */}
       <div
-        className={`h-0.5 bg-gradient-to-r ${gradient} opacity-0 group-hover:opacity-100
-                       transition-opacity duration-500`}
+        className={`h-0.5 ${gradient} opacity-0 group-hover:opacity-100
+                       transition-opacity duration-200`}
       />
     </div>
   );
@@ -1261,17 +1163,15 @@ const MenusGrid = forwardRef(({ onEditMenu, onCreateMenu }, ref) => {
               label: 'Total Menus',
               value: menus.length,
               icon: UtensilsCrossed,
-              gradient: 'from-blue-500 to-indigo-500',
-              bg: 'bg-blue-50',
-              text: 'text-blue-700',
+              bg: 'bg-accent-soft',
+              text: 'text-accent-ink',
             },
             {
               label: 'Active',
               value: menus.filter((m) => !m.isDeleted).length,
               icon: Sparkles,
-              gradient: 'from-green-500 to-emerald-500',
-              bg: 'bg-green-50',
-              text: 'text-green-700',
+              bg: 'bg-ok-bg',
+              text: 'text-ok',
             },
             {
               label: 'Total Items',
@@ -1284,31 +1184,29 @@ const MenusGrid = forwardRef(({ onEditMenu, onCreateMenu }, ref) => {
                 0
               ),
               icon: Coffee,
-              gradient: 'from-amber-500 to-orange-500',
-              bg: 'bg-amber-50',
-              text: 'text-amber-700',
+              bg: 'bg-warn-bg',
+              text: 'text-warn',
             },
             {
               label: 'With Branch',
               value: menus.filter((m) => m.branch).length,
               icon: Building2,
-              gradient: 'from-purple-500 to-violet-500',
-              bg: 'bg-purple-50',
-              text: 'text-purple-700',
+              bg: 'bg-surface-2',
+              text: 'text-fg-2',
             },
           ].map((stat, idx) => (
             <div
               key={idx}
-              className="relative bg-white rounded-2xl border border-gray-100 shadow-sm
-                                      px-4 py-4 overflow-hidden group hover:shadow-md transition-all"
+              className="relative bg-raised rounded-2xl border border-line shadow-sm
+                                      px-4 py-4 overflow-hidden group hover:border-line-strong transition-colors"
             >
               <div
-                className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${stat.gradient}
+                className={`absolute top-0 left-0 right-0 h-1 bg-current ${stat.text}
                                opacity-60 group-hover:opacity-100 transition-opacity`}
               />
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-gray-400 font-medium">{stat.label}</p>
+                  <p className="text-xs text-fg-3 font-medium">{stat.label}</p>
                   <p className={`text-2xl font-bold mt-1 ${stat.text}`}>{stat.value}</p>
                 </div>
                 <div className={`w-10 h-10 ${stat.bg} rounded-xl flex items-center justify-center`}>
@@ -1323,23 +1221,23 @@ const MenusGrid = forwardRef(({ onEditMenu, onCreateMenu }, ref) => {
       {/* Search + Date Filter + Refresh */}
       <div className="flex flex-col md:flex-row gap-3">
         <div
-          className="flex-1 flex items-center gap-2 bg-white rounded-xl border border-gray-200
-                        shadow-sm px-4 py-3 focus-within:border-blue-400 focus-within:ring-2
-                        focus-within:ring-blue-100 transition-all"
+          className="flex-1 flex items-center gap-2 bg-raised rounded-xl border border-line
+                        shadow-sm px-4 py-3 focus-within:border-accent focus-within:ring-2
+                        focus-within:ring-accent/20 transition-colors"
         >
-          <Search className="w-5 h-5 text-gray-400 shrink-0" />
+          <Search className="w-5 h-5 text-fg-3 shrink-0" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search menus by name, description, or branch..."
-            className="bg-transparent outline-none flex-1 min-w-0 text-gray-800
-                       placeholder-gray-400 text-sm sm:text-base"
+            className="bg-transparent outline-none flex-1 min-w-0 text-fg
+                       placeholder:text-fg-3 text-sm sm:text-base"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="text-gray-400 hover:text-gray-600 text-sm font-medium shrink-0"
+              className="text-fg-3 hover:text-fg-2 text-sm font-medium shrink-0"
             >
               Clear
             </button>
@@ -1347,8 +1245,8 @@ const MenusGrid = forwardRef(({ onEditMenu, onCreateMenu }, ref) => {
         </div>
 
         {/* Datewise Filter Selector */}
-        <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 shadow-sm shrink-0">
-          <Calendar className="w-4 h-4 text-blue-600 shrink-0" />
+        <div className="flex items-center gap-2 bg-raised border border-line rounded-xl px-3 py-2 shadow-sm shrink-0">
+          <Calendar className="w-4 h-4 text-accent-ink shrink-0" />
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -1356,10 +1254,10 @@ const MenusGrid = forwardRef(({ onEditMenu, onCreateMenu }, ref) => {
                 const todayStr = new Date().toISOString().split('T')[0];
                 setSelectedDateFilter((prev) => (prev === todayStr ? '' : todayStr));
               }}
-              className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all ${
+              className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors ${
                 selectedDateFilter === new Date().toISOString().split('T')[0]
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? 'bg-accent text-on-accent shadow-xs'
+                  : 'bg-surface-2 text-fg-2 hover:bg-line'
               }`}
             >
               Active Today
@@ -1368,14 +1266,14 @@ const MenusGrid = forwardRef(({ onEditMenu, onCreateMenu }, ref) => {
               type="date"
               value={selectedDateFilter}
               onChange={(e) => setSelectedDateFilter(e.target.value)}
-              className="text-xs bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 text-gray-700 outline-none focus:ring-1 focus:ring-blue-500"
+              className="text-xs bg-surface border border-line rounded-lg px-2 py-1 text-fg-2 outline-none focus:ring-1 focus:ring-accent/20"
               title="Filter by specific date"
             />
             {selectedDateFilter && (
               <button
                 type="button"
                 onClick={() => setSelectedDateFilter('')}
-                className="text-gray-400 hover:text-red-500 p-1"
+                className="text-fg-3 hover:text-danger p-1"
                 title="Clear date filter"
               >
                 <X className="w-3.5 h-3.5" />
@@ -1387,9 +1285,9 @@ const MenusGrid = forwardRef(({ onEditMenu, onCreateMenu }, ref) => {
         <button
           onClick={fetchMenus}
           disabled={loading}
-          className="flex items-center justify-center gap-2 px-4 py-3 bg-white border
-                           border-gray-200 rounded-xl hover:bg-gray-50 transition-colors
-                           text-gray-600 font-medium text-sm shadow-sm disabled:opacity-50 shrink-0"
+          className="flex items-center justify-center gap-2 px-4 py-3 bg-raised border
+                           border-line rounded-xl hover:bg-surface-2 transition-colors
+                           text-fg-2 font-medium text-sm shadow-sm disabled:opacity-50 shrink-0"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           <span className="sm:inline hidden">Refresh</span>
@@ -1404,27 +1302,27 @@ const MenusGrid = forwardRef(({ onEditMenu, onCreateMenu }, ref) => {
           ))}
         </div>
       ) : error && menus.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-gray-100 text-center p-8 sm:p-12 shadow-sm">
-          <AlertCircle className="w-14 h-14 text-red-300 mx-auto mb-4" />
-          <p className="text-red-600 font-semibold mb-2">{error}</p>
+        <div className="bg-raised rounded-2xl border border-line text-center p-8 sm:p-12 shadow-sm">
+          <AlertCircle className="w-14 h-14 text-danger/50 mx-auto mb-4" />
+          <p className="text-danger font-semibold mb-2">{error}</p>
           <button
             onClick={fetchMenus}
-            className="flex items-center gap-2 mx-auto px-5 py-2.5 text-sm text-blue-700
-                             bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors font-semibold"
+            className="flex items-center gap-2 mx-auto px-5 py-2.5 text-sm text-accent-ink
+                             bg-accent-soft hover:bg-accent-line/40 rounded-xl transition-colors font-semibold"
           >
             <RefreshCw className="w-4 h-4" />
             Try Again
           </button>
         </div>
       ) : filteredMenus.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-gray-100 text-center p-10 sm:p-16 shadow-sm">
-          <div className="w-20 h-20 bg-blue-50 rounded-3xl flex items-center justify-center mx-auto mb-5">
-            <UtensilsCrossed className="w-10 h-10 text-blue-300" />
+        <div className="bg-raised rounded-2xl border border-line text-center p-10 sm:p-16 shadow-sm">
+          <div className="w-20 h-20 bg-accent-soft rounded-3xl flex items-center justify-center mx-auto mb-5">
+            <UtensilsCrossed className="w-10 h-10 text-accent/50" />
           </div>
-          <p className="text-gray-700 font-bold text-lg mb-1">
+          <p className="text-fg-2 font-bold text-lg mb-1">
             {searchQuery ? 'No menus found' : 'No menus yet'}
           </p>
-          <p className="text-gray-400 text-sm mb-6 max-w-md mx-auto">
+          <p className="text-fg-3 text-sm mb-6 max-w-md mx-auto">
             {searchQuery
               ? `No results for "${searchQuery}"`
               : 'Create your first menu to organize your food items.'}
@@ -1432,9 +1330,9 @@ const MenusGrid = forwardRef(({ onEditMenu, onCreateMenu }, ref) => {
           {!searchQuery && (
             <button
               onClick={onCreateMenu}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600
-                               to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700
-                               transition-all font-semibold shadow-lg shadow-blue-600/25"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-accent
+                                text-on-accent rounded-xl hover:bg-accent-hover 
+                               transition-colors font-semibold"
             >
               <Plus className="w-5 h-5" />
               Create Your First Menu
@@ -1459,9 +1357,9 @@ const MenusGrid = forwardRef(({ onEditMenu, onCreateMenu }, ref) => {
       {/* Count */}
       {!loading && filteredMenus.length > 0 && (
         <div className="text-center pt-2">
-          <p className="text-xs sm:text-sm text-gray-400">
-            Showing <span className="font-semibold text-gray-600">{filteredMenus.length}</span> of{' '}
-            <span className="font-semibold text-gray-600">{menus.length}</span> menus
+          <p className="text-xs sm:text-sm text-fg-3">
+            Showing <span className="font-semibold text-fg-2">{filteredMenus.length}</span> of{' '}
+            <span className="font-semibold text-fg-2">{menus.length}</span> menus
           </p>
         </div>
       )}

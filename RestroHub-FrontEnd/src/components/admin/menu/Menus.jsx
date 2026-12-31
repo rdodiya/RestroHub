@@ -9,7 +9,7 @@ import MenuFormModal from './menuCard/FoodItemFormModal';
 import CategoryFormModal from './menuCard/CategoryFormModal';
 import MenuCreation from './menuCard/MenuFormModal';
 import MenusGrid from './menuCard/MenusGrid';
-import api from "@services/common/api";
+import api from '@services/common/api';
 
 const Menus = () => {
   const [activeTab, setActiveTab] = useState('foods');
@@ -37,7 +37,7 @@ const Menus = () => {
   const fetchBranches = async () => {
     try {
       const response = await api.get('/secure/api/v1/branches', {
-        params: { page: 0, size: 100, sortBy: 'name', sortDirection: 'asc' }
+        params: { page: 0, size: 100, sortBy: 'name', sortDirection: 'asc' },
       });
       const branchList = response.data?.content || response.data || [];
       setAllBranches(Array.isArray(branchList) ? branchList : []);
@@ -115,25 +115,28 @@ const Menus = () => {
       {/* ================================= */}
       {/* TAB NAVIGATION                    */}
       {/* ================================= */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-1.5 inline-flex gap-1">
+      <div className="bg-raised rounded-2xl border border-line shadow-sm p-1.5 inline-flex gap-1">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={`
               relative flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold
-              transition-all duration-300 ease-out
-              ${activeTab === tab.id
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/25'
-                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+              btn-press
+              ${
+                activeTab === tab.id
+                  ? 'bg-accent text-on-accent shadow-sm'
+                  : 'text-fg-3 hover:text-fg-2 hover:bg-surface-2'
               }
             `}
           >
             <span className="text-base">{tab.icon}</span>
             {tab.label}
             {activeTab === tab.id && (
-              <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-6 h-0.5 
-                               bg-white/50 rounded-full" />
+              <span
+                className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-6 h-0.5 
+                               bg-on-accent/50 rounded-full"
+              />
             )}
           </button>
         ))}
@@ -186,10 +189,7 @@ const Menus = () => {
       />
 
       {/* Category Modal */}
-      <CategoryFormModal
-        isOpen={isCategoryModalOpen}
-        onClose={closeCategoryModal}
-      />
+      <CategoryFormModal isOpen={isCategoryModalOpen} onClose={closeCategoryModal} />
 
       {/* Menu Creation Modal */}
       <MenuCreation

@@ -1,7 +1,14 @@
 import { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
-import { Search, RefreshCw, AlertCircle, UtensilsCrossed, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Search,
+  RefreshCw,
+  AlertCircle,
+  UtensilsCrossed,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import MenuItemCard from './FoodItemCard';
-import api from "@services/common/api";
+import api from '@services/common/api';
 import AdminSkeleton from '../../AdminSkeleton';
 import toast from 'react-hot-toast';
 
@@ -46,7 +53,7 @@ const MenuItemsGrid = forwardRef(({ selectedCategory, onEditItem }, ref) => {
   useImperativeHandle(ref, () => ({
     refreshFoods() {
       fetchMenuItems();
-    }
+    },
   }));
 
   const fetchMenuItems = async () => {
@@ -74,11 +81,12 @@ const MenuItemsGrid = forwardRef(({ selectedCategory, onEditItem }, ref) => {
 
       const data = response.data || {};
       const content = getPageContent(data);
-      const filteredContent = selectedCategory !== 'all' && debouncedSearch
-        ? content.filter((item) =>
-            item.name?.toLowerCase().includes(debouncedSearch.toLowerCase())
-          )
-        : content;
+      const filteredContent =
+        selectedCategory !== 'all' && debouncedSearch
+          ? content.filter((item) =>
+              item.name?.toLowerCase().includes(debouncedSearch.toLowerCase())
+            )
+          : content;
 
       setMenuItems(filteredContent);
       setPageInfo({
@@ -99,14 +107,14 @@ const MenuItemsGrid = forwardRef(({ selectedCategory, onEditItem }, ref) => {
   };
 
   const handleToggle = (updatedItem) => {
-    setMenuItems(prev =>
-      prev.map(item => (item.foodId === updatedItem.foodId ? updatedItem : item))
+    setMenuItems((prev) =>
+      prev.map((item) => (item.foodId === updatedItem.foodId ? updatedItem : item))
     );
   };
 
   const handleDelete = (id) => {
-    setMenuItems(prev => prev.filter(item => item.foodId !== id));
-    setPageInfo(prev => ({
+    setMenuItems((prev) => prev.filter((item) => item.foodId !== id));
+    setPageInfo((prev) => ({
       ...prev,
       totalElements: Math.max(prev.totalElements - 1, 0),
     }));
@@ -126,12 +134,12 @@ const MenuItemsGrid = forwardRef(({ selectedCategory, onEditItem }, ref) => {
     <div className="flex-1 min-w-0">
       <div
         className="
-          flex items-center gap-2 bg-white rounded-xl border border-gray-200 shadow-sm
-          focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100
-          transition-all mb-4 px-3 py-2.5 sm:px-4 sm:py-3 sm:mb-6
+          flex items-center gap-2 bg-raised rounded-xl border border-line shadow-sm
+          focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20
+          transition-colors mb-4 px-3 py-2.5 sm:px-4 sm:py-3 sm:mb-6
         "
       >
-        <Search className="w-5 h-5 text-gray-400 flex-shrink-0" />
+        <Search className="w-5 h-5 text-fg-3 flex-shrink-0" />
         <input
           type="text"
           value={searchQuery}
@@ -139,13 +147,13 @@ const MenuItemsGrid = forwardRef(({ selectedCategory, onEditItem }, ref) => {
           placeholder="Search menu items..."
           className="
             bg-transparent outline-none flex-1 min-w-0
-            text-gray-800 placeholder-gray-400 text-sm sm:text-base
+            text-fg placeholder:text-fg-3 text-sm sm:text-base
           "
         />
         {searchQuery && (
           <button
             onClick={() => setSearchQuery('')}
-            className="text-gray-400 hover:text-gray-600 text-sm font-medium flex-shrink-0 ml-1"
+            className="text-fg-3 hover:text-fg-2 text-sm font-medium flex-shrink-0 ml-1"
           >
             Clear
           </button>
@@ -154,21 +162,19 @@ const MenuItemsGrid = forwardRef(({ selectedCategory, onEditItem }, ref) => {
 
       {loading ? (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
-          {[1, 2, 3, 4, 5, 6].map(i => (
+          {[1, 2, 3, 4, 5, 6].map((i) => (
             <AdminSkeleton key={i} variant="food-card" />
           ))}
         </div>
       ) : error ? (
-        <div className="bg-white rounded-2xl border border-gray-100 text-center p-8 sm:p-12">
-          <AlertCircle className="text-red-300 mx-auto mb-3 w-12 h-12 sm:w-16 sm:h-16 sm:mb-4" />
-          <p className="text-red-600 font-medium mb-2 text-sm sm:text-base">
-            {error}
-          </p>
+        <div className="bg-raised rounded-2xl border border-line text-center p-8 sm:p-12">
+          <AlertCircle className="text-danger/50 mx-auto mb-3 w-12 h-12 sm:w-16 sm:h-16 sm:mb-4" />
+          <p className="text-danger font-medium mb-2 text-sm sm:text-base">{error}</p>
           <button
             onClick={fetchMenuItems}
             className="
               flex items-center gap-2 mx-auto px-4 py-2 text-sm
-              text-blue-700 bg-blue-50 hover:bg-blue-100
+              text-accent-ink bg-accent-soft hover:bg-accent-line/40
               rounded-xl transition-colors font-medium
             "
           >
@@ -177,12 +183,10 @@ const MenuItemsGrid = forwardRef(({ selectedCategory, onEditItem }, ref) => {
           </button>
         </div>
       ) : menuItems.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-gray-100 text-center p-8 sm:p-12">
-          <UtensilsCrossed className="text-blue-200 mx-auto mb-3 w-12 h-12 sm:w-16 sm:h-16 sm:mb-4" />
-          <p className="text-gray-700 font-medium mb-1 text-sm sm:text-base">
-            No items found
-          </p>
-          <p className="text-gray-500 text-xs sm:text-sm">
+        <div className="bg-raised rounded-2xl border border-line text-center p-8 sm:p-12">
+          <UtensilsCrossed className="text-accent/40 mx-auto mb-3 w-12 h-12 sm:w-16 sm:h-16 sm:mb-4" />
+          <p className="text-fg-2 font-medium mb-1 text-sm sm:text-base">No items found</p>
+          <p className="text-fg-3 text-xs sm:text-sm">
             {searchQuery
               ? `No results for "${searchQuery}"`
               : 'Add your first menu item to get started'}
@@ -190,7 +194,7 @@ const MenuItemsGrid = forwardRef(({ selectedCategory, onEditItem }, ref) => {
         </div>
       ) : (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
-          {menuItems.map(item => (
+          {menuItems.map((item) => (
             <MenuItemCard
               key={item.foodId}
               item={item}
@@ -204,7 +208,7 @@ const MenuItemsGrid = forwardRef(({ selectedCategory, onEditItem }, ref) => {
 
       {!loading && !error && showPaginationFooter && (
         <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs sm:text-sm text-gray-500">
+          <p className="text-xs sm:text-sm text-fg-3">
             Showing {menuItems.length} of {pageInfo.totalElements} items
           </p>
           {pageInfo.totalPages > 1 && (
@@ -213,19 +217,19 @@ const MenuItemsGrid = forwardRef(({ selectedCategory, onEditItem }, ref) => {
                 type="button"
                 onClick={goToPreviousPage}
                 disabled={pageInfo.first}
-                className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="p-2 rounded-lg border border-line text-fg-2 hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed"
                 aria-label="Previous page"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="text-xs font-medium text-gray-500 min-w-[80px] text-center">
+              <span className="text-xs font-medium text-fg-3 min-w-[80px] text-center">
                 Page {page + 1} of {pageInfo.totalPages}
               </span>
               <button
                 type="button"
                 onClick={goToNextPage}
                 disabled={pageInfo.last}
-                className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="p-2 rounded-lg border border-line text-fg-2 hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed"
                 aria-label="Next page"
               >
                 <ChevronRight className="w-4 h-4" />
