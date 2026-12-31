@@ -64,13 +64,13 @@ const UPIGrid = ({ branchId, refreshKey, onTest, onCountChange }) => {
   const handleSetDefault = async (id) => {
     try {
       const res = await api.put(`/secure/api/v1/upi-links/${id}/default`, null, {
-        params: { branchId }
+        params: { branchId },
       });
       const updated = res.data?.data || res.data;
       setUpiLinks((prev) =>
         prev.map((link) => ({
           ...link,
-          isDefault: link.id === id
+          isDefault: link.id === id,
         }))
       );
       return updated;
@@ -109,15 +109,15 @@ const UPIGrid = ({ branchId, refreshKey, onTest, onCountChange }) => {
 
   if (error && upiLinks.length === 0) {
     return (
-      <div className="rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center sm:py-16">
-        <AlertCircle className="mx-auto mb-4 h-12 w-12 text-red-300 sm:h-16 sm:w-16" />
-        <p className="text-sm font-medium text-red-600 sm:text-base">{error}</p>
+      <div className="rounded-2xl border border-line bg-raised px-6 py-12 text-center sm:py-16">
+        <AlertCircle className="mx-auto mb-4 h-12 w-12 text-danger sm:h-16 sm:w-16" />
+        <p className="text-sm font-medium text-danger sm:text-base">{error}</p>
         <button
           onClick={fetchLinks}
           className="
             mt-4 inline-flex items-center gap-2 rounded-lg
-            bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700
-            hover:bg-blue-100 transition-colors
+            bg-accent-soft px-4 py-2 text-sm font-medium text-accent-ink
+            hover:bg-accent-line/40 btn-press
           "
         >
           <RefreshCw className="h-4 w-4" />
@@ -129,11 +129,12 @@ const UPIGrid = ({ branchId, refreshKey, onTest, onCountChange }) => {
 
   if (upiLinks.length === 0) {
     return (
-      <div className="rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center sm:py-16">
-        <CreditCard className="mx-auto mb-4 h-12 w-12 text-blue-200 sm:h-16 sm:w-16" />
-        <p className="font-medium text-gray-700">No UPI links yet</p>
-        <p className="mt-1 text-sm text-gray-500">
-          Add your primary UPI handle (GPay, PhonePe, Paytm, BHIM) to receive direct customer payments.
+      <div className="rounded-2xl border border-line bg-raised px-6 py-12 text-center sm:py-16">
+        <CreditCard className="mx-auto mb-4 h-12 w-12 text-fg-3/70 sm:h-16 sm:w-16" />
+        <p className="font-medium text-fg-2">No UPI links yet</p>
+        <p className="mt-1 text-sm text-fg-3">
+          Add your primary UPI handle (GPay, PhonePe, Paytm, BHIM) to receive direct customer
+          payments.
         </p>
       </div>
     );
