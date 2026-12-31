@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { useCustomerOrder } from '@context/CustomerOrderContext.jsx';
 import { formatRupees } from '@/utils/customerTemplate';
@@ -7,8 +6,9 @@ import TablesideQuantity from './TablesideQuantity';
 import { fieldClass, primaryButton, quietButton } from './ui';
 
 // The order: review dishes, add notes, place it, then pay by UPI. Same flow and context
-// calls as CustomerOrderDrawer.
-const TablesideOrderSheet = () => {
+// calls as CustomerOrderDrawer. The typed details live in TablesidePage (`details`) so they
+// survive the sheet unmounting on close.
+const TablesideOrderSheet = ({ details, setDetails }) => {
   const {
     tableInfo,
     cart,
@@ -22,9 +22,8 @@ const TablesideOrderSheet = () => {
     setPlacedOrder,
   } = useCustomerOrder();
 
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [specialInstructions, setSpecialInstructions] = useState('');
+  const { customerName, customerPhone, specialInstructions } = details;
+  const setField = (key) => (e) => setDetails((d) => ({ ...d, [key]: e.target.value }));
 
   const close = () => {
     setIsCartOpen(false);
@@ -177,7 +176,7 @@ const TablesideOrderSheet = () => {
                 autoComplete="name"
                 placeholder="e.g. Rahul"
                 value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
+                onChange={setField('customerName')}
                 className={fieldClass}
               />
             </div>
@@ -192,7 +191,7 @@ const TablesideOrderSheet = () => {
                 autoComplete="tel"
                 placeholder="e.g. 9876543210"
                 value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
+                onChange={setField('customerPhone')}
                 className={fieldClass}
               />
             </div>
@@ -205,7 +204,7 @@ const TablesideOrderSheet = () => {
                 rows={2}
                 placeholder="e.g. Serve the starters first"
                 value={specialInstructions}
-                onChange={(e) => setSpecialInstructions(e.target.value)}
+                onChange={setField('specialInstructions')}
                 className={`${fieldClass} resize-none`}
               />
             </div>

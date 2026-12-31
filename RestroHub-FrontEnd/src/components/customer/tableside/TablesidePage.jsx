@@ -25,6 +25,11 @@ const TablesidePage = () => {
   const sections = useMemo(() => menuSections(siteData?.menu), [siteData]);
   const [active, setActive] = useState(0);
   const [openDish, setOpenDish] = useState(null);
+  const [details, setDetails] = useState({
+    customerName: '',
+    customerPhone: '',
+    specialInstructions: '',
+  });
   const railRef = useRef(null);
   const headerRef = useRef(null);
   const [headerH, setHeaderH] = useState(106);
@@ -144,7 +149,7 @@ const TablesidePage = () => {
       >
         <nav aria-label="Menu categories" className="hidden lg:block">
           {/* fixed without left/right keeps its grid-column x position */}
-          <div className="fixed top-24 w-48 space-y-1">
+          <div className="fixed top-24 max-h-[calc(100vh-10rem)] w-48 space-y-1 overflow-y-auto">
             {sections.map((s, i) => chip(i, s.name, true))}
           </div>
         </nav>
@@ -282,7 +287,9 @@ const TablesidePage = () => {
       )}
 
       {openDish && <TablesideDishSheet item={openDish} onClose={() => setOpenDish(null)} />}
-      {(isCartOpen || placedOrder) && <TablesideOrderSheet />}
+      {(isCartOpen || placedOrder) && (
+        <TablesideOrderSheet details={details} setDetails={setDetails} />
+      )}
     </div>
   );
 };
