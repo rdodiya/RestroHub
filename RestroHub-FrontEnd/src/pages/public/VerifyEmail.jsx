@@ -25,31 +25,27 @@ export default function VerifyEmail() {
   }, [params]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-10 dark:bg-gray-900">
-      <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-xl dark:border-gray-700 dark:bg-gray-800">
+    <div className="flex min-h-screen items-center justify-center bg-surface-2 px-4 py-10">
+      <div className="w-full max-w-md rounded-2xl border border-line bg-raised p-10 text-center shadow-pop">
         {state.loading ? (
-          <p className="text-gray-500 dark:text-gray-400">Verifying your email…</p>
+          <p className="text-fg-3">Verifying your email…</p>
         ) : state.error ? (
           <>
-            <h2 className="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
-              Verification failed
-            </h2>
-            <p className="mb-6 text-sm text-red-500">{state.error}</p>
-            <Link to="/register" className="text-sm font-medium text-blue-600 hover:underline">
+            <h2 className="mb-2 text-2xl font-bold text-fg">Verification failed</h2>
+            <p className="mb-6 text-sm text-danger">{state.error}</p>
+            <Link to="/register" className="text-sm font-medium text-accent-ink hover:underline">
               Back to registration
             </Link>
           </>
         ) : (
           <>
             <div className="mb-4 text-6xl">⏳</div>
-            <h2 className="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
-              Email verified — pending approval
-            </h2>
-            <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
+            <h2 className="mb-2 text-2xl font-bold text-fg">Email verified — pending approval</h2>
+            <p className="mb-6 text-sm text-fg-3">
               Our team will review your request. You&apos;ll get an email once it&apos;s approved,
               and then you can sign in and set up your restaurant.
             </p>
-            <Link to="/login" className="text-sm font-medium text-blue-600 hover:underline">
+            <Link to="/login" className="text-sm font-medium text-accent-ink hover:underline">
               Back to Sign In
             </Link>
           </>
