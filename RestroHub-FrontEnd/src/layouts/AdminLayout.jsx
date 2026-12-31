@@ -27,7 +27,7 @@ const AdminLayout = () => {
             onCollapseToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
           />
 
-          <main className="admin-content flex-1 overflow-y-auto overflow-x-hidden">
+          <main className="flex-1 overflow-y-auto overflow-x-hidden">
             <div className="mx-auto max-w-screen-2xl p-4 sm:p-5 lg:p-6 2xl:p-8">
               <ErrorBoundary>
                 <BranchGate>
