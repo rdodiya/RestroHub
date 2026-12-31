@@ -7,23 +7,19 @@ const TermsOfService = () => {
     description: 'The terms that govern use of the Restroly platform.',
   });
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-900 py-16 px-4">
+    <div className="min-h-screen bg-raised py-16 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="mb-10">
-          <Link to="/" className="text-blue-600 hover:underline text-sm mb-4 inline-block">
+          <Link to="/" className="text-accent-ink hover:underline text-sm mb-4 inline-block">
             ← Back to Home
           </Link>
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
-            Terms of Service
-          </h1>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: July 2026</p>
+          <h1 className="text-4xl font-bold text-fg mb-2">Terms of Service</h1>
+          <p className="text-fg-3 text-sm">Last updated: July 2026</p>
         </div>
 
-        <div className="space-y-8 text-gray-700 dark:text-gray-300 leading-relaxed">
+        <div className="space-y-8 text-fg-2 leading-relaxed">
           <section>
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-              1. Acceptance of Terms
-            </h2>
+            <h2 className="text-2xl font-semibold text-fg mb-3">1. Acceptance of Terms</h2>
             <p>
               By accessing or using Restroly (&quot;the Service&quot;), you agree to be bound by
               these Terms of Service. If you do not agree, please do not use the Service.
@@ -31,9 +27,7 @@ const TermsOfService = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-              2. Description of Service
-            </h2>
+            <h2 className="text-2xl font-semibold text-fg mb-3">2. Description of Service</h2>
             <p>
               Restroly provides digital menu, order management, QR menu, and related restaurant
               operations tools. Features available to you may depend on your subscription plan and
@@ -42,7 +36,7 @@ const TermsOfService = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
+            <h2 className="text-2xl font-semibold text-fg mb-3">
               3. Accounts and Responsibilities
             </h2>
             <p>You are responsible for:</p>
@@ -55,9 +49,7 @@ const TermsOfService = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-              4. Acceptable Use
-            </h2>
+            <h2 className="text-2xl font-semibold text-fg mb-3">4. Acceptable Use</h2>
             <p>
               You agree not to misuse the Service, including attempting unauthorized access,
               disrupting system availability, uploading harmful content, or using the platform for
@@ -66,9 +58,7 @@ const TermsOfService = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-              5. Payments and Subscriptions
-            </h2>
+            <h2 className="text-2xl font-semibold text-fg mb-3">5. Payments and Subscriptions</h2>
             <p>
               Paid plans are billed according to the pricing shown at purchase. Fees are
               non-refundable except where required by law or stated in our Refund Policy. We may
@@ -77,9 +67,7 @@ const TermsOfService = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-              6. Intellectual Property
-            </h2>
+            <h2 className="text-2xl font-semibold text-fg mb-3">6. Intellectual Property</h2>
             <p>
               The Service, including software, branding, and documentation, is owned by Restroly or
               its licensors. You retain ownership of content you upload (menus, images, and
@@ -89,7 +77,7 @@ const TermsOfService = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
+            <h2 className="text-2xl font-semibold text-fg mb-3">
               7. Disclaimer and Limitation of Liability
             </h2>
             <p>
@@ -100,9 +88,7 @@ const TermsOfService = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-              8. Termination
-            </h2>
+            <h2 className="text-2xl font-semibold text-fg mb-3">8. Termination</h2>
             <p>
               We may suspend or terminate access if you violate these Terms. You may stop using the
               Service at any time. Provisions that by nature should survive termination will
@@ -111,9 +97,7 @@ const TermsOfService = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-              9. Changes to These Terms
-            </h2>
+            <h2 className="text-2xl font-semibold text-fg mb-3">9. Changes to These Terms</h2>
             <p>
               We may update these Terms from time to time. Continued use of the Service after
               changes become effective constitutes acceptance of the revised Terms.
@@ -121,12 +105,10 @@ const TermsOfService = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-              10. Contact Us
-            </h2>
+            <h2 className="text-2xl font-semibold text-fg mb-3">10. Contact Us</h2>
             <p>If you have questions about these Terms of Service, contact us at:</p>
-            <div className="mt-3 p-4 bg-blue-50 dark:bg-gray-800 rounded-lg">
-              <p className="font-medium text-blue-700 dark:text-blue-400">Restroly Support</p>
+            <div className="mt-3 p-4 bg-accent-soft rounded-lg">
+              <p className="font-medium text-accent-ink">Restroly Support</p>
               <p>Email: support@restroly.com</p>
               <p>Address: India</p>
             </div>
