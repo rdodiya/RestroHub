@@ -1,0 +1,115 @@
+name: Deploy Frontend to GitHub Pages
+
+# Checks, builds, and deploys RestroHub-FrontEnd when changes are merged into `release`.
+# Configure values in GitHub Settings -> Secrets and variables -> Actions -> Variables:
+#   - FRONTEND_ENV_FILE (optional): full .env file contents stored as a single variable
+#   - Individual overrides (optional): VITE_API_BASE_URL, VITE_GOOGLE_CLIENT_ID,
+#     VITE_SITE_URL, VITE_BASE_PATH, VITE_GA_MEASUREMENT_ID,
+#     VITE_SPAM_PROTECTION_MODE, VITE_TURNSTILE_SITE_KEY
+on:
+  push:
+    branches:
+      - release
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  check-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: RestroHub-FrontEnd
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: RestroHub-FrontEnd/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint frontend
+        run: npm run lint
+
+      - name: Run frontend unit tests
+        run: npm test
+
+      - name: Write frontend config from GitHub Actions variables
+        env:
+          FRONTEND_ENV_FILE: ${{ vars.FRONTEND_ENV_FILE }}
+          VAR_VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH }}
+          VAR_VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+          VAR_VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VAR_VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VAR_VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
+          VAR_VITE_SPAM_PROTECTION_MODE: ${{ vars.VITE_SPAM_PROTECTION_MODE }}
+          VAR_VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+        run: |
+          if [ -n "$FRONTEND_ENV_FILE" ]; then
+            printf '%s\n' "$FRONTEND_ENV_FILE" > .env
+          else
+            : > .env
+          fi
+
+          set_var() {
+            key="$1"
+            val="$2"
+            if [ -n "$val" ]; then
+              grep -v "^${key}=" .env > .env.tmp || true
+              mv .env.tmp .env
+              printf '%s=%s\n' "$key" "$val" >> .env
+            fi
+          }
+
+          set_var "VITE_BASE_PATH" "$VAR_VITE_BASE_PATH"
+          set_var "VITE_SITE_URL" "$VAR_VITE_SITE_URL"
+          set_var "VITE_API_BASE_URL" "$VAR_VITE_API_BASE_URL"
+          set_var "VITE_GOOGLE_CLIENT_ID" "$VAR_VITE_GOOGLE_CLIENT_ID"
+          set_var "VITE_GA_MEASUREMENT_ID" "$VAR_VITE_GA_MEASUREMENT_ID"
+          set_var "VITE_SPAM_PROTECTION_MODE" "$VAR_VITE_SPAM_PROTECTION_MODE"
+          set_var "VITE_TURNSTILE_SITE_KEY" "$VAR_VITE_TURNSTILE_SITE_KEY"
+
+          if ! grep -q '^VITE_BASE_PATH=' .env; then
+            echo "VITE_BASE_PATH=/${{ github.event.repository.name }}/" >> .env
+          fi
+          if ! grep -q '^VITE_SITE_URL=' .env; then
+            echo "VITE_SITE_URL=https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" >> .env
+          fi
+
+      - name: Build frontend
+        run: |
+          npm run build
+          # SPA fallback: copy index.html to 404.html so direct routes reload properly on GitHub Pages
+          cp dist/index.html dist/404.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: RestroHub-FrontEnd/dist
+
+  deploy:
+    needs: check-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
