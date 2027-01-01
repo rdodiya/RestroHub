@@ -35,18 +35,11 @@ const ServiceFAB = () => {
           } else if (data && data.restId) {
             setRestaurantId(data.restId);
             setServiceEnabled(data.serviceRequestEnabled === true);
-          } else {
-            setRestaurantId(1);
-            setServiceEnabled(true);
           }
-        } else {
-          setRestaurantId(1);
-          setServiceEnabled(true);
+          // Unknown restaurant: keep the button hidden rather than guess a tenant.
         }
       } catch (err) {
         console.warn('Could not check service request status:', err);
-        setRestaurantId(1);
-        setServiceEnabled(true);
       }
     };
     checkServiceStatus();

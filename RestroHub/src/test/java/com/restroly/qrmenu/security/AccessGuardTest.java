@@ -15,8 +15,10 @@ import com.restroly.qrmenu.user.repository.UserRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -115,6 +117,35 @@ class AccessGuardTest {
 
     assertTrue(access.order(100L));
     assertFalse(access.order(200L));
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void ownerlessCategoryIsNotReachableByTenantUsers() {
+    loginAs("a@rest-a.com", 1L, "ROLE_ADMIN");
+    TypedQuery<Long> query = mock(TypedQuery.class);
+    when(em.createQuery(anyString(), eq(Long.class))).thenReturn(query);
+    when(query.setParameter("id", 70L)).thenReturn(query);
+    when(query.getResultList()).thenReturn(Collections.singletonList(null));
+
+    assertFalse(access.category(70L));
+  }
+
+  @Test
+  void superAdminReachesAnyCategoryAndIsNotScoped() {
+    loginAs("root@restroly.com", null, "SUPER_ADMIN");
+
+    assertTrue(access.category(70L));
+    assertNull(access.restaurantScope());
+  }
+
+  @Test
+  void restaurantScopeIsNeverEmpty() {
+    loginAs("new@nowhere.com", null, "ROLE_ADMIN");
+    assertEquals(Set.of(-1L), access.restaurantScope());
+
+    loginAs("a@rest-a.com", 1L, "ROLE_ADMIN");
+    assertEquals(Set.of(1L), access.restaurantScope());
   }
 
   @Test

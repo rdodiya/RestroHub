@@ -29,6 +29,10 @@ public class Category {
   @Column(name = "description")
   private String description;
 
+  /** Owning restaurant (plain id, no FK). Null only for legacy rows: super admin only. */
+  @Column(name = "rest_id")
+  private Long restId;
+
   @Builder.Default
   @Column(name = "is_delete")
   private Boolean isDelete = false;

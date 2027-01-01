@@ -6,6 +6,9 @@ runs the TESTING-PRD section 6 flows and writes a redacted report. Track B (API/
 
 ## Run
 
+The backend (needs `JWT_SECRET`, dev profile on local SQL Server) and the Vite frontend must already be
+running; the steps are under "How to run Track A locally" in [STATUS.md](STATUS.md).
+
 ```bash
 npm install && npx playwright install chromium
 cp .env.example .env            # git-ignored; fill in the values below

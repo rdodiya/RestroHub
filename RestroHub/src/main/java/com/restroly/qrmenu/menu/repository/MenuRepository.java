@@ -30,9 +30,9 @@ public interface MenuRepository extends JpaRepository<Menu, Long> {
   Optional<Menu> findByBranch_BranchId(Long branchId);
 
   // ========== EXISTS ==========
-  boolean existsByMenuNameAndBranch_BranchId(String menuName, Long branchId);
+  boolean existsByMenuNameAndBranch_BranchIdAndIsDeletedFalse(String menuName, Long branchId);
 
-  boolean existsByMenuNameAndBranch_BranchIdAndMenuIdNot(
+  boolean existsByMenuNameAndBranch_BranchIdAndMenuIdNotAndIsDeletedFalse(
       String menuName, Long branchId, Long menuId);
 
   // ========== SEARCH ==========
@@ -57,14 +57,15 @@ public interface MenuRepository extends JpaRepository<Menu, Long> {
 
   // ========== FIND BY CATEGORY ==========
   @Query(
-      "SELECT m FROM Menu m JOIN m.categories c WHERE c.categoryId = :categoryId AND m.isDeleted = false")
+      "SELECT m FROM Menu m JOIN m.categories c WHERE c.categoryId = :categoryId AND m.isDeleted ="
+          + " false")
   List<Menu> findByCategoryId(@Param("categoryId") Long categoryId);
 
   // ========== FIND BY DATE & BRANCH ==========
   @Query(
-      "SELECT m FROM Menu m WHERE m.isDeleted = false AND "
-          + "(:branchId IS NULL OR m.branch.branchId = :branchId) AND "
-          + "(:date IS NULL OR ((m.startDate IS NULL OR m.startDate <= :date) AND (m.endDate IS NULL OR m.endDate >= :date)))")
+      "SELECT m FROM Menu m WHERE m.isDeleted = false AND (:branchId IS NULL OR m.branch.branchId ="
+          + " :branchId) AND (:date IS NULL OR ((m.startDate IS NULL OR m.startDate <= :date) AND"
+          + " (m.endDate IS NULL OR m.endDate >= :date)))")
   List<Menu> findActiveMenusByDateAndBranch(
       @Param("date") java.time.LocalDate date, @Param("branchId") Long branchId);
 }

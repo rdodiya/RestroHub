@@ -62,7 +62,7 @@ Commit and push after every task (`git push origin feature/track-a-playwright-ui
 ## How to run Track A locally (SQL Server dev profile)
 Work in the worktree `D:\projects\Restroly\.worktrees\track-a-ui` (branch `feature/track-a-playwright-ui`).
 Needs SQL Server on localhost:1433 (db `testDb`, `sqlcmd` on PATH) and JDK 21.
-1. Backend (from `RestroHub/`, Windows cmd): `set "JAVA_HOME=<path to JDK 21>"` and `set SPRING_MAIL_HOST=smtp.example.com` (stops real mail during runs), then `.\gradlew.bat bootRun`. Wait for "Started RestaurantApplication". Health: `http://localhost:8181/restroly/actuator/health`.
+1. Backend (from `RestroHub/`, Windows cmd): `set "JAVA_HOME=<path to JDK 21>"`, `set "JWT_SECRET=<random string, 32+ chars>"` (required, no default; the backend does not start without it), and `set SPRING_MAIL_HOST=smtp.example.com` (stops real mail during runs), then `.\gradlew.bat bootRun`. Wait for "Started RestaurantApplication". Health: `http://localhost:8181/restroly/actuator/health`.
 2. Frontend (from `RestroHub-FrontEnd/`): `npm install` once, then `set "VITE_API_BASE_URL=http://localhost:8181/restroly"` and `npx vite --port 3000 --strictPort`. Keep the quotes: a trailing space in the value turns the API URL into `/restroly%20/...` and every login fails with "Invalid username or password". Port 3000 must be free.
 3. Suite (from `RestroHub-Testing/playwright/`): `npm install` once and `npx playwright install chromium`. Copy `.env.example` to `.env` (git-ignored) and set `RH_SA_EMAIL`, `RH_SA_PASSWORD` (the dev seed super admin from `scripts/db/01_seed_users*.sql`), `RH_WEB_URL=http://localhost:3000`, and `DB_PASSWORD` for the DB-assisted steps. Never commit `.env`.
 4. Run: `npx playwright test tests/smoke --project=chromium` (about 1.5 min, includes the ~70 s tenant bootstrap), or `RH_SUITE=full npx playwright test tests/<folder> --project=chromium`. Reports go to `reports/<runid>/`. Headed and watchable: `RH_LIVE=1`.
@@ -170,3 +170,61 @@ Last known result: `tests/smoke` 4/4 passed (2026-12-17), teardown clean.
 - UNVERIFIED: tests/website-preview/slug.spec.ts is test.fixme. With fetchRestaurantId stubbed to a name that has no published site, the admin builder stayed blank for 30 s in the first run (cause not investigated: possibly the 404 site lookup, possibly the stub). Next step: stub the /sites/<slug>/config call too, or sign up a real restaurant with an awkward name, then drop .fixme and confirm F6.8-2.
 - UNVERIFIED too: preview.spec.ts section-link scroll and logo-click tests are test.fixme; both hit the 90 s test timeout in the first full run (machine was slow, 8 min run; the Contact nav link click inside the iframe is the suspect, .first() may pick a hidden link). Written against Navigation.jsx (nav links are #hero/#about/#menu/#gallery/#reservations/#contact; logo click scrolls to top and preventDefault).
 - Run record: first full run 10 passed, others timed out as above; a second consecutive green run was NOT completed (time limit).
+
+## Verification against fix/state-machine-guards (2026-12-27)
+Read from source on branch `fix/state-machine-guards` (HEAD 2ca72b0). The status text and commit messages were not trusted and nothing was run, so UI-only symptoms are marked "needs a run". Paths are relative to the repo root; the backend root is `RestroHub/src/main/java/com/restroly/qrmenu`.
+
+| Id | Finding | Verdict | Evidence |
+|---|---|---|---|
+| F6.1-1 | No return-to after login | Still open | `RestroHub-FrontEnd/src/pages/public/Login.jsx:244-245,285-286` always `navigate(postLoginPath(roles))` |
+| F6.1-2 | Session loss redirects with no message | Still open | `services/common/api.js:47-48` clears the session and sets `window.location.href = '/login'` |
+| F6.1-3 | Forgot-password reveals unknown email | Still open | `auth/service/AuthServiceImpl.java:175-179` |
+| F6.1-4 | Padded email not trimmed on login | Still open | `AuthServiceImpl.java:49-56` passes the username as typed; `Login.jsx:31` has no trim |
+| F6.1-5 | No token gives 403 not 401 | Still open | `config/SecurityConfig.java` configures no `exceptionHandling`/entry point |
+| F6.2-1 | Change password only checks length | Still open | `user/dto/ChangePasswordRequestDTO.java:19-20` (`@Size(min = 8)` only) |
+| F6.2-2 | New password equal to current accepted | Still open | `user/service/UserServiceImpl.java:575-581` |
+| F6.2-3 | Non-Latin profile name stored as "?" (SQL Server) | Still open | no `@Nationalized`/`nvarchar` anywhere under `src/main`; dev datasource is SQL Server |
+| F6.3-1 | Last Admin can be revoked | Still open | `user/service/RoleAssignmentService.java:89-105` has no last-admin check |
+| F6.3-2 | No max plan duration | Still open | `subscription/dto/RestaurantSubscriptionRequest.java:15` (no `@Max`), `SubscriptionServiceImpl.java:176-178` |
+| F6.4-1 | Duplicate branch names accepted | Contradicted by source, needs a run | `branch/service/BranchServiceImpl.java:52-61` rejects an exact duplicate with 409 and the form shows `response.data.message` (`BranchFormModal.jsx:108-112`). The spec only asserts the message text; case or padding variants depend on DB collation |
+| F6.4-2 | Emoji/non-Latin branch name stored as "?" (SQL Server) | Still open | same as F6.2-3 |
+| F6.4-3 | Table number 0 can be created | Contradicted by source, needs a run | `table/dto/TableRequestDTO.java:19-21` `@Min(1)` with `@Valid` at `table/controller/TableController.java:86`; the form only checks "not empty" (`TableFormModal.jsx:39`). Side effect: a counter table 0 cannot exist, see F6.9-5 |
+| F6.4-4 | "Download QRs" only says not available | Still open | `components/admin/store/tables/TablesHeader.jsx:12-13` |
+| F6.4-5 | Long branch name overflows card | Needs a run | `components/admin/store/branch/BranchCard.jsx:138-139` now has `min-w-0` and `truncate` |
+| F6.4-6 | Branch selector lists only 10 | Still open | `context/BranchContext.jsx:26-28` sends no size; default is 10 (`common/util/ApiConstants.java:17`). The branches page asks for 50 (`BranchesGrid.jsx:32-38`) |
+| F6.5-1 | Duplicate category names allowed | Still open | `category/service/CategoryServiceImpl.java:34-51` has no duplicate check |
+| F6.5-2 | Category lists show page 0 / 10 rows only | Still open | `components/admin/menu/menuCard/CategorySidebar.jsx:50` (`size=10`, no paging), `category/controller/CategoryController.java:47`. Lists are now per restaurant (F6.10-1), so tenants no longer crowd each other out |
+| F6.5-3 | Food delete 500 on SQL Server | Still open (PostgreSQL fine) | `food/entity/Food.java:29` `SET is_delete = true` |
+| F6.5-4 | Emoji/Arabic stored as "?" (SQL Server) | Still open | same as F6.2-3 |
+| F6.6-1 | No order status transition rules | Fixed | `common/enums/OrderStatus.java:30` `canTransitionTo`; enforced in `order/service/impl/OrderServiceImpl.java:178,193,290-298` (409 `INVALID_ORDER_STATUS_TRANSITION`) |
+| F6.6-3 | STAFF sees Rs 0 | Still open (display only) | server masks money (`order/dto/OrderResponse.java:139-150`) but `OrderCard.jsx:38-46,370` renders the missing value as "Rs 0" |
+| F6.6-5 | Dashboard live feed uses the default branch | Still open | `components/admin/dashboard/cards/LiveOrders.jsx:78-89` uses `fetchRestaurantId` branch, not the selected one |
+| F6.6-7 | Average Order Value card never renders | Still open | backend field is `avgOrderValue` (`admin/dashboard/dto/DashboardInsights.java:19`), card reads `averageOrderValue` (`StatsSection.jsx:129`) |
+| F6.6-9 | React duplicate-key warning on /admin/orders | Needs a run | list keys are `order.orderId` (`OrdersGrid.jsx:186`); the intermittent cause is not visible in source |
+| F6.6-10 | Create Order uses first branch by id | Still open | `components/admin/orders/Orders.jsx:83-97` takes the branch from `fetchRestaurantId` (`user/controller/UserController.java:272` `getBranches().get(0)`) |
+| F6.7-1 | Locked template gives no explanation | Partially fixed | `TemplateSelector.jsx:84-86` toasts "Upgrade to Pro"; `ThemeSelector.jsx:282-298` is still a disabled button; no plans screen for owners. Which picker the UI uses needs a run |
+| F6.7-2 | Plan end date ignored by template gate | Partially fixed | `SubscriptionServiceImpl.java:241-246` (`isInEffect`) is used by the gate (`template/service/SiteConfigServiceImpl.java:100`), but auto-renew rows never lapse (the form and server both default auto-renew to true, `:187`) and nothing sets EXPIRED |
+| F6.8-1 | Diner cart lost on reload | Still open | cart is React state; only table info goes to sessionStorage (`context/CustomerOrderContext.jsx:27-57`) |
+| F6.8-2 | Name with no a-z/0-9 gives empty slug | Still open | `context/SiteContext.jsx:488-496` (id fallback only when no name) |
+| F6.9-1 | Table/counter QR encodes numeric restaurant id; unknown site shows demo | Still open | `components/admin/store/tables/Tables.jsx:27-30` and `TableQRModal.jsx:12-15` use the id; `SiteContext.jsx:392-397` falls back to `defaultSiteData` |
+| F6.9-2 | Price change after add charged silently | Still open | server uses current price; no notice in `CustomerOrderContext.jsx` |
+| F6.9-3 | Unavailable item can be ordered | Fixed | `order/service/impl/OrderServiceImpl.java:99-101` ("sold out", 400) |
+| F6.9-5 | Counter QR cannot place an order | Still open | `OrderServiceImpl.java:78-84` needs an existing active `tableId`; `TableQRModal.jsx:16-17` sends only `tableNumber=0`, and a table 0 cannot be created (F6.4-3) |
+| F6.9-6 | "Pay via UPI" is a bare VPA | Fixed in source, needs a run | `order/controller/PublicOrderController.java:75-84` builds `upi://pay?...am=...` (`payment/service/PaymentServiceImpl.java:86-109`); no link without a branch UPI id; replay path `OrderServiceImpl.java:131-139` |
+| F6.9-7 | Waiter/bill requests not limited | Still open | `notification/service/ServiceRequestService.java` creates a PENDING row per call (`:84`), no throttle or duplicate check |
+| F6.9-8 | Reservations "confirmed" with no endpoint | Still open | `services/public/ApiService.js:99-110` simulates success; no reservation controller in the backend |
+| F6.9-9 | Cart drawer X covered, toasts cover buttons | Needs a run | layout/z-index only |
+| F6.9-10 | ServiceFAB React style warning | Needs a run | inline `styles.*` objects in `ServiceFAB.jsx`; warning source not visible. The hard-coded restaurant id 1 fallback is gone (`ServiceFAB.jsx:35-42`) |
+| F6.10-1 | Foods/categories shared across restaurants | Fixed | `t_category_master.rest_id` (V2 migration); `security/AccessGuard.java` `category`/`food`/`restaurantScope`; scoped lists `CategoryServiceImpl.java:75-78,154-157`, `FoodServiceImpl.java:126-139`; id routes `CategoryController.java:38-71`, `FoodController.java:74-316`. Existing databases need the backfill in ReadMe.md; categories used by no menu stay unowned (super admin only) |
+| F6.10-2 | MANAGER sees Add Branch; header search not wired | Still open | `components/admin/store/branch/BranchHeader.jsx:37` has no role check; `components/admin/Header.jsx:161-167` search input has no handler |
+| F6.11-1 | Inline links and checkbox under 44px | Still open | `Login.jsx:474` (`h-4 w-4` checkbox), `:524-528` (Sign Up link), `LiveOrders.jsx:137-141` (View All) |
+| F6.13-1 | Icon buttons with no accessible name | Still open | no `aria-label` in `Register.jsx` (only dark mode, `:279`) or `BranchCard.jsx`; the login eye is named (`Login.jsx:453`). Header profile button has visible text, so needs a run |
+| F6.13-2 | Branch select and builder controls unnamed | Still open | `Header.jsx:181-189` `<select>` has no label or `aria-label` |
+| F6.13-3 | Low contrast | Needs a run | computed colours; no related change on this branch |
+| F6.13-4 | Cards are buttons with interactive content; iframe aria-prohibited-attr | Needs a run | no related change on this branch |
+| F6.13-5 | Validation messages not announced | Still open | `role="alert"`/`aria-live` exist only in `components/common/ErrorBoundary.jsx` |
+| F6.14-1 | Blocked localStorage gives a blank page | Still open | `context/ThemeContext.jsx:9,19` no try/catch |
+| KNOWN_ISSUES | Re-creating a menu on a branch returned 409 | Fixed in source, needs a run on old DBs | `menu/service/MenuServiceImpl.java:57,187,259` check only non-deleted menus, entity has no unique key; databases made earlier need `scripts/db/05_drop_menu_branch_unique.sql` |
+
+Not checked individually (low, mixed display findings): mixed money formats, raw-minute KDS ages, waiter-call feedback. "Cancelled orders hidden": the Orders page now has a Cancelled filter (`Orders.jsx:151`), whether "All" hides them was not checked.
+Totals (49 rows): Fixed 3 (F6.6-1, F6.9-3, F6.10-1); fixed in source, not confirmed by a run 2 (F6.9-6, menu re-create); partially fixed 2 (F6.7-1, F6.7-2); needs a run 8 (F6.4-1, F6.4-3, F6.4-5, F6.6-9, F6.9-9, F6.9-10, F6.13-3, F6.13-4); still open 34.

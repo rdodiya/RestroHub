@@ -1,5 +1,6 @@
 import React from 'react';
 import { useSiteData } from '@context/SiteContext.jsx';
+import { safeUrl } from '../../utils/safeUrl';
 
 // ============================================
 // HERO SECTION COMPONENT
@@ -62,12 +63,12 @@ const HeroSection = () => {
         {/* CTA Buttons */}
         <div className="hero-cta">
           {hero.ctaPrimary?.label && (
-            <a href={hero.ctaPrimary.href || '#menu'} className="btn btn-primary">
+            <a href={safeUrl(hero.ctaPrimary.href, '#menu')} className="btn btn-primary">
               {hero.ctaPrimary.label}
             </a>
           )}
           {hero.ctaSecondary?.label && (
-            <a href={hero.ctaSecondary.href || '#reservations'} className="btn btn-outline">
+            <a href={safeUrl(hero.ctaSecondary.href, '#reservations')} className="btn btn-outline">
               {hero.ctaSecondary.label}
             </a>
           )}

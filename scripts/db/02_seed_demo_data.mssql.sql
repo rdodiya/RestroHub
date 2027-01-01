@@ -216,6 +216,11 @@ BEGIN TRY
               WHERE mc.menu_id = @menu_id AND mc.category_id = c.category_id
           );
 
+        -- Categories belong to one restaurant (rest_id): owner = this branch's restaurant
+        UPDATE t_category_master SET rest_id = @rest_id
+        WHERE rest_id IS NULL
+          AND CHARINDEX(N'|' + name + N'|', N'|' + @category_list + N'|') > 0;
+
         ;WITH nums AS (
             SELECT 1 AS n
             UNION ALL

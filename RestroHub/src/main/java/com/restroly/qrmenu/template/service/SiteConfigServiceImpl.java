@@ -2,6 +2,7 @@ package com.restroly.qrmenu.template.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.restroly.qrmenu.config.CloudinaryService;
+import com.restroly.qrmenu.exception.BusinessException;
 import com.restroly.qrmenu.exception.ResourceNotFoundException;
 import com.restroly.qrmenu.template.dto.*;
 import com.restroly.qrmenu.template.entity.Section;
@@ -11,12 +12,17 @@ import com.restroly.qrmenu.template.entity.Theme;
 import com.restroly.qrmenu.template.mapper.SiteConfigMapper;
 import com.restroly.qrmenu.template.repository.SiteConfigRepository;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -64,6 +70,12 @@ public class SiteConfigServiceImpl implements SiteConfigService {
 
     updateTheme(siteConfig.getTheme(), request.getTheme());
 
+    if (request.getSections() != null) {
+      for (SectionDTO section : request.getSections()) {
+        rejectUnsafeUrls(null, section.getContent());
+        rejectUnsafeUrls(null, section.getStyles());
+      }
+    }
     processBase64Images(request.getSections());
     updateSections(siteConfig, request.getSections());
 
@@ -166,6 +178,44 @@ public class SiteConfigServiceImpl implements SiteConfigService {
       section.setDisplayOrder(counter++);
       section.setIsVisible(dto.getIsVisible());
     }
+  }
+
+  /** Keys whose values the public site renders as link or embed targets (href, mapUrl, src...). */
+  private static final Pattern URL_KEY = Pattern.compile("(?i).*(href|url|link|src)");
+
+  private static final Pattern SCHEME = Pattern.compile("^([a-z][a-z0-9+.-]*):");
+  private static final Set<String> SAFE_SCHEMES = Set.of("http", "https", "mailto", "tel");
+
+  /**
+   * Walks section content and rejects script URLs anywhere, and any non-http(s)/mailto/tel scheme
+   * in link fields. The public site renders these values on the same origin as the admin app.
+   */
+  static void rejectUnsafeUrls(String key, Object value) {
+    if (value instanceof Map<?, ?> map) {
+      map.forEach((k, v) -> rejectUnsafeUrls(String.valueOf(k), v));
+    } else if (value instanceof List<?> list) {
+      list.forEach(v -> rejectUnsafeUrls(key, v));
+    } else if (value instanceof String s && !isSafeUrlValue(key, s)) {
+      throw new BusinessException(
+          "Unsupported link in field '" + key + "': use an http(s), mailto, tel or relative link",
+          HttpStatus.BAD_REQUEST,
+          "UNSAFE_URL");
+    }
+  }
+
+  static boolean isSafeUrlValue(String key, String value) {
+    // Browsers drop whitespace and control characters inside a scheme, so compare without them.
+    String compact = value.replaceAll("[\\x00-\\x20\\x7F]", "").toLowerCase(Locale.ROOT);
+    if (compact.startsWith("javascript:") || compact.startsWith("vbscript:")) {
+      return false;
+    }
+    if (key == null || !URL_KEY.matcher(key).matches()) {
+      return true;
+    }
+    Matcher scheme = SCHEME.matcher(compact);
+    return !scheme.find()
+        || SAFE_SCHEMES.contains(scheme.group(1))
+        || compact.startsWith("data:image/");
   }
 
   private void processBase64Images(List<SectionDTO> sections) {

@@ -23,8 +23,10 @@ WORKDIR /app
 COPY --from=build /out/app.jar app.jar
 USER app
 
+# Deployed images run the prod profile; docker-compose.yml passes SPRING_PROFILES_ACTIVE=dev for
+# the local stack. JWT_SECRET has no default in any profile.
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=75" \
-    SPRING_PROFILES_ACTIVE=dev
+    SPRING_PROFILES_ACTIVE=prod
 EXPOSE 8181
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=10 \

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useSiteData } from '@context/SiteContext.jsx';
+import { safeUrl } from '../../utils/safeUrl';
 
 // ============================================
 // CONTACT SECTION COMPONENT
@@ -8,224 +9,204 @@ import { useSiteData } from '@context/SiteContext.jsx';
 
 // Icon components with enhanced styling
 const LocationIcon = () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-        <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-    </svg>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+    <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+  </svg>
 );
 
 const HoursIcon = () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-    </svg>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+  </svg>
 );
 
 const PhoneIcon = () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-    </svg>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+  </svg>
 );
 
 const ContactSection = () => {
-    const { siteData } = useSiteData();
+  const { siteData } = useSiteData();
 
-    if (!siteData) return null;
+  if (!siteData) return null;
 
-    const { contact = {} } = siteData;
+  const { contact = {} } = siteData;
 
-    /*
-     * Keep all contact section content dynamic.
-     * Only icons/colors are static design elements.
-     */
-    const contactItems = [
-        {
-            key: "location",
-            icon: <LocationIcon />,
-            gradient: "linear-gradient(135deg, #f59e0b, #d97706)",
-            color: "#f59e0b",
-            ...(contact.location || {})
-        },
-        {
-            key: "hours",
-            icon: <HoursIcon />,
-            gradient: "linear-gradient(135deg, #8b5cf6, #7c3aed)",
-            color: "#8b5cf6",
-            ...(contact.hours || {})
-        },
-        {
-            key: "contact",
-            icon: <PhoneIcon />,
-            gradient: "linear-gradient(135deg, #10b981, #059669)",
-            color: "#10b981",
-            ...(contact.contact || {})
-        }
-    ];
+  /*
+   * Keep all contact section content dynamic.
+   * Only icons/colors are static design elements.
+   */
+  const contactItems = [
+    {
+      key: 'location',
+      icon: <LocationIcon />,
+      gradient: 'linear-gradient(135deg, #f59e0b, #d97706)',
+      color: '#f59e0b',
+      ...(contact.location || {}),
+    },
+    {
+      key: 'hours',
+      icon: <HoursIcon />,
+      gradient: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+      color: '#8b5cf6',
+      ...(contact.hours || {}),
+    },
+    {
+      key: 'contact',
+      icon: <PhoneIcon />,
+      gradient: 'linear-gradient(135deg, #10b981, #059669)',
+      color: '#10b981',
+      ...(contact.contact || {}),
+    },
+  ];
 
-    return (
-        <section id="contact" className="contact section">
+  return (
+    <section id="contact" className="contact section">
+      {/* ================= BACKGROUND DECORATION ================= */}
 
-            {/* ================= BACKGROUND DECORATION ================= */}
+      <div className="contact-bg-decoration">
+        <div className="decoration-circle decoration-circle-1"></div>
+        <div className="decoration-circle decoration-circle-2"></div>
+        <div className="decoration-circle decoration-circle-3"></div>
+      </div>
 
-            <div className="contact-bg-decoration">
-                <div className="decoration-circle decoration-circle-1"></div>
-                <div className="decoration-circle decoration-circle-2"></div>
-                <div className="decoration-circle decoration-circle-3"></div>
+      <div className="container">
+        {/* ================= HEADER ================= */}
+
+        <div className="contact-header">
+          <h2 className="contact-main-title font-heading">
+            {contact.sectionTitle || 'Get in Touch'}
+          </h2>
+
+          <p className="contact-subtitle">
+            {contact.sectionSubtitle ||
+              "We'd love to hear from you. Visit us or reach out anytime."}
+          </p>
+        </div>
+
+        {/* ================= CONTACT CARDS ================= */}
+
+        <div className="contact-grid">
+          {contactItems.map((item, index) => (
+            <div
+              key={item.key}
+              className="contact-item"
+              style={{
+                animationDelay: `${index * 0.1}s`,
+              }}
+            >
+              {/* Icon */}
+
+              <div
+                className="contact-icon"
+                style={{
+                  '--icon-gradient': item.gradient,
+                  '--icon-color': item.color,
+                }}
+              >
+                <div className="icon-glow"></div>
+
+                {item.icon}
+              </div>
+
+              {/* Dynamic Title */}
+
+              <h3 className="contact-title font-heading">{item.title}</h3>
+
+              {/* Dynamic Lines */}
+
+              <div className="contact-lines">
+                {(item.lines || []).map((line, lineIndex) => (
+                  <p key={lineIndex}>{line}</p>
+                ))}
+              </div>
+
+              {/* Dynamic Google Maps Link */}
+
+              {item.key === 'location' && item.mapUrl && (
+                <a
+                  href={safeUrl(item.mapUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contact-link"
+                >
+                  <span>Get Directions</span>
+
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M3 8h10M9 4l4 4-4 4" />
+                  </svg>
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* ================= MAP ================= */}
+
+        {contact.mapEmbedUrl && (
+          <div className="contact-map-wrapper">
+            {/* Map Header */}
+
+            <div className="map-header">
+              <div className="map-pin-icon">📍</div>
+
+              <h3 className="map-title font-heading">{contact.mapTitle || 'Find Us Here'}</h3>
             </div>
 
-            <div className="container">
+            {/* Map */}
 
-                {/* ================= HEADER ================= */}
+            <div className="contact-map">
+              <iframe
+                src={safeUrl(contact.mapEmbedUrl, 'about:blank')}
+                width="100%"
+                height="300"
+                style={{
+                  border: 0,
+                  filter: 'grayscale(100%) invert(92%) contrast(83%)',
+                }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title={contact.mapTitle || 'Restaurant Location'}
+              />
 
-                <div className="contact-header">
-
-                    <h2 className="contact-main-title font-heading">
-                        {contact.sectionTitle || "Get in Touch"}
-                    </h2>
-
-                    <p className="contact-subtitle">
-                        {contact.sectionSubtitle ||
-                            "We'd love to hear from you. Visit us or reach out anytime."}
-                    </p>
-
-                </div>
-
-                {/* ================= CONTACT CARDS ================= */}
-
-                <div className="contact-grid">
-
-                    {contactItems.map((item, index) => (
-
-                        <div
-                            key={item.key}
-                            className="contact-item"
-                            style={{
-                                animationDelay: `${index * 0.1}s`
-                            }}
-                        >
-
-                            {/* Icon */}
-
-                            <div
-                                className="contact-icon"
-                                style={{
-                                    "--icon-gradient": item.gradient,
-                                    "--icon-color": item.color
-                                }}
-                            >
-                                <div className="icon-glow"></div>
-
-                                {item.icon}
-                            </div>
-
-                            {/* Dynamic Title */}
-
-                            <h3 className="contact-title font-heading">
-                                {item.title}
-                            </h3>
-
-                            {/* Dynamic Lines */}
-
-                            <div className="contact-lines">
-
-                                {(item.lines || []).map((line, lineIndex) => (
-
-                                    <p key={lineIndex}>
-                                        {line}
-                                    </p>
-
-                                ))}
-
-                            </div>
-
-                            {/* Dynamic Google Maps Link */}
-
-                            {item.key === "location" && item.mapUrl && (
-
-                                <a
-                                    href={item.mapUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="contact-link"
-                                >
-
-                                    <span>
-                                        Get Directions
-                                    </span>
-
-                                    <svg
-                                        width="16"
-                                        height="16"
-                                        viewBox="0 0 16 16"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                    >
-                                        <path d="M3 8h10M9 4l4 4-4 4" />
-                                    </svg>
-
-                                </a>
-
-                            )}
-
-                        </div>
-
-                    ))}
-
-                </div>
-
-                {/* ================= MAP ================= */}
-
-                {contact.mapEmbedUrl && (
-
-                    <div className="contact-map-wrapper">
-
-                        {/* Map Header */}
-
-                        <div className="map-header">
-
-                            <div className="map-pin-icon">
-                                📍
-                            </div>
-
-                            <h3 className="map-title font-heading">
-                                {contact.mapTitle || "Find Us Here"}
-                            </h3>
-
-                        </div>
-
-                        {/* Map */}
-
-                        <div className="contact-map">
-
-                            <iframe
-                                src={contact.mapEmbedUrl}
-                                width="100%"
-                                height="300"
-                                style={{
-                                    border: 0,
-                                    filter:
-                                        "grayscale(100%) invert(92%) contrast(83%)"
-                                }}
-                                allowFullScreen
-                                loading="lazy"
-                                referrerPolicy="no-referrer-when-downgrade"
-                                title={
-                                    contact.mapTitle ||
-                                    "Restaurant Location"
-                                }
-                            />
-
-                            <div className="map-overlay"></div>
-
-                        </div>
-
-                    </div>
-
-                )}
-
+              <div className="map-overlay"></div>
             </div>
+          </div>
+        )}
+      </div>
 
-            <style>{`
+      <style>{`
                 .contact {
                     background-color: var(--color-bg-secondary);
                     position: relative;
@@ -567,8 +548,8 @@ const ContactSection = () => {
                     }
                 }
             `}</style>
-        </section>
-    );
+    </section>
+  );
 };
 
 export default ContactSection;

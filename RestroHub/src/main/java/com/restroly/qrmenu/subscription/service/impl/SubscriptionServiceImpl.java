@@ -2,6 +2,7 @@ package com.restroly.qrmenu.subscription.service.impl;
 
 import com.restroly.qrmenu.audit.entity.AuditAction;
 import com.restroly.qrmenu.audit.service.AuditLogService;
+import com.restroly.qrmenu.exception.BusinessException;
 import com.restroly.qrmenu.restaurant.entity.Restaurant;
 import com.restroly.qrmenu.restaurant.repository.RestaurantRepository;
 import com.restroly.qrmenu.subscription.dto.*;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -119,6 +121,11 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     if (!planRepository.existsById(planId)) {
       throw new RuntimeException("Plan not found with id: " + planId);
     }
+    if (restaurantSubscriptionRepository.existsByPlan_Id(planId)) {
+      throw new BusinessException(
+          "Plan " + planId + " is used by restaurant subscriptions; deactivate it instead",
+          HttpStatus.CONFLICT);
+    }
     planRepository.deleteById(planId);
   }
 
@@ -152,6 +159,9 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             .findById(request.getPlanId())
             .orElseThrow(
                 () -> new RuntimeException("Plan not found with id: " + request.getPlanId()));
+    if (Boolean.FALSE.equals(plan.getIsActive())) {
+      throw new BusinessException("Plan " + plan.getId() + " is inactive");
+    }
 
     Optional<RestaurantSubscription> existingActive =
         restaurantSubscriptionRepository.findActiveSubscriptionByRestaurantId(restaurantId);
@@ -197,6 +207,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
   public RestaurantSubscriptionDto getRestaurantSubscription(Long restaurantId) {
     return restaurantSubscriptionRepository
         .findActiveSubscriptionByRestaurantId(restaurantId)
+        .filter(SubscriptionServiceImpl::isInEffect)
         .map(this::mapToDto)
         .orElseThrow(
             () ->
@@ -217,13 +228,25 @@ public class SubscriptionServiceImpl implements SubscriptionService {
   public Optional<String> getFeatureValue(Long restaurantId, String featureKey) {
     return restaurantSubscriptionRepository
         .findActiveSubscriptionByRestaurantId(restaurantId)
+        .filter(SubscriptionServiceImpl::isInEffect)
         .flatMap(
             sub ->
                 mappingRepository.findByPlanId(sub.getPlan().getId()).stream()
+                    .filter(m -> !Boolean.FALSE.equals(m.getFeature().getIsActive()))
                     .filter(m -> m.getFeature().getFeatureKey().equals(featureKey))
                     .map(PlanFeatureMapping::getFeatureValue)
                     .filter(java.util.Objects::nonNull)
                     .findFirst());
+  }
+
+  /**
+   * An ACTIVE row past its end date no longer grants the plan, unless it auto-renews. ponytail: no
+   * billing or scheduler exists, so auto-renew rows never lapse; add an expiry job with billing.
+   */
+  static boolean isInEffect(RestaurantSubscription sub) {
+    return sub.getEndDate() == null
+        || sub.getEndDate().isAfter(LocalDateTime.now())
+        || Boolean.TRUE.equals(sub.getIsAutoRenew());
   }
 
   private SubscriptionPlanDto mapToDto(SubscriptionPlan plan) {
