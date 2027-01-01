@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Dialog } from '@headlessui/react';
+import FieldHint from '@components/common/FieldHint';
 import { X, Loader2, CreditCard, Info, AlertCircle } from 'lucide-react';
 import api from '@services/common/api';
 import toast from 'react-hot-toast';
@@ -46,7 +47,7 @@ const UPIFormModal = ({ isOpen, branchId, onClose, onSuccess }) => {
         branchId: Number(branchId),
         name: trimmedName,
         upiId: trimmedUpi,
-        isDefault: Boolean(formData.isDefault)
+        isDefault: Boolean(formData.isDefault),
       });
 
       toast.success('UPI link added successfully!');
@@ -55,7 +56,9 @@ const UPIFormModal = ({ isOpen, branchId, onClose, onSuccess }) => {
       onClose();
     } catch (err) {
       console.error('Failed to create UPI link:', err.response?.data || err);
-      const msg = err.response?.data?.message || 'Failed to add UPI link. Please verify the details and try again.';
+      const msg =
+        err.response?.data?.message ||
+        'Failed to add UPI link. Please verify the details and try again.';
       setError(msg);
       toast.error(msg);
     } finally {
@@ -70,37 +73,35 @@ const UPIFormModal = ({ isOpen, branchId, onClose, onSuccess }) => {
   };
 
   const inputClass = `
-    w-full rounded-lg border border-gray-200 bg-white
-    px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400
-    outline-none transition-all
-    focus:border-blue-300 focus:ring-2 focus:ring-blue-100
+    w-full rounded-lg border border-line bg-raised
+    px-4 py-2.5 text-sm text-fg placeholder:text-fg-3
+    outline-none transition-colors
+    focus:border-accent focus:ring-2 focus:ring-accent/20
   `;
 
   return (
-    <Dialog open={isOpen} onClose={handleClose} className="relative z-50">
-      <div className="fixed inset-0 bg-black/30 backdrop-blur-sm" />
+    <Dialog open={isOpen} onClose={handleClose} className="app-ui font-ui relative z-50 text-fg">
+      <div className="fixed inset-0 bg-scrim/60" />
       <div className="fixed inset-0 flex items-center justify-center p-4">
         <Dialog.Panel
           className="
             w-full max-w-md overflow-hidden rounded-2xl
-            border border-gray-200 bg-white shadow-xl
+            border border-line bg-raised shadow-pop animate-fade-up
           "
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 sm:px-6">
+          <div className="flex items-center justify-between border-b border-line px-5 py-4 sm:px-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50">
-                <CreditCard className="h-5 w-5 text-blue-600" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft">
+                <CreditCard className="h-5 w-5 text-accent-ink" />
               </div>
-              <Dialog.Title className="text-lg font-bold text-gray-900">
-                Add UPI Link
-              </Dialog.Title>
+              <Dialog.Title className="text-lg font-bold text-fg">Add UPI Link</Dialog.Title>
             </div>
             <button
               onClick={handleClose}
               className="
                 inline-flex h-8 w-8 items-center justify-center
-                rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600
+                rounded-lg text-fg-3 hover:bg-surface-2 hover:text-fg-2 btn-press
                 transition-colors
               "
             >
@@ -112,17 +113,15 @@ const UPIFormModal = ({ isOpen, branchId, onClose, onSuccess }) => {
           <form onSubmit={handleSubmit}>
             <div className="space-y-4 px-5 py-5 sm:px-6">
               {error && (
-                <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
+                <div className="flex items-center gap-2 rounded-lg border border-danger-line bg-danger-bg p-3 text-xs text-danger">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-danger" />
                   <span>{error}</span>
                 </div>
               )}
 
               {/* Name */}
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-gray-800">
-                  Account Name
-                </label>
+                <label className="mb-1.5 block text-sm font-medium text-fg">Account Name</label>
                 <input
                   type="text"
                   value={formData.name}
@@ -130,49 +129,63 @@ const UPIFormModal = ({ isOpen, branchId, onClose, onSuccess }) => {
                     setFormData({ ...formData, name: e.target.value });
                     setFieldErrors((p) => ({ ...p, name: undefined }));
                   }}
-                  className={`${fieldErrors.name ? 'border-red-500' : 'border-gray-200'} ${inputClass}`}
+                  className={`${fieldErrors.name ? 'border-danger' : 'border-line'} ${inputClass}`}
                   placeholder="e.g., Main Account, PhonePe Merchant"
                   aria-required="true"
                   aria-invalid={fieldErrors.name ? 'true' : 'false'}
                   aria-describedby={fieldErrors.name ? 'err-upi-name' : undefined}
                 />
-                {fieldErrors.name && <p id="err-upi-name" className="mt-1.5 text-xs text-red-500">{fieldErrors.name}</p>}
+                {fieldErrors.name && (
+                  <p id="err-upi-name" className="mt-1.5 text-xs text-danger">
+                    {fieldErrors.name}
+                  </p>
+                )}
               </div>
 
               {/* UPI ID */}
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-gray-800">
-                  UPI ID
+                <label htmlFor="upi-id" className="mb-1.5 block text-sm font-medium text-fg">
+                  UPI ID{' '}
+                  <FieldHint
+                    id="hint-upi-id"
+                    label="UPI ID"
+                    text="Format name@bank, for example restaurant@okicici"
+                  />
                 </label>
                 <input
+                  id="upi-id"
                   type="text"
                   value={formData.upiId}
                   onChange={(e) => {
                     setFormData({ ...formData, upiId: e.target.value });
                     setFieldErrors((p) => ({ ...p, upiId: undefined }));
                   }}
-                  className={`${fieldErrors.upiId ? 'border-red-500' : 'border-gray-200'} ${inputClass}`}
+                  className={`${fieldErrors.upiId ? 'border-danger' : 'border-line'} ${inputClass}`}
                   placeholder="yourname@paytm or 9876543210@ybl"
                   aria-required="true"
                   aria-invalid={fieldErrors.upiId ? 'true' : 'false'}
-                  aria-describedby={fieldErrors.upiId ? 'err-upi-id' : undefined}
+                  aria-describedby={['hint-upi-id', fieldErrors.upiId && 'err-upi-id']
+                    .filter(Boolean)
+                    .join(' ')}
                 />
-                {fieldErrors.upiId && <p id="err-upi-id" className="mt-1.5 text-xs text-red-500">{fieldErrors.upiId}</p>}
-                <p className="mt-1.5 flex items-start gap-1.5 text-xs text-gray-500">
-                  <Info className="mt-0.5 h-3 w-3 shrink-0 text-gray-400" />
+                {fieldErrors.upiId && (
+                  <p id="err-upi-id" className="mt-1.5 text-xs text-danger">
+                    {fieldErrors.upiId}
+                  </p>
+                )}
+                <p className="mt-1.5 flex items-start gap-1.5 text-xs text-fg-3">
+                  <Info className="mt-0.5 h-3 w-3 shrink-0 text-fg-3" />
                   Enter your VPA / UPI ID from GPay, PhonePe, Paytm, BHIM, etc.
                 </p>
               </div>
 
               {/* Is Default Checkbox */}
-              <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer pt-1">
+              <label className="flex items-center gap-2 text-sm text-fg-2 cursor-pointer pt-1">
                 <input
                   type="checkbox"
                   checked={formData.isDefault}
-                  onChange={(e) =>
-                    setFormData({ ...formData, isDefault: e.target.checked })
-                  }
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 h-4 w-4"
+                  onChange={(e) => setFormData({ ...formData, isDefault: e.target.checked })}
+                  className="rounded border-line-strong text-accent focus:ring-accent/20 h-4 w-4"
                 />
                 <span className="font-medium">Set as default payment handle</span>
               </label>
@@ -180,25 +193,26 @@ const UPIFormModal = ({ isOpen, branchId, onClose, onSuccess }) => {
               {/* Info Box */}
               <div
                 className="
-                  rounded-lg border border-blue-100 bg-blue-50 p-3
+                  rounded-lg border border-accent-line bg-accent-soft p-3
                 "
               >
-                <p className="text-xs leading-relaxed text-blue-700">
-                  <strong className="font-semibold">Note:</strong> Setting as default will automatically route all table QR code customer payments to this UPI account.
+                <p className="text-xs leading-relaxed text-accent-ink">
+                  <strong className="font-semibold">Note:</strong> Setting as default will
+                  automatically route all table QR code customer payments to this UPI account.
                 </p>
               </div>
             </div>
 
             {/* Footer */}
-            <div className="flex items-center gap-3 border-t border-gray-100 px-5 py-4 sm:px-6">
+            <div className="flex items-center gap-3 border-t border-line px-5 py-4 sm:px-6">
               <button
                 type="button"
                 onClick={handleClose}
                 disabled={submitting}
                 className="
-                  flex-1 rounded-lg border border-gray-200 px-4 py-2.5
-                  text-sm font-medium text-gray-700
-                  hover:bg-gray-50 transition-colors
+                  flex-1 rounded-lg border border-line px-4 py-2.5
+                  text-sm font-medium text-fg-2
+                  hover:bg-surface-2 btn-press
                   disabled:opacity-50
                 "
               >
@@ -209,9 +223,9 @@ const UPIFormModal = ({ isOpen, branchId, onClose, onSuccess }) => {
                 disabled={submitting}
                 className="
                   flex-1 inline-flex items-center justify-center gap-2
-                  rounded-lg bg-blue-600 px-4 py-2.5
-                  text-sm font-semibold text-white shadow-sm
-                  hover:bg-blue-700 transition-colors
+                  rounded-lg bg-accent px-4 py-2.5
+                  text-sm font-semibold text-on-accent shadow-sm
+                  hover:bg-accent-hover btn-press
                   disabled:opacity-50
                 "
               >

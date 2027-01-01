@@ -15,52 +15,58 @@ import Footer from '@components/customer/Footer.jsx';
 import ServiceFAB from '@components/customer/ServiceFAB.jsx';
 import TableBanner from '@components/customer/TableBanner.jsx';
 import CustomerOrderDrawer from '@components/customer/CustomerOrderDrawer.jsx';
+import TablesidePage from '@components/customer/tableside/TablesidePage.jsx';
+import { resolveCustomerTemplate } from '@/utils/customerTemplate';
 
 // ============================================
 // MAIN APP COMPONENT
 // ============================================
 
 const AppContent = () => {
-    const { loading, error } = useSiteData();
+  const { loading, error, siteData } = useSiteData();
 
-    // Show loader while fetching data
-    if (loading) {
-        return <Loader message="Loading experience..." />;
-    }
+  // Show loader while fetching data
+  if (loading) {
+    return <Loader message="Loading experience..." />;
+  }
 
-    // Show error state (optional - currently falls back to default data)
-    if (error) {
-        console.warn('Using fallback data due to API error:', error);
-    }
+  // Show error state (optional - currently falls back to default data)
+  if (error) {
+    console.warn('Using fallback data due to API error:', error);
+  }
 
-    return (
-        <div className="app">
-            <TableBanner />
-            <Navigation />
-            <main>
-                <HeroSection />
-                <AboutSection />
-                <MenuSection />
-                <GallerySection />
-                <ServiceFAB />
-                <ReservationsSection />
-                <ContactSection />
-            </main>
-            <Footer />
-            <CustomerOrderDrawer />
-        </div>
-    );
+  if (resolveCustomerTemplate(siteData?.templateKey) === 'tableside') {
+    return <TablesidePage />;
+  }
+
+  return (
+    <div className="app">
+      <TableBanner />
+      <Navigation />
+      <main>
+        <HeroSection />
+        <AboutSection />
+        <MenuSection />
+        <GallerySection />
+        <ServiceFAB />
+        <ReservationsSection />
+        <ContactSection />
+      </main>
+      <Footer />
+      <CustomerOrderDrawer />
+    </div>
+  );
 };
 
 // App wrapper with context provider
 const App = () => {
-    return (
-        <CustomerOrderProvider>
-            <SiteProvider>
-                <AppContent />
-            </SiteProvider>
-        </CustomerOrderProvider>
-    );
+  return (
+    <CustomerOrderProvider>
+      <SiteProvider>
+        <AppContent />
+      </SiteProvider>
+    </CustomerOrderProvider>
+  );
 };
 
 export default App;

@@ -10,12 +10,10 @@
 
 import { useState } from 'react';
 import { Save, Globe, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
-import { useAdminTheme } from '@context/AdminThemeContext';
 
 const WebsiteHeader = ({ onSave }) => {
   const [status, setStatus] = useState('idle'); // idle | saving | success | error
   const [errorMsg, setErrorMsg] = useState('');
-  const { isDark } = useAdminTheme();
 
   const handleSave = async () => {
     try {
@@ -33,18 +31,10 @@ const WebsiteHeader = ({ onSave }) => {
   };
 
   const btnStyle = {
-    idle: isDark
-      ? 'bg-blue-600/20 text-blue-400 border-blue-500/30 hover:bg-blue-600/30'
-      : 'bg-blue-600 text-white border-transparent hover:bg-blue-700 shadow-sm',
-    saving: isDark
-      ? 'bg-blue-900/30 text-blue-400 border-blue-800 cursor-not-allowed opacity-60'
-      : 'bg-blue-400 text-white border-transparent cursor-not-allowed opacity-75',
-    success: isDark
-      ? 'bg-green-900/30 text-green-400 border-green-700/50'
-      : 'bg-green-600 text-white border-transparent',
-    error: isDark
-      ? 'bg-red-900/30 text-red-400 border-red-700/50'
-      : 'bg-red-600 text-white border-transparent',
+    idle: 'bg-accent text-on-accent border-transparent hover:bg-accent-hover shadow-sm',
+    saving: 'bg-accent text-on-accent border-transparent cursor-not-allowed opacity-75',
+    success: 'bg-ok text-canvas border-transparent',
+    error: 'bg-danger text-canvas border-transparent',
   };
 
   return (
@@ -52,18 +42,16 @@ const WebsiteHeader = ({ onSave }) => {
       {/* Left */}
       <div>
         <div className="flex items-center gap-2">
-          <div className={`p-2 rounded-xl ${isDark ? 'bg-blue-900/40 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
+          <div className="p-2 rounded-xl bg-accent-soft text-accent-ink">
             <Globe className="h-5 w-5" />
           </div>
-          <h2 className={`text-xl font-bold sm:text-2xl ${isDark ? 'text-white' : 'text-gray-900'}`}>
-            Website Customization
-          </h2>
+          <h2 className="text-xl font-bold sm:text-2xl text-fg">Website Customization</h2>
         </div>
-        <p className={`mt-1.5 text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+        <p className="mt-1.5 text-sm text-fg-3">
           Configure colors, typography, brand sections, and view your live restaurant website.
         </p>
         {status === 'error' && (
-          <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-500">
+          <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-danger">
             <AlertCircle className="h-4 w-4 shrink-0" />
             {errorMsg}
           </p>
@@ -78,7 +66,7 @@ const WebsiteHeader = ({ onSave }) => {
           inline-flex w-full items-center justify-center gap-2
           rounded-xl px-5 py-2.5
           text-sm font-semibold
-          border transition-all duration-200
+          border btn-press
           disabled:opacity-50
           sm:w-auto
           ${btnStyle[status]}

@@ -27,8 +27,8 @@ const TablesHeader = ({ branchId, onAddTable, onGenerateCounterQR, totalTables =
           to="/admin/store/branches"
           className="
             inline-flex h-9 w-9 items-center justify-center
-            rounded-lg border border-gray-200 text-gray-600
-            hover:bg-gray-50 transition-colors
+            rounded-lg border border-line text-fg-2
+            hover:bg-surface-2 btn-press
             sm:h-10 sm:w-10
           "
         >
@@ -36,18 +36,18 @@ const TablesHeader = ({ branchId, onAddTable, onGenerateCounterQR, totalTables =
         </Link>
         <div>
           <div className="flex items-center gap-2">
-            <LayoutGrid className="h-5 w-5 text-blue-600 hidden sm:block" />
-            <h2 className="text-lg font-bold text-gray-900 sm:text-2xl">Tables</h2>
-            <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+            <LayoutGrid className="h-5 w-5 text-accent-ink hidden sm:block" />
+            <h2 className="text-lg font-bold text-fg sm:text-2xl">Tables</h2>
+            <span className="rounded bg-surface-2 px-2 py-0.5 text-xs font-medium text-fg-2">
               Branch #{branchId}
             </span>
             {totalTables > 0 && (
-              <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-ink">
                 {totalTables}
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-sm text-gray-500">Manage tables and QR codes</p>
+          <p className="mt-0.5 text-sm text-fg-3">Manage tables and QR codes</p>
         </div>
       </div>
 
@@ -58,9 +58,9 @@ const TablesHeader = ({ branchId, onAddTable, onGenerateCounterQR, totalTables =
           disabled={downloading}
           className="
             inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg
-            border border-gray-200 bg-white px-3 py-2 sm:px-4 sm:py-2.5
-            text-sm font-medium text-gray-700
-            hover:bg-gray-50 transition-colors
+            border border-line bg-raised px-3 py-2 sm:px-4 sm:py-2.5
+            text-sm font-medium text-fg-2
+            hover:bg-surface-2 btn-press
             disabled:opacity-50
           "
         >
@@ -75,9 +75,9 @@ const TablesHeader = ({ branchId, onAddTable, onGenerateCounterQR, totalTables =
           onClick={onGenerateCounterQR}
           className="
             inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg
-            border border-gray-200 bg-white px-3 py-2 sm:px-4 sm:py-2.5
-            text-sm font-medium text-gray-700
-            hover:bg-gray-50 transition-colors
+            border border-line bg-raised px-3 py-2 sm:px-4 sm:py-2.5
+            text-sm font-medium text-fg-2
+            hover:bg-surface-2 btn-press
           "
         >
           Counter QR
@@ -86,10 +86,10 @@ const TablesHeader = ({ branchId, onAddTable, onGenerateCounterQR, totalTables =
           onClick={onAddTable}
           className="
             inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg
-            bg-blue-50 px-3 py-2 sm:px-4 sm:py-2.5
-            text-sm font-medium text-blue-700
-            border border-blue-200
-            hover:bg-blue-100 transition-colors
+            bg-accent-soft px-3 py-2 sm:px-4 sm:py-2.5
+            text-sm font-medium text-accent-ink
+            border border-accent-line
+            hover:bg-accent-line/40 btn-press
           "
         >
           <Plus className="h-4 w-4" />

@@ -335,7 +335,7 @@ const Orders = () => {
           <div className="flex gap-2">
             <button
               onClick={() => setIsHistoryOpen(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-all active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-raised border border-line-strong px-4 py-2.5 text-sm font-semibold text-fg-2 shadow-sm hover:bg-surface-2 btn-press"
             >
               <RefreshCw className="h-4 w-4" />
               Order History
@@ -345,7 +345,7 @@ const Orders = () => {
                 setShowCreateOrder(true);
                 setErrorMessage('');
               }}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition-all active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent shadow-sm hover:bg-accent-hover btn-press"
             >
               <Plus className="h-4 w-4" />
               Create New Order
@@ -356,8 +356,8 @@ const Orders = () => {
 
       {/* Success Notification Alert */}
       {successMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+        <div className="flex items-center gap-2 rounded-xl border border-ok/30 bg-ok-bg px-4 py-3 text-sm text-ok">
+          <CheckCircle2 className="h-5 w-5 text-ok shrink-0" />
           <span>{successMessage}</span>
         </div>
       )}
@@ -366,23 +366,23 @@ const Orders = () => {
       {/* CREATE ORDER SECTION (PANEL / DRAWER)                       */}
       {/* ============================================================ */}
       {showCreateOrder && (
-        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-md transition-all">
+        <div className="overflow-hidden rounded-2xl border border-line bg-raised shadow-md transition-colors">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/70 px-5 py-4 sm:px-6">
+          <div className="flex items-center justify-between border-b border-line bg-surface px-5 py-4 sm:px-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-on-accent shadow-sm">
                 <ShoppingBag className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-gray-900">Create New POS Order</h3>
-                <p className="text-xs text-gray-500">
+                <h3 className="text-base font-bold text-fg">Create New POS Order</h3>
+                <p className="text-xs text-fg-3">
                   Select table, pick items from menu, and send directly to kitchen (KDS)
                 </p>
               </div>
             </div>
             <button
               onClick={handleCancel}
-              className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-200 hover:text-gray-700 transition-colors"
+              className="rounded-lg p-1.5 text-fg-3 hover:bg-surface-2 hover:text-fg-2 transition-colors"
               title="Close form"
             >
               <X className="h-5 w-5" />
@@ -394,11 +394,11 @@ const Orders = () => {
             {/* ── LEFT COLUMN: Menu Catalog (7 Cols) ────────────────── */}
             <div className="space-y-4 lg:col-span-7">
               <div className="flex items-center justify-between">
-                <h4 className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-                  <Utensils className="h-4 w-4 text-blue-600" />
+                <h4 className="flex items-center gap-2 text-sm font-semibold text-fg">
+                  <Utensils className="h-4 w-4 text-accent-ink" />
                   Menu Items Catalog
                 </h4>
-                <span className="text-xs font-medium text-gray-500">
+                <span className="text-xs font-medium text-fg-3">
                   {filteredFoods.length} items available
                 </span>
               </div>
@@ -406,18 +406,18 @@ const Orders = () => {
               {/* Search & Category Filter */}
               <div className="flex flex-col gap-2.5 sm:flex-row">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-fg-3" />
                   <input
                     type="text"
                     value={foodSearch}
                     onChange={(e) => setFoodSearch(e.target.value)}
                     placeholder="Search menu items..."
-                    className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-3 text-xs sm:text-sm text-gray-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-xl border border-line bg-raised py-2 pl-9 pr-3 text-xs sm:text-sm text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                   />
                   {foodSearch && (
                     <button
                       onClick={() => setFoodSearch('')}
-                      className="absolute right-2.5 top-2.5 text-xs text-gray-400 hover:text-gray-600"
+                      className="absolute right-2.5 top-2.5 text-xs text-fg-3 hover:text-fg-2"
                     >
                       Clear
                     </button>
@@ -430,10 +430,10 @@ const Orders = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedCategory('all')}
-                  className={`rounded-lg px-3 py-1.5 font-medium whitespace-nowrap transition-colors ${
+                  className={`rounded-lg px-3 py-1.5 font-medium whitespace-nowrap btn-press ${
                     selectedCategory === 'all'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      ? 'bg-accent text-on-accent'
+                      : 'bg-surface-2 text-fg-2 hover:bg-line'
                   }`}
                 >
                   All Items
@@ -450,10 +450,10 @@ const Orders = () => {
                         key={cat?.categoryId || cat?.id || catName}
                         type="button"
                         onClick={() => setSelectedCategory(catName)}
-                        className={`rounded-lg px-3 py-1.5 font-medium whitespace-nowrap transition-colors ${
+                        className={`rounded-lg px-3 py-1.5 font-medium whitespace-nowrap btn-press ${
                           isSelected
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                            ? 'bg-accent text-on-accent'
+                            : 'bg-surface-2 text-fg-2 hover:bg-line'
                         }`}
                       >
                         {catName}
@@ -465,15 +465,15 @@ const Orders = () => {
               {/* Food Items Grid */}
               <div className="max-h-[420px] overflow-y-auto space-y-2 pr-1">
                 {loadingFoods ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-gray-400">
-                    <RefreshCw className="h-6 w-6 animate-spin text-blue-600 mb-2" />
+                  <div className="flex flex-col items-center justify-center py-12 text-fg-3">
+                    <RefreshCw className="h-6 w-6 animate-spin text-accent-ink mb-2" />
                     <p className="text-xs">Loading menu items...</p>
                   </div>
                 ) : filteredFoods.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-gray-200 py-10 text-center text-gray-500">
-                    <Utensils className="mx-auto h-8 w-8 text-gray-300 mb-2" />
+                  <div className="rounded-xl border border-dashed border-line py-10 text-center text-fg-3">
+                    <Utensils className="mx-auto h-8 w-8 text-fg-3/70 mb-2" />
                     <p className="text-sm font-medium">No items found</p>
-                    <p className="text-xs text-gray-400">Try changing search query or category</p>
+                    <p className="text-xs text-fg-3">Try changing search query or category</p>
                   </div>
                 ) : (
                   filteredFoods.map((food) => {
@@ -485,10 +485,10 @@ const Orders = () => {
                     return (
                       <div
                         key={fId}
-                        className={`flex items-center justify-between rounded-xl border p-3 transition-all ${
+                        className={`flex items-center justify-between rounded-xl border p-3 transition-colors ${
                           inCart
-                            ? 'border-blue-200 bg-blue-50/40'
-                            : 'border-gray-100 bg-white hover:border-gray-200 hover:shadow-xs'
+                            ? 'border-accent-line bg-accent-soft/60'
+                            : 'border-line bg-raised hover:border-line-strong hover:shadow-xs'
                         }`}
                       >
                         <div className="min-w-0 flex-1 pr-3">
@@ -496,19 +496,19 @@ const Orders = () => {
                             {food.isVeg !== undefined && (
                               <span
                                 className={`h-2 w-2 rounded-full shrink-0 ${
-                                  food.isVeg ? 'bg-emerald-500' : 'bg-red-500'
+                                  food.isVeg ? 'bg-veg' : 'bg-nonveg'
                                 }`}
                                 title={food.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}
                               />
                             )}
-                            <p className="text-xs sm:text-sm font-semibold text-gray-900 truncate">
+                            <p className="text-xs sm:text-sm font-semibold text-fg truncate">
                               {fName}
                             </p>
                           </div>
-                          <div className="mt-0.5 flex items-center gap-2 text-xs text-gray-500">
-                            <span className="font-bold text-gray-900">₹{fPrice.toFixed(2)}</span>
+                          <div className="mt-0.5 flex items-center gap-2 text-xs text-fg-3">
+                            <span className="font-bold text-fg">₹{fPrice.toFixed(2)}</span>
                             {food.categoryName && (
-                              <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-600">
+                              <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] text-fg-2">
                                 {food.categoryName}
                               </span>
                             )}
@@ -517,21 +517,21 @@ const Orders = () => {
 
                         {/* Add / Quantity Control */}
                         {inCart ? (
-                          <div className="flex items-center gap-2 bg-white rounded-lg border border-blue-200 p-1 shadow-xs">
+                          <div className="flex items-center gap-2 bg-raised rounded-lg border border-accent-line p-1 shadow-xs">
                             <button
                               type="button"
                               onClick={() => handleQuantityChange(fId, -1)}
-                              className="flex h-6 w-6 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100"
+                              className="flex h-6 w-6 items-center justify-center rounded-md text-fg-2 hover:bg-surface-2"
                             >
                               <Minus className="h-3 w-3" />
                             </button>
-                            <span className="w-5 text-center text-xs font-bold text-blue-700">
+                            <span className="w-5 text-center text-xs font-bold text-accent-ink">
                               {inCart.quantity}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleQuantityChange(fId, 1)}
-                              className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-600 text-white hover:bg-blue-700"
+                              className="flex h-6 w-6 items-center justify-center rounded-md bg-accent text-on-accent hover:bg-accent-hover"
                             >
                               <Plus className="h-3 w-3" />
                             </button>
@@ -540,7 +540,7 @@ const Orders = () => {
                           <button
                             type="button"
                             onClick={() => handleItemAdd(food)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-600 hover:text-white transition-colors"
+                            className="inline-flex items-center gap-1 rounded-lg border border-accent-line bg-accent-soft px-2.5 py-1.5 text-xs font-semibold text-accent-ink hover:bg-accent-hover hover:text-on-accent transition-colors"
                           >
                             <Plus className="h-3.5 w-3.5" />
                             Add
@@ -554,17 +554,17 @@ const Orders = () => {
             </div>
 
             {/* ── RIGHT COLUMN: Customer, Table & Cart (5 Cols) ─────── */}
-            <div className="flex flex-col justify-between space-y-4 rounded-xl border border-gray-200 bg-gray-50/50 p-4 sm:p-5 lg:col-span-5">
+            <div className="flex flex-col justify-between space-y-4 rounded-xl border border-line bg-surface p-4 sm:p-5 lg:col-span-5">
               <div className="space-y-4">
-                <h4 className="flex items-center gap-2 text-sm font-semibold text-gray-800 border-b border-gray-200/80 pb-2">
-                  <Table2 className="h-4 w-4 text-blue-600" />
+                <h4 className="flex items-center gap-2 text-sm font-semibold text-fg border-b border-line/80 pb-2">
+                  <Table2 className="h-4 w-4 text-accent-ink" />
                   Order & Customer Details
                 </h4>
 
                 {/* Table Selection */}
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
-                    Table Number <span className="text-red-500">*</span>
+                  <label className="mb-1 block text-xs font-medium text-fg-2">
+                    Table Number <span className="text-danger">*</span>
                   </label>
                   {Array.isArray(tables) && tables.length > 0 ? (
                     <select
@@ -580,7 +580,7 @@ const Orders = () => {
                             : val,
                         }));
                       }}
-                      className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm text-gray-900 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                      className="w-full rounded-lg border border-line bg-raised px-3 py-2 text-xs sm:text-sm text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                       required
                     >
                       <option value="">-- Select Table --</option>
@@ -607,7 +607,7 @@ const Orders = () => {
                         }))
                       }
                       placeholder="e.g. 1, 2, 3"
-                      className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm text-gray-900 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                      className="w-full rounded-lg border border-line bg-raised px-3 py-2 text-xs sm:text-sm text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                       required
                     />
                   )}
@@ -616,11 +616,11 @@ const Orders = () => {
                 {/* Customer Name & Phone */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">
-                      Customer Name <span className="text-red-500">*</span>
+                    <label className="mb-1 block text-xs font-medium text-fg-2">
+                      Customer Name <span className="text-danger">*</span>
                     </label>
                     <div className="relative">
-                      <User className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-gray-400" />
+                      <User className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-fg-3" />
                       <input
                         type="text"
                         value={newOrder.customerName}
@@ -631,18 +631,18 @@ const Orders = () => {
                           }))
                         }
                         placeholder="John Doe"
-                        className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-8 pr-2.5 text-xs sm:text-sm text-gray-900 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                        className="w-full rounded-lg border border-line bg-raised py-2 pl-8 pr-2.5 text-xs sm:text-sm text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                         required
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">
+                    <label className="mb-1 block text-xs font-medium text-fg-2">
                       Customer Phone
                     </label>
                     <div className="relative">
-                      <Phone className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-gray-400" />
+                      <Phone className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-fg-3" />
                       <input
                         type="tel"
                         value={newOrder.customerPhone}
@@ -653,7 +653,7 @@ const Orders = () => {
                           }))
                         }
                         placeholder="9876543210"
-                        className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-8 pr-2.5 text-xs sm:text-sm text-gray-900 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                        className="w-full rounded-lg border border-line bg-raised py-2 pl-8 pr-2.5 text-xs sm:text-sm text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                       />
                     </div>
                   </div>
@@ -661,7 +661,7 @@ const Orders = () => {
 
                 {/* Special Instructions */}
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-fg-2">
                     Order Instructions (Optional)
                   </label>
                   <textarea
@@ -674,19 +674,19 @@ const Orders = () => {
                       }))
                     }
                     placeholder="e.g. Serve all items together, less spicy"
-                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm text-gray-900 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 resize-none"
+                    className="w-full rounded-lg border border-line bg-raised px-3 py-2 text-xs sm:text-sm text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-none"
                   />
                 </div>
 
                 {/* Selected Items List */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs font-semibold text-gray-700">
+                  <div className="flex items-center justify-between text-xs font-semibold text-fg-2">
                     <span>Order Cart ({totalItemsCount} items)</span>
                     {newOrder.selectedItems.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setNewOrder((prev) => ({ ...prev, selectedItems: [] }))}
-                        className="text-[11px] text-red-500 hover:underline"
+                        className="text-[11px] text-danger hover:underline"
                       >
                         Clear Cart
                       </button>
@@ -695,7 +695,7 @@ const Orders = () => {
 
                   <div className="max-h-[160px] overflow-y-auto space-y-2 pr-1">
                     {newOrder.selectedItems.length === 0 ? (
-                      <div className="rounded-lg border border-dashed border-gray-200 bg-white py-6 text-center text-xs text-gray-400">
+                      <div className="rounded-lg border border-dashed border-line bg-raised py-6 text-center text-xs text-fg-3">
                         No items added to order yet.
                         <br />
                         Click "+ Add" on any item from the catalog.
@@ -704,18 +704,18 @@ const Orders = () => {
                       newOrder.selectedItems.map((item) => (
                         <div
                           key={item.foodId}
-                          className="rounded-lg border border-gray-200 bg-white p-2.5 text-xs shadow-2xs space-y-1.5"
+                          className="rounded-lg border border-line bg-raised p-2.5 text-xs shadow-2xs space-y-1.5"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-semibold text-gray-900">{item.foodName}</span>
+                            <span className="font-semibold text-fg">{item.foodName}</span>
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-gray-900">
+                              <span className="font-bold text-fg">
                                 ₹{((item.price || 0) * item.quantity).toFixed(2)}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleItemRemove(item.foodId)}
-                                className="text-gray-400 hover:text-red-500 p-0.5"
+                                className="text-fg-3 hover:text-danger p-0.5"
                                 title="Remove item"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -731,23 +731,23 @@ const Orders = () => {
                                 handleSpecialRequestChange(item.foodId, e.target.value)
                               }
                               placeholder="Add special request (e.g. extra cheese)"
-                              className="flex-1 rounded border border-gray-100 bg-gray-50 px-2 py-1 text-[11px] text-gray-700 outline-none focus:bg-white focus:border-blue-300"
+                              className="flex-1 rounded border border-line bg-surface px-2 py-1 text-[11px] text-fg-2 outline-none focus:bg-raised focus:border-accent-line"
                             />
-                            <div className="flex items-center gap-1 rounded border border-gray-200 bg-gray-50 p-0.5">
+                            <div className="flex items-center gap-1 rounded border border-line bg-surface p-0.5">
                               <button
                                 type="button"
                                 onClick={() => handleQuantityChange(item.foodId, -1)}
-                                className="flex h-5 w-5 items-center justify-center rounded text-gray-600 hover:bg-white"
+                                className="flex h-5 w-5 items-center justify-center rounded text-fg-2 hover:bg-raised"
                               >
                                 <Minus className="h-2.5 w-2.5" />
                               </button>
-                              <span className="w-4 text-center font-bold text-gray-800 text-xs">
+                              <span className="w-4 text-center font-bold text-fg text-xs">
                                 {item.quantity}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleQuantityChange(item.foodId, 1)}
-                                className="flex h-5 w-5 items-center justify-center rounded text-gray-600 hover:bg-white"
+                                className="flex h-5 w-5 items-center justify-center rounded text-fg-2 hover:bg-raised"
                               >
                                 <Plus className="h-2.5 w-2.5" />
                               </button>
@@ -761,19 +761,19 @@ const Orders = () => {
               </div>
 
               {/* Total & Action Buttons */}
-              <div className="space-y-3 pt-3 border-t border-gray-200/80">
+              <div className="space-y-3 pt-3 border-t border-line/80">
                 {errorMessage && (
-                  <div className="flex items-center gap-1.5 text-xs text-red-600 bg-red-50 p-2 rounded-lg border border-red-200">
+                  <div className="flex items-center gap-1.5 text-xs text-danger bg-danger-bg p-2 rounded-lg border border-danger-line">
                     <AlertCircle className="h-4 w-4 shrink-0" />
                     <span>{errorMessage}</span>
                   </div>
                 )}
 
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600 font-medium">
+                  <span className="text-fg-2 font-medium">
                     Grand Total ({totalItemsCount} items)
                   </span>
-                  <span className="text-base font-bold text-blue-700">
+                  <span className="text-base font-bold text-accent-ink">
                     ₹{totalAmount.toFixed(2)}
                   </span>
                 </div>
@@ -783,7 +783,7 @@ const Orders = () => {
                     type="button"
                     onClick={handleCancel}
                     disabled={isSubmitting}
-                    className="flex-1 rounded-xl border border-gray-200 bg-white py-2.5 text-xs sm:text-sm font-semibold text-gray-700 hover:bg-gray-100 transition-colors disabled:opacity-50"
+                    className="flex-1 rounded-xl border border-line bg-raised py-2.5 text-xs sm:text-sm font-semibold text-fg-2 hover:bg-surface-2 transition-colors disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -796,7 +796,7 @@ const Orders = () => {
                       !newOrder.customerName ||
                       (!newOrder.tableId && !newOrder.tableNumber)
                     }
-                    className="flex-2 rounded-xl bg-blue-600 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="flex-2 rounded-xl bg-accent py-2.5 text-xs sm:text-sm font-semibold text-on-accent shadow-sm hover:bg-accent-hover transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     {isSubmitting ? (
                       <>

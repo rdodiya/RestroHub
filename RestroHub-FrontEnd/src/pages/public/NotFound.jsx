@@ -9,16 +9,16 @@ const NotFound = () => {
     noindex: true,
   });
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gray-100 px-4 dark:bg-gray-900">
+    <div className="app-ui app-page font-ui flex min-h-screen flex-col items-center justify-center bg-surface px-4 text-fg">
       <div className="text-center">
-        <h1 className="text-9xl font-extrabold text-blue-600 dark:text-blue-400">404</h1>
-        <h2 className="mt-4 text-2xl font-bold text-gray-900 dark:text-white">Page Not Found</h2>
-        <p className="mt-2 text-gray-500 dark:text-gray-400">
+        <h1 className="text-9xl font-extrabold text-accent-ink">404</h1>
+        <h2 className="mt-4 text-2xl font-bold text-fg">Page Not Found</h2>
+        <p className="mt-2 text-fg-3">
           Sorry, the page you are looking for does not exist or has been moved.
         </p>
         <Link
           to="/"
-          className="mt-8 inline-block rounded-lg bg-blue-600 px-6 py-3 font-medium text-white transition hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+          className="mt-8 inline-block rounded-lg bg-accent px-6 py-3 font-medium text-on-accent btn-press hover:bg-accent-hover"
         >
           Back to Home
         </Link>

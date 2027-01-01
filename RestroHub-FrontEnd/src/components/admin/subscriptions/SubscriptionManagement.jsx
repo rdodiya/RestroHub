@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import FieldHint from '@components/common/FieldHint';
 import { Navigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
@@ -284,18 +285,18 @@ const SubscriptionManagement = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-lg border border-line bg-raised p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-blue-600">
+          <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-accent-ink">
             <ShieldCheck className="h-4 w-4" />
             SuperAdmin
           </div>
-          <h1 className="mt-2 text-2xl font-bold text-gray-900">Subscription Management</h1>
+          <h1 className="mt-2 text-2xl font-bold text-fg">Subscription Management</h1>
         </div>
         <button
           type="button"
           onClick={fetchSubscriptions}
-          className="inline-flex items-center justify-center gap-2 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+          className="inline-flex items-center justify-center gap-2 rounded-md border border-line-strong px-4 py-2 text-sm font-medium text-fg-2 btn-press hover:bg-surface-2"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -312,10 +313,10 @@ const SubscriptionManagement = () => {
             key={value}
             type="button"
             onClick={() => setActiveTab(value)}
-            className={`shrink-0 whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium transition ${
+            className={`shrink-0 whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium btn-press ${
               activeTab === value
-                ? 'bg-blue-600 text-white'
-                : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                ? 'bg-accent text-on-accent'
+                : 'border border-line-strong bg-raised text-fg-2 hover:bg-surface-2'
             }`}
           >
             {label}
@@ -328,7 +329,7 @@ const SubscriptionManagement = () => {
           {[1, 2, 3].map((item) => (
             <div
               key={item}
-              className="h-40 animate-pulse rounded-lg border border-gray-200 bg-gray-100"
+              className="h-40 animate-pulse rounded-lg border border-line bg-surface-2"
             />
           ))}
         </div>
@@ -338,17 +339,17 @@ const SubscriptionManagement = () => {
             <div className="grid gap-6 xl:grid-cols-[minmax(320px,420px)_1fr]">
               <form
                 onSubmit={savePlan}
-                className="space-y-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm"
+                className="space-y-4 rounded-lg border border-line bg-raised p-5 shadow-sm"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-lg font-semibold text-gray-900">
+                  <h2 className="text-lg font-semibold text-fg">
                     {editingPlanId ? 'Edit Plan' : 'Create Plan'}
                   </h2>
                   {editingPlanId && (
                     <button
                       type="button"
                       onClick={resetPlanForm}
-                      className="rounded-md p-2 text-gray-500 hover:bg-gray-100"
+                      className="rounded-md p-2 text-fg-3 hover:bg-surface-2"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -359,7 +360,7 @@ const SubscriptionManagement = () => {
                   onChange={(event) => setPlanForm({ ...planForm, name: event.target.value })}
                   required
                   placeholder="Plan name"
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                  className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
                 />
                 <textarea
                   value={planForm.description}
@@ -368,58 +369,69 @@ const SubscriptionManagement = () => {
                   }
                   placeholder="Description"
                   rows={3}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                  className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
                 />
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <input
-                    value={planForm.price}
-                    onChange={(event) => setPlanForm({ ...planForm, price: event.target.value })}
-                    required
-                    min="0"
-                    step="0.01"
-                    type="number"
-                    placeholder="Price"
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-                  />
+                  <div className="relative">
+                    <input
+                      value={planForm.price}
+                      onChange={(event) => setPlanForm({ ...planForm, price: event.target.value })}
+                      required
+                      min="0"
+                      step="0.01"
+                      type="number"
+                      placeholder="Price"
+                      className="w-full rounded-md border border-line-strong py-2 pl-3 pr-10 text-sm"
+                      aria-describedby="hint-plan-price"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                      <FieldHint
+                        id="hint-plan-price"
+                        label="Price"
+                        text="0 or more, up to 2 decimal places"
+                        align="end"
+                      />
+                    </span>
+                  </div>
                   <select
                     value={planForm.billingCycle}
                     onChange={(event) =>
                       setPlanForm({ ...planForm, billingCycle: event.target.value })
                     }
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
                   >
                     <option value="MONTHLY">Monthly</option>
                     <option value="QUARTERLY">Quarterly</option>
                     <option value="YEARLY">Yearly</option>
                   </select>
                 </div>
-                <label className="flex items-center gap-2 text-sm text-gray-700">
+                <label className="flex items-center gap-2 text-sm text-fg-2">
                   <input
                     type="checkbox"
                     checked={planForm.isActive}
                     onChange={(event) =>
                       setPlanForm({ ...planForm, isActive: event.target.checked })
                     }
-                    className="h-4 w-4 rounded border-gray-300"
+                    className="h-4 w-4 rounded border-line-strong"
                   />
                   Active
                 </label>
                 <div className="space-y-2">
-                  <p className="text-sm font-medium text-gray-700">Features</p>
-                  <div className="max-h-64 space-y-2 overflow-y-auto rounded-md border border-gray-200 p-2">
+                  <p className="text-sm font-medium text-fg-2">Features</p>
+                  <div className="max-h-64 space-y-2 overflow-y-auto rounded-md border border-line p-2">
                     {features.length === 0 ? (
-                      <p className="px-2 py-3 text-sm text-gray-500">No features available</p>
+                      <p className="px-2 py-3 text-sm text-fg-3">No features available</p>
                     ) : (
                       features.map((feature) => {
                         const selected = selectedFeatureIds.includes(feature.id);
                         return (
-                          <div key={feature.id} className="rounded-md border border-gray-100 p-2">
-                            <label className="flex items-center gap-2 text-sm font-medium text-gray-800">
+                          <div key={feature.id} className="rounded-md border border-line p-2">
+                            <label className="flex items-center gap-2 text-sm font-medium text-fg">
                               <input
                                 type="checkbox"
                                 checked={selected}
                                 onChange={() => togglePlanFeature(feature.id)}
-                                className="h-4 w-4 rounded border-gray-300"
+                                className="h-4 w-4 rounded border-line-strong"
                               />
                               {feature.displayName}
                             </label>
@@ -436,7 +448,7 @@ const SubscriptionManagement = () => {
                                   }))
                                 }
                                 placeholder="Feature value"
-                                className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                                className="mt-2 w-full rounded-md border border-line-strong px-3 py-2 text-sm"
                               />
                             )}
                           </div>
@@ -448,7 +460,7 @@ const SubscriptionManagement = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent btn-press hover:bg-accent-hover disabled:opacity-60"
                 >
                   {saving ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -461,34 +473,34 @@ const SubscriptionManagement = () => {
 
               <div className="space-y-4">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-3" />
                   <input
                     value={planSearch}
                     onChange={(event) => setPlanSearch(event.target.value)}
                     placeholder="Search plans"
-                    className="w-full rounded-md border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm"
+                    className="w-full rounded-md border border-line-strong bg-raised py-2 pl-9 pr-3 text-sm"
                   />
                 </div>
                 <div className="grid gap-4 lg:grid-cols-2">
                   {filteredPlans.map((plan) => (
                     <div
                       key={plan.id}
-                      className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
+                      className="rounded-lg border border-line bg-raised p-4 shadow-sm"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <h3 className="text-base font-semibold text-gray-900">{plan.name}</h3>
-                          <p className="mt-1 text-sm text-gray-600">{plan.description}</p>
+                          <h3 className="text-base font-semibold text-fg">{plan.name}</h3>
+                          <p className="mt-1 text-sm text-fg-2">{plan.description}</p>
                         </div>
                         <span
-                          className={`rounded-full px-2 py-1 text-xs font-medium ${plan.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}
+                          className={`rounded-full px-2 py-1 text-xs font-medium ${plan.isActive !== false ? 'bg-ok-bg text-ok' : 'bg-surface-2 text-fg-2'}`}
                         >
                           {plan.isActive !== false ? 'Active' : 'Inactive'}
                         </span>
                       </div>
-                      <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-gray-700">
-                        <span className="rounded-md bg-gray-100 px-2 py-1">Rs. {plan.price}</span>
-                        <span className="rounded-md bg-gray-100 px-2 py-1">
+                      <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-fg-2">
+                        <span className="rounded-md bg-surface-2 px-2 py-1">Rs. {plan.price}</span>
+                        <span className="rounded-md bg-surface-2 px-2 py-1">
                           {plan.billingCycle}
                         </span>
                       </div>
@@ -496,7 +508,7 @@ const SubscriptionManagement = () => {
                         {(plan.features || []).map((feature) => (
                           <span
                             key={feature.id || feature.featureId}
-                            className="rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700"
+                            className="rounded-full bg-accent-soft px-2 py-1 text-xs font-medium text-accent-ink"
                           >
                             {feature.featureKey}: {feature.featureValue}
                           </span>
@@ -506,7 +518,7 @@ const SubscriptionManagement = () => {
                         <button
                           type="button"
                           onClick={() => editPlan(plan)}
-                          className="rounded-md border border-gray-300 p-2 text-gray-600 hover:bg-gray-50"
+                          className="rounded-md border border-line-strong p-2 text-fg-2 hover:bg-surface-2"
                         >
                           <Edit2 className="h-4 w-4" />
                         </button>
@@ -515,7 +527,7 @@ const SubscriptionManagement = () => {
                           onClick={() =>
                             setConfirmTarget({ type: 'plan', id: plan.id, name: plan.name })
                           }
-                          className="rounded-md border border-red-200 p-2 text-red-600 hover:bg-red-50"
+                          className="rounded-md border border-danger-line p-2 text-danger hover:bg-danger-bg"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -531,17 +543,17 @@ const SubscriptionManagement = () => {
             <div className="grid gap-6 xl:grid-cols-[minmax(320px,420px)_1fr]">
               <form
                 onSubmit={saveFeature}
-                className="space-y-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm"
+                className="space-y-4 rounded-lg border border-line bg-raised p-5 shadow-sm"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-lg font-semibold text-gray-900">
+                  <h2 className="text-lg font-semibold text-fg">
                     {editingFeatureId ? 'Edit Feature' : 'Create Feature'}
                   </h2>
                   {editingFeatureId && (
                     <button
                       type="button"
                       onClick={resetFeatureForm}
-                      className="rounded-md p-2 text-gray-500 hover:bg-gray-100"
+                      className="rounded-md p-2 text-fg-3 hover:bg-surface-2"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -554,7 +566,7 @@ const SubscriptionManagement = () => {
                   }
                   required
                   placeholder="Feature key"
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                  className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
                 />
                 <input
                   value={featureForm.displayName}
@@ -563,7 +575,7 @@ const SubscriptionManagement = () => {
                   }
                   required
                   placeholder="Display name"
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                  className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
                 />
                 <textarea
                   value={featureForm.description}
@@ -572,23 +584,23 @@ const SubscriptionManagement = () => {
                   }
                   placeholder="Description"
                   rows={3}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                  className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
                 />
-                <label className="flex items-center gap-2 text-sm text-gray-700">
+                <label className="flex items-center gap-2 text-sm text-fg-2">
                   <input
                     type="checkbox"
                     checked={featureForm.isActive}
                     onChange={(event) =>
                       setFeatureForm({ ...featureForm, isActive: event.target.checked })
                     }
-                    className="h-4 w-4 rounded border-gray-300"
+                    className="h-4 w-4 rounded border-line-strong"
                   />
                   Active
                 </label>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent btn-press hover:bg-accent-hover disabled:opacity-60"
                 >
                   {saving ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -601,37 +613,35 @@ const SubscriptionManagement = () => {
 
               <div className="space-y-4">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-3" />
                   <input
                     value={featureSearch}
                     onChange={(event) => setFeatureSearch(event.target.value)}
                     placeholder="Search features"
-                    className="w-full rounded-md border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm"
+                    className="w-full rounded-md border border-line-strong bg-raised py-2 pl-9 pr-3 text-sm"
                   />
                 </div>
                 <div className="grid gap-4 lg:grid-cols-2">
                   {filteredFeatures.map((feature) => (
                     <div
                       key={feature.id}
-                      className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
+                      className="rounded-lg border border-line bg-raised p-4 shadow-sm"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <h3 className="text-base font-semibold text-gray-900">
-                            {feature.displayName}
-                          </h3>
-                          <p className="mt-1 text-sm font-medium text-blue-600">
+                          <h3 className="text-base font-semibold text-fg">{feature.displayName}</h3>
+                          <p className="mt-1 text-sm font-medium text-accent-ink">
                             {feature.featureKey}
                           </p>
-                          <p className="mt-2 text-sm text-gray-600">{feature.description}</p>
+                          <p className="mt-2 text-sm text-fg-2">{feature.description}</p>
                         </div>
-                        {feature.isActive !== false && <Check className="h-5 w-5 text-green-600" />}
+                        {feature.isActive !== false && <Check className="h-5 w-5 text-ok" />}
                       </div>
                       <div className="mt-4 flex justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => editFeature(feature)}
-                          className="rounded-md border border-gray-300 p-2 text-gray-600 hover:bg-gray-50"
+                          className="rounded-md border border-line-strong p-2 text-fg-2 hover:bg-surface-2"
                         >
                           <Edit2 className="h-4 w-4" />
                         </button>
@@ -644,7 +654,7 @@ const SubscriptionManagement = () => {
                               name: feature.displayName,
                             })
                           }
-                          className="rounded-md border border-red-200 p-2 text-red-600 hover:bg-red-50"
+                          className="rounded-md border border-danger-line p-2 text-danger hover:bg-danger-bg"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -660,25 +670,36 @@ const SubscriptionManagement = () => {
             <div className="grid gap-6 lg:grid-cols-[minmax(320px,420px)_1fr]">
               <form
                 onSubmit={assignPlan}
-                className="space-y-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm"
+                className="space-y-4 rounded-lg border border-line bg-raised p-5 shadow-sm"
               >
-                <h2 className="text-lg font-semibold text-gray-900">Assign Plan</h2>
-                <input
-                  value={assignment.restaurantId}
-                  onChange={(event) =>
-                    setAssignment({ ...assignment, restaurantId: event.target.value })
-                  }
-                  required
-                  min="1"
-                  type="number"
-                  placeholder="Restaurant ID"
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-                />
+                <h2 className="text-lg font-semibold text-fg">Assign Plan</h2>
+                <div className="relative">
+                  <input
+                    value={assignment.restaurantId}
+                    onChange={(event) =>
+                      setAssignment({ ...assignment, restaurantId: event.target.value })
+                    }
+                    required
+                    min="1"
+                    type="number"
+                    placeholder="Restaurant ID"
+                    className="w-full rounded-md border border-line-strong py-2 pl-3 pr-10 text-sm"
+                    aria-describedby="hint-assign-restaurant"
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                    <FieldHint
+                      id="hint-assign-restaurant"
+                      label="Restaurant ID"
+                      text="Whole number, 1 or more"
+                      align="end"
+                    />
+                  </span>
+                </div>
                 <select
                   value={assignment.planId}
                   onChange={(event) => setAssignment({ ...assignment, planId: event.target.value })}
                   required
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                  className="w-full rounded-md border border-line-strong px-3 py-2 text-sm"
                 >
                   <option value="">Select plan</option>
                   {plans.map((plan) => (
@@ -687,25 +708,36 @@ const SubscriptionManagement = () => {
                     </option>
                   ))}
                 </select>
-                <input
-                  value={assignment.durationInMonths}
-                  onChange={(event) =>
-                    setAssignment({ ...assignment, durationInMonths: event.target.value })
-                  }
-                  required
-                  min="1"
-                  type="number"
-                  placeholder="Duration in months"
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-                />
-                <label className="flex items-center gap-2 text-sm text-gray-700">
+                <div className="relative">
+                  <input
+                    value={assignment.durationInMonths}
+                    onChange={(event) =>
+                      setAssignment({ ...assignment, durationInMonths: event.target.value })
+                    }
+                    required
+                    min="1"
+                    type="number"
+                    placeholder="Duration in months"
+                    className="w-full rounded-md border border-line-strong py-2 pl-3 pr-10 text-sm"
+                    aria-describedby="hint-assign-duration"
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                    <FieldHint
+                      id="hint-assign-duration"
+                      label="Duration in months"
+                      text="Whole number, 1 or more"
+                      align="end"
+                    />
+                  </span>
+                </div>
+                <label className="flex items-center gap-2 text-sm text-fg-2">
                   <input
                     type="checkbox"
                     checked={assignment.isAutoRenew}
                     onChange={(event) =>
                       setAssignment({ ...assignment, isAutoRenew: event.target.checked })
                     }
-                    className="h-4 w-4 rounded border-gray-300"
+                    className="h-4 w-4 rounded border-line-strong"
                   />
                   Auto renew
                 </label>
@@ -713,7 +745,7 @@ const SubscriptionManagement = () => {
                   <button
                     type="submit"
                     disabled={assignmentLoading}
-                    className="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent btn-press hover:bg-accent-hover disabled:opacity-60"
                   >
                     {assignmentLoading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -726,40 +758,40 @@ const SubscriptionManagement = () => {
                     type="button"
                     onClick={fetchRestaurantSubscription}
                     disabled={assignmentLoading}
-                    className="inline-flex items-center justify-center gap-2 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-2 rounded-md border border-line-strong px-4 py-2 text-sm font-medium text-fg-2 btn-press hover:bg-surface-2 disabled:opacity-60"
                   >
                     View Current
                   </button>
                 </div>
               </form>
 
-              <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-                <h2 className="text-lg font-semibold text-gray-900">Current Subscription</h2>
+              <div className="rounded-lg border border-line bg-raised p-5 shadow-sm">
+                <h2 className="text-lg font-semibold text-fg">Current Subscription</h2>
                 {restaurantSubscription ? (
-                  <div className="mt-4 space-y-3 text-sm text-gray-700">
+                  <div className="mt-4 space-y-3 text-sm text-fg-2">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <p>
-                        <span className="font-medium text-gray-900">Restaurant:</span>{' '}
+                        <span className="font-medium text-fg">Restaurant:</span>{' '}
                         {restaurantSubscription.restaurantId}
                       </p>
                       <p>
-                        <span className="font-medium text-gray-900">Status:</span>{' '}
+                        <span className="font-medium text-fg">Status:</span>{' '}
                         {restaurantSubscription.status}
                       </p>
                       <p>
-                        <span className="font-medium text-gray-900">Plan:</span>{' '}
+                        <span className="font-medium text-fg">Plan:</span>{' '}
                         {restaurantSubscription.plan?.name}
                       </p>
                       <p>
-                        <span className="font-medium text-gray-900">Auto renew:</span>{' '}
+                        <span className="font-medium text-fg">Auto renew:</span>{' '}
                         {restaurantSubscription.isAutoRenew ? 'Yes' : 'No'}
                       </p>
                       <p>
-                        <span className="font-medium text-gray-900">Start:</span>{' '}
+                        <span className="font-medium text-fg">Start:</span>{' '}
                         {restaurantSubscription.startDate || '-'}
                       </p>
                       <p>
-                        <span className="font-medium text-gray-900">End:</span>{' '}
+                        <span className="font-medium text-fg">End:</span>{' '}
                         {restaurantSubscription.endDate || '-'}
                       </p>
                     </div>
@@ -767,7 +799,7 @@ const SubscriptionManagement = () => {
                       {(restaurantSubscription.plan?.features || []).map((feature) => (
                         <span
                           key={feature.id || feature.featureId}
-                          className="rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700"
+                          className="rounded-full bg-accent-soft px-2 py-1 text-xs font-medium text-accent-ink"
                         >
                           {feature.featureKey}: {feature.featureValue}
                         </span>
@@ -775,7 +807,7 @@ const SubscriptionManagement = () => {
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-4 text-sm text-gray-500">No subscription selected</p>
+                  <p className="mt-4 text-sm text-fg-3">No subscription selected</p>
                 )}
               </div>
             </div>
@@ -784,15 +816,15 @@ const SubscriptionManagement = () => {
       )}
 
       {confirmTarget && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-4">
-          <div className="w-full max-w-md rounded-lg bg-white p-5 shadow-xl">
-            <h2 className="text-lg font-semibold text-gray-900">Confirm delete</h2>
-            <p className="mt-2 text-sm text-gray-600">Delete {confirmTarget.name}?</p>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-scrim/60 px-4">
+          <div className="w-full max-w-md rounded-lg bg-raised p-5 shadow-pop animate-fade-up">
+            <h2 className="text-lg font-semibold text-fg">Confirm delete</h2>
+            <p className="mt-2 text-sm text-fg-2">Delete {confirmTarget.name}?</p>
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmTarget(null)}
-                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-md border border-line-strong px-4 py-2 text-sm font-medium text-fg-2 hover:bg-surface-2"
               >
                 Cancel
               </button>
@@ -800,7 +832,7 @@ const SubscriptionManagement = () => {
                 type="button"
                 onClick={deleteSelected}
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-md bg-danger px-4 py-2 text-sm font-medium text-canvas hover:opacity-90 disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Delete

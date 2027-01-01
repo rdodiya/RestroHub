@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import FieldHint from '@components/common/FieldHint';
 import { Navigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Check, Loader2, RefreshCw, X } from 'lucide-react';
@@ -74,16 +75,14 @@ export default function RegistrationRequests() {
     <div className="sm:p-6">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Registration Requests
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <h1 className="text-2xl font-bold text-fg">Registration Requests</h1>
+          <p className="text-sm text-fg-3">
             Verified sign-ups waiting for approval. The user is emailed on your decision.
           </p>
         </div>
         <button
           onClick={load}
-          className="flex shrink-0 items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+          className="flex shrink-0 items-center gap-2 rounded-lg border border-line-strong px-3 py-2 text-sm text-fg-2 hover:bg-surface-2 btn-press"
         >
           <RefreshCw size={16} /> Refresh
         </button>
@@ -91,27 +90,24 @@ export default function RegistrationRequests() {
 
       {loading ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="animate-spin text-blue-600" />
+          <Loader2 className="animate-spin text-accent-ink" />
         </div>
       ) : requests.length === 0 ? (
-        <p className="py-16 text-center text-gray-500 dark:text-gray-400">No pending requests.</p>
+        <p className="py-16 text-center text-fg-3">No pending requests.</p>
       ) : (
         <ul className="space-y-4">
           {requests.map((r) => (
-            <li
-              key={r.id}
-              className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"
-            >
+            <li key={r.id} className="rounded-xl border border-line bg-raised p-4 shadow-sm">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="font-semibold text-gray-900 dark:text-white">
-                    {r.name} <span className="font-normal text-gray-500">({r.email})</span>
+                  <p className="font-semibold text-fg">
+                    {r.name} <span className="font-normal text-fg-3">({r.email})</span>
                   </p>
-                  <p className="text-sm text-gray-600 dark:text-gray-300">
+                  <p className="text-sm text-fg-2">
                     {r.newRestaurant ? 'New restaurant: ' : 'Join existing restaurant: '}
                     <b>{r.requestedRestaurant}</b>
                   </p>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-fg-3">
                     Requested {new Date(r.createdAt).toLocaleString()}
                   </p>
                 </div>
@@ -121,11 +117,11 @@ export default function RegistrationRequests() {
                     <select
                       value={roles[r.id] || ''}
                       onChange={(e) => setRoles((p) => ({ ...p, [r.id]: e.target.value }))}
-                      className="rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-gray-600 dark:text-white"
+                      className="rounded-lg border border-line-strong bg-transparent px-3 py-2 text-sm"
                     >
                       <option value="">Select role…</option>
                       {roleOptions.map((role) => (
-                        <option key={role} value={role} className="text-gray-900">
+                        <option key={role} value={role} className="text-fg">
                           {role}
                         </option>
                       ))}
@@ -134,14 +130,14 @@ export default function RegistrationRequests() {
                   <button
                     disabled={busyId === r.id}
                     onClick={() => approve(r)}
-                    className="flex items-center gap-1 rounded-lg bg-green-600 px-3 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-60"
+                    className="flex items-center gap-1 rounded-lg bg-ok px-3 py-2 text-sm font-medium text-canvas hover:opacity-90 btn-press disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Check size={16} /> Approve
                   </button>
                   <button
                     disabled={busyId === r.id}
                     onClick={() => setRejecting({ id: r.id, note: '' })}
-                    className="flex items-center gap-1 rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
+                    className="flex items-center gap-1 rounded-lg bg-danger px-3 py-2 text-sm font-medium text-canvas hover:opacity-90 btn-press disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <X size={16} /> Reject
                   </button>
@@ -150,19 +146,30 @@ export default function RegistrationRequests() {
 
               {rejecting?.id === r.id && (
                 <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                  <input
-                    value={rejecting.note}
-                    onChange={(e) => setRejecting({ id: r.id, note: e.target.value })}
-                    maxLength={500}
-                    placeholder="Reason (optional, included in the email)"
-                    className="flex-1 rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-gray-600 dark:text-white"
-                  />
+                  <div className="relative flex-1">
+                    <input
+                      value={rejecting.note}
+                      onChange={(e) => setRejecting({ id: r.id, note: e.target.value })}
+                      maxLength={500}
+                      placeholder="Reason (optional, included in the email)"
+                      aria-describedby={`hint-reject-reason-${r.id}`}
+                      className="w-full rounded-lg border border-line-strong bg-transparent py-2 pl-3 pr-10 text-sm"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                      <FieldHint
+                        id={`hint-reject-reason-${r.id}`}
+                        label="Reason"
+                        text="Up to 500 characters"
+                        align="end"
+                      />
+                    </span>
+                  </div>
                   <button
                     disabled={busyId === r.id}
                     onClick={() =>
                       act(r.id, 'reject', { note: rejecting.note }, 'Request rejected')
                     }
-                    className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
+                    className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-canvas hover:opacity-90 btn-press disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     Confirm reject
                   </button>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X, Loader2, LayoutGrid } from 'lucide-react';
 import { Dialog } from '@headlessui/react';
+import FieldHint from '@components/common/FieldHint';
 import api from '@services/common/api';
 import toast from 'react-hot-toast';
 
@@ -76,28 +77,28 @@ const TableFormModal = ({ isOpen, onClose, onSaved, branchId, editingTable }) =>
   };
 
   const inputClass = `
-    w-full rounded-lg border border-gray-200 bg-white
-    px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400
-    outline-none transition-all
-    focus:border-blue-300 focus:ring-2 focus:ring-blue-100
+    w-full rounded-lg border border-line bg-raised
+    px-4 py-2.5 text-sm text-fg placeholder:text-fg-3
+    outline-none transition-colors
+    focus:border-accent focus:ring-2 focus:ring-accent/20
   `;
 
   return (
-    <Dialog open={isOpen} onClose={onClose} className="relative z-50">
-      <div className="fixed inset-0 bg-black/30 backdrop-blur-sm" />
+    <Dialog open={isOpen} onClose={onClose} className="app-ui font-ui relative z-50 text-fg">
+      <div className="fixed inset-0 bg-scrim/60" />
       <div className="fixed inset-0 flex items-center justify-center p-4">
         <Dialog.Panel
           className="
             w-full max-w-md overflow-hidden rounded-2xl
-            border border-gray-200 bg-white shadow-xl
+            border border-line bg-raised shadow-pop animate-fade-up
           "
         >
-          <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+          <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50">
-                <LayoutGrid className="h-5 w-5 text-blue-600" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft">
+                <LayoutGrid className="h-5 w-5 text-accent-ink" />
               </div>
-              <Dialog.Title className="text-lg font-bold text-gray-900">
+              <Dialog.Title className="text-lg font-bold text-fg">
                 {editingTable ? 'Edit Table' : 'Add New Table'}
               </Dialog.Title>
             </div>
@@ -105,7 +106,7 @@ const TableFormModal = ({ isOpen, onClose, onSaved, branchId, editingTable }) =>
               onClick={onClose}
               className="
                 inline-flex h-8 w-8 items-center justify-center
-                rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600
+                rounded-lg text-fg-3 hover:bg-surface-2 hover:text-fg-2 btn-press
               "
             >
               <X className="h-5 w-5" />
@@ -115,15 +116,13 @@ const TableFormModal = ({ isOpen, onClose, onSaved, branchId, editingTable }) =>
           <form onSubmit={handleSubmit}>
             <div className="space-y-4 px-5 py-5">
               {error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+                <div className="rounded-lg border border-danger-line bg-danger-bg px-3 py-2 text-sm text-danger">
                   {error}
                 </div>
               )}
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-gray-800">
-                  Table Number
-                </label>
+                <label className="mb-1.5 block text-sm font-medium text-fg">Table Number</label>
                 <input
                   type="number"
                   min="1"
@@ -132,19 +131,32 @@ const TableFormModal = ({ isOpen, onClose, onSaved, branchId, editingTable }) =>
                     updateField('number', e.target.value);
                     setFieldErrors((p) => ({ ...p, number: undefined }));
                   }}
-                  className={`${inputClass} ${fieldErrors.number ? 'border-red-500' : ''}`}
+                  className={`${inputClass} ${fieldErrors.number ? 'border-danger' : ''}`}
                   placeholder="9"
                   aria-required="true"
                   aria-invalid={fieldErrors.number ? 'true' : 'false'}
                   aria-describedby={fieldErrors.number ? 'err-table-number' : undefined}
                 />
-                {fieldErrors.number && <p id="err-table-number" className="mt-1.5 text-xs text-red-500">{fieldErrors.number}</p>}
+                {fieldErrors.number && (
+                  <p id="err-table-number" className="mt-1.5 text-xs text-danger">
+                    {fieldErrors.number}
+                  </p>
+                )}
               </div>
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-gray-800">
-                  Seating Capacity
+                <label
+                  htmlFor="table-capacity"
+                  className="mb-1.5 block text-sm font-medium text-fg"
+                >
+                  Seating Capacity{' '}
+                  <FieldHint
+                    id="hint-table-capacity"
+                    label="Seating capacity"
+                    text="Whole number, 1 or more"
+                  />
                 </label>
                 <input
+                  id="table-capacity"
                   type="number"
                   min="1"
                   value={formData.capacity}
@@ -152,18 +164,25 @@ const TableFormModal = ({ isOpen, onClose, onSaved, branchId, editingTable }) =>
                     updateField('capacity', e.target.value);
                     setFieldErrors((p) => ({ ...p, capacity: undefined }));
                   }}
-                  className={`${inputClass} ${fieldErrors.capacity ? 'border-red-500' : ''}`}
+                  className={`${inputClass} ${fieldErrors.capacity ? 'border-danger' : ''}`}
                   placeholder="4"
                   aria-required="true"
                   aria-invalid={fieldErrors.capacity ? 'true' : 'false'}
-                  aria-describedby={fieldErrors.capacity ? 'err-table-capacity' : undefined}
+                  aria-describedby={[
+                    'hint-table-capacity',
+                    fieldErrors.capacity && 'err-table-capacity',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
                 />
-                {fieldErrors.capacity && <p id="err-table-capacity" className="mt-1.5 text-xs text-red-500">{fieldErrors.capacity}</p>}
+                {fieldErrors.capacity && (
+                  <p id="err-table-capacity" className="mt-1.5 text-xs text-danger">
+                    {fieldErrors.capacity}
+                  </p>
+                )}
               </div>
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-gray-800">
-                  Status
-                </label>
+                <label className="mb-1.5 block text-sm font-medium text-fg">Status</label>
                 <select
                   value={formData.status}
                   onChange={(e) => updateField('status', e.target.value)}
@@ -175,8 +194,8 @@ const TableFormModal = ({ isOpen, onClose, onSaved, branchId, editingTable }) =>
                 </select>
               </div>
               {editingTable && (
-                <label className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
-                  <span className="text-sm font-medium text-gray-800">Active table</span>
+                <label className="flex items-center justify-between rounded-lg border border-line bg-surface px-4 py-3">
+                  <span className="text-sm font-medium text-fg">Active table</span>
                   <span className="relative inline-flex items-center">
                     <input
                       type="checkbox"
@@ -184,22 +203,22 @@ const TableFormModal = ({ isOpen, onClose, onSaved, branchId, editingTable }) =>
                       onChange={(e) => updateField('isActive', e.target.checked)}
                       className="peer sr-only"
                     />
-                    <span className="h-6 w-11 rounded-full bg-gray-300 transition-colors peer-checked:bg-blue-600" />
-                    <span className="absolute left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+                    <span className="h-6 w-11 rounded-full bg-line-strong transition-colors peer-checked:bg-accent" />
+                    <span className="absolute left-0.5 h-5 w-5 rounded-full bg-raised shadow transition-transform peer-checked:translate-x-5" />
                   </span>
                 </label>
               )}
             </div>
 
-            <div className="flex items-center gap-3 border-t border-gray-100 px-5 py-4">
+            <div className="flex items-center gap-3 border-t border-line px-5 py-4">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={submitting}
                 className="
-                  flex-1 rounded-lg border border-gray-200 px-4 py-2.5
-                  text-sm font-medium text-gray-700
-                  hover:bg-gray-50 disabled:opacity-50
+                  flex-1 rounded-lg border border-line px-4 py-2.5
+                  text-sm font-medium text-fg-2
+                  hover:bg-surface-2 btn-press disabled:cursor-not-allowed disabled:opacity-50
                 "
               >
                 Cancel
@@ -209,10 +228,10 @@ const TableFormModal = ({ isOpen, onClose, onSaved, branchId, editingTable }) =>
                 disabled={submitting}
                 className="
                   flex-1 inline-flex items-center justify-center gap-2
-                  rounded-lg bg-blue-50 px-4 py-2.5
-                  text-sm font-medium text-blue-700
-                  border border-blue-200
-                  hover:bg-blue-100 disabled:opacity-50
+                  rounded-lg bg-accent-soft px-4 py-2.5
+                  text-sm font-medium text-accent-ink
+                  border border-accent-line
+                  hover:bg-accent-line/40 btn-press disabled:cursor-not-allowed disabled:opacity-50
                 "
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}

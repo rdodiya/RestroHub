@@ -35,26 +35,28 @@ const OrderCard = ({ order, onStatusUpdate }) => {
   const isUrgent = elapsedMinutes >= 20 && order.status !== 'READY';
   const isWarning = elapsedMinutes >= 15 && elapsedMinutes < 20 && order.status !== 'READY';
 
-  let borderColor = 'border-gray-200';
-  let bgColor = 'bg-white';
+  let borderColor = 'border-line';
+  let bgColor = 'bg-raised';
   if (isUrgent) {
-    borderColor = 'border-red-500 animate-pulse';
-    bgColor = 'bg-red-50';
+    borderColor = 'border-danger animate-pulse';
+    bgColor = 'bg-danger-bg';
   } else if (isWarning) {
-    borderColor = 'border-amber-400';
-    bgColor = 'bg-amber-50';
+    borderColor = 'border-warn';
+    bgColor = 'bg-warn-bg';
   }
 
   return (
-    <div className={`p-4 rounded-xl border-2 shadow-sm mb-4 transition-all duration-300 ${borderColor} ${bgColor}`}>
+    <div
+      className={`p-4 rounded-xl border-2 shadow-sm mb-4 transition-colors duration-150 ease-ui ${borderColor} ${bgColor}`}
+    >
       <div className="flex justify-between items-start mb-3">
         <div>
-          <h3 className="text-xl font-bold text-gray-800">
-            Table {order.tableNumber || 'N/A'}
-          </h3>
-          <p className="text-sm text-gray-500 font-medium">#{order.orderId}</p>
+          <h3 className="text-xl font-bold text-fg">Table {order.tableNumber || 'N/A'}</h3>
+          <p className="text-sm text-fg-3 font-medium">#{order.orderId}</p>
         </div>
-        <div className={`flex items-center space-x-1 px-2 py-1 rounded-full text-sm font-bold ${isUrgent ? 'bg-red-100 text-red-700' : isWarning ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-700'}`}>
+        <div
+          className={`flex items-center space-x-1 px-2 py-1 rounded-full text-sm font-bold ${isUrgent ? 'bg-danger-bg text-danger' : isWarning ? 'bg-warn-bg text-warn' : 'bg-surface-2 text-fg-2'}`}
+        >
           {isUrgent ? <AlertCircle size={16} /> : <Clock size={16} />}
           <span>{elapsedMinutes}m</span>
         </div>
@@ -62,18 +64,21 @@ const OrderCard = ({ order, onStatusUpdate }) => {
 
       <div className="space-y-2 mb-4 min-h-[100px]">
         {order.items?.map((item) => (
-          <div key={item.id} className="flex justify-between text-gray-700 border-b border-gray-100 pb-2 last:border-0">
+          <div
+            key={item.id}
+            className="flex justify-between text-fg-2 border-b border-line pb-2 last:border-0"
+          >
             <div>
               <span className="font-bold mr-2">{item.quantity}x</span>
               <span className="text-lg">{item.foodName}</span>
               {item.specialRequest && (
-                <p className="text-sm text-red-500 italic ml-6">Note: {item.specialRequest}</p>
+                <p className="text-sm text-danger italic ml-6">Note: {item.specialRequest}</p>
               )}
             </div>
           </div>
         ))}
         {order.specialInstructions && (
-          <div className="mt-2 p-2 bg-yellow-50 rounded text-sm text-yellow-800 font-medium border border-yellow-200">
+          <div className="mt-2 p-2 bg-warn-bg rounded text-sm text-warn font-medium border border-warn/30">
             Order Note: {order.specialInstructions}
           </div>
         )}
@@ -84,7 +89,7 @@ const OrderCard = ({ order, onStatusUpdate }) => {
           <button
             disabled={isUpdating}
             onClick={() => handleUpdateStatus('PREPARING')}
-            className="flex-1 flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-bold transition-colors disabled:opacity-50"
+            className="flex-1 flex items-center justify-center space-x-2 bg-accent hover:bg-accent-hover text-on-accent py-3 rounded-lg font-bold btn-press disabled:cursor-not-allowed disabled:opacity-50"
           >
             <ChefHat size={20} />
             <span>Start Cooking</span>
@@ -94,7 +99,7 @@ const OrderCard = ({ order, onStatusUpdate }) => {
           <button
             disabled={isUpdating}
             onClick={() => handleUpdateStatus('READY')}
-            className="flex-1 flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-bold transition-colors disabled:opacity-50"
+            className="flex-1 flex items-center justify-center space-x-2 bg-ok hover:opacity-90 text-canvas py-3 rounded-lg font-bold btn-press disabled:cursor-not-allowed disabled:opacity-50"
           >
             <CheckCircle size={20} />
             <span>Mark Ready</span>

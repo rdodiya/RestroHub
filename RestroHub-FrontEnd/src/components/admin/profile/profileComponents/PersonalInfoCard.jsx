@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import FieldHint from '@components/common/FieldHint';
 import { User, Save, Loader2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -123,38 +124,36 @@ const PersonalInfoCard = ({ profile, onSave }) => {
   };
 
   const inputClass = `
-    w-full rounded-lg border border-gray-200 bg-white
-    px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400
-    outline-none transition-all
-    focus:border-blue-300 focus:ring-2 focus:ring-blue-100
-    disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed
+    w-full rounded-lg border border-line bg-raised
+    px-4 py-2.5 text-sm text-fg placeholder:text-fg-3
+    outline-none transition-colors
+    focus:border-accent-line focus:ring-2 focus:ring-accent/20
+    disabled:bg-surface disabled:text-fg-3 disabled:cursor-not-allowed
   `;
 
-  const labelClass = 'mb-1.5 block text-sm font-medium text-gray-800';
+  const labelClass = 'mb-1.5 block text-sm font-medium text-fg';
 
   const [fieldErrors, setFieldErrors] = useState({});
 
   // View Mode Row
   const InfoRow = ({ label, value }) => (
     <div>
-      <p className="text-xs font-medium text-gray-500">{label}</p>
-      <p className="mt-0.5 text-sm text-gray-900 font-medium">{value || '—'}</p>
+      <p className="text-xs font-medium text-fg-3">{label}</p>
+      <p className="mt-0.5 text-sm text-fg font-medium">{value || '—'}</p>
     </div>
   );
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+    <div className="overflow-hidden rounded-2xl border border-line bg-raised">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-gray-100 px-4 py-4 sm:px-6">
+      <div className="flex items-center justify-between border-b border-line px-4 py-4 sm:px-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50">
-            <User className="h-5 w-5 text-blue-600" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft">
+            <User className="h-5 w-5 text-accent-ink" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 sm:text-base">
-              Personal Information
-            </h3>
-            <p className="text-xs text-gray-500">Your personal details and contact info</p>
+            <h3 className="text-sm font-semibold text-fg sm:text-base">Personal Information</h3>
+            <p className="text-xs text-fg-3">Your personal details and contact info</p>
           </div>
         </div>
 
@@ -163,8 +162,8 @@ const PersonalInfoCard = ({ profile, onSave }) => {
             onClick={() => setEditing(true)}
             className="
               inline-flex items-center gap-1.5 rounded-lg
-              bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700
-              border border-blue-200 hover:bg-blue-100
+              bg-accent-soft px-3 py-1.5 text-xs font-medium text-accent-ink
+              border border-accent-line hover:bg-accent-line/40
               transition-colors sm:text-sm sm:px-4 sm:py-2
             "
           >
@@ -190,7 +189,7 @@ const PersonalInfoCard = ({ profile, onSave }) => {
                     updateField('firstName', e.target.value);
                     setFieldErrors((p) => ({ ...p, firstName: undefined }));
                   }}
-                  className={`${inputClass} ${fieldErrors.firstName ? 'border-red-500' : 'border-gray-200'}`}
+                  className={`${inputClass} ${fieldErrors.firstName ? 'border-danger' : 'border-line'}`}
                   placeholder="First name"
                   required
                   aria-required="true"
@@ -198,7 +197,7 @@ const PersonalInfoCard = ({ profile, onSave }) => {
                   aria-describedby={fieldErrors.firstName ? 'err-personal-firstname' : undefined}
                 />
                 {fieldErrors.firstName && (
-                  <p id="err-personal-firstname" className="mt-1 text-xs text-red-500">
+                  <p id="err-personal-firstname" className="mt-1 text-xs text-danger">
                     {fieldErrors.firstName}
                   </p>
                 )}
@@ -236,7 +235,7 @@ const PersonalInfoCard = ({ profile, onSave }) => {
                     updateField('phoneNumber', e.target.value);
                     setFieldErrors((p) => ({ ...p, phoneNumber: undefined }));
                   }}
-                  className={`${inputClass} ${fieldErrors.phoneNumber ? 'border-red-500' : 'border-gray-200'}`}
+                  className={`${inputClass} ${fieldErrors.phoneNumber ? 'border-danger' : 'border-line'}`}
                   placeholder="9876543210"
                   required
                   aria-required="true"
@@ -244,7 +243,7 @@ const PersonalInfoCard = ({ profile, onSave }) => {
                   aria-describedby={fieldErrors.phoneNumber ? 'err-personal-phone' : undefined}
                 />
                 {fieldErrors.phoneNumber && (
-                  <p id="err-personal-phone" className="mt-1 text-xs text-red-500">
+                  <p id="err-personal-phone" className="mt-1 text-xs text-danger">
                     {fieldErrors.phoneNumber}
                   </p>
                 )}
@@ -326,8 +325,12 @@ const PersonalInfoCard = ({ profile, onSave }) => {
 
             {/* Bio */}
             <div>
-              <label className={labelClass}>Bio</label>
+              <label htmlFor="profile-bio" className={labelClass}>
+                Bio <FieldHint id="hint-profile-bio" label="Bio" text="Up to 200 characters" />
+              </label>
               <textarea
+                id="profile-bio"
+                aria-describedby="hint-profile-bio"
                 value={formData.bio}
                 onChange={(e) => updateField('bio', e.target.value)}
                 className={`${inputClass} resize-none`}
@@ -335,20 +338,20 @@ const PersonalInfoCard = ({ profile, onSave }) => {
                 maxLength={200}
                 placeholder="Tell us about yourself..."
               />
-              <p className="mt-1 text-xs text-gray-400">{formData.bio.length}/200 characters</p>
+              <p className="mt-1 text-xs text-fg-3">{formData.bio.length}/200 characters</p>
             </div>
           </div>
 
           {/* Footer Buttons */}
-          <div className="flex items-center justify-end gap-3 border-t border-gray-100 px-4 py-4 sm:px-6">
+          <div className="flex items-center justify-end gap-3 border-t border-line px-4 py-4 sm:px-6">
             <button
               type="button"
               onClick={handleCancel}
               disabled={saving}
               className="
                 inline-flex items-center gap-1.5 rounded-lg
-                border border-gray-200 px-4 py-2 text-sm font-medium
-                text-gray-700 hover:bg-gray-50 transition-colors
+                border border-line px-4 py-2 text-sm font-medium
+                text-fg-2 hover:bg-surface-2 transition-colors
                 disabled:opacity-50
               "
             >
@@ -360,8 +363,8 @@ const PersonalInfoCard = ({ profile, onSave }) => {
               disabled={saving}
               className="
                 inline-flex items-center gap-1.5 rounded-lg
-                bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700
-                border border-blue-200 hover:bg-blue-100
+                bg-accent-soft px-4 py-2 text-sm font-medium text-accent-ink
+                border border-accent-line hover:bg-accent-line/40
                 transition-colors disabled:opacity-50
               "
             >
@@ -385,7 +388,7 @@ const PersonalInfoCard = ({ profile, onSave }) => {
             <InfoRow label="Pincode" value={formData.pincode} />
           </div>
           {formData.address && (
-            <div className="mt-5 border-t border-gray-100 pt-5">
+            <div className="mt-5 border-t border-line pt-5">
               <InfoRow label="Full Address" value={formData.address} />
             </div>
           )}

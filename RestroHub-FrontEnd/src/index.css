@@ -1,11 +1,58 @@
 /* src/index.css */
+@import './styles/theme.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   body {
-    @apply antialiased bg-gray-50 dark:bg-gray-800;
+    @apply antialiased bg-surface;
+  }
+
+  /* App base (admin and public roots carry .app-ui). `.app-ui :where(...)` has the same
+     specificity as one utility class: it beats @tailwindcss/forms defaults (emitted earlier)
+     and loses to component utility classes (emitted later). */
+  .app-ui :where(:focus-visible) {
+    outline: 2px solid rgb(var(--ui-accent));
+    outline-offset: 2px;
+  }
+  .app-ui
+    :where(
+      input:not([type='checkbox'], [type='radio'], [type='file'], [type='color'], [type='range']),
+      select,
+      textarea
+    ) {
+    background-color: rgb(var(--ui-raised));
+    border-color: rgb(var(--ui-line-strong));
+    color: rgb(var(--ui-fg));
+  }
+  .app-ui :where(input, textarea)::placeholder {
+    color: rgb(var(--ui-fg-3));
+  }
+  .app-ui :where(input, select, textarea):focus {
+    border-color: rgb(var(--ui-accent));
+    --tw-ring-color: rgb(var(--ui-accent) / 0.2);
+  }
+  .app-ui :where([type='checkbox'], [type='radio']) {
+    color: rgb(var(--ui-accent));
+    border-color: rgb(var(--ui-line-strong));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.app-ui),
+    :where(.app-ui) *,
+    :where(.app-ui) *::before,
+    :where(.app-ui) *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .btn-press {
+    @apply transition-[color,background-color,border-color,opacity,transform] duration-150 ease-ui active:scale-[0.98];
   }
 }
 

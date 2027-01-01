@@ -1,6 +1,5 @@
 // src/components/admin/roles/UserRoleManagement.jsx
 import React, { useCallback, useEffect, useState } from 'react';
-import { useAdminTheme } from '@context/AdminThemeContext';
 import {
   Users,
   Building2,
@@ -21,18 +20,15 @@ const ADMIN_API = '/secure/api/v1/admin';
 const ASSIGNABLE_ROLES = {
   ADMIN: {
     label: 'Admin (Restaurant Owner)',
-    color:
-      'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+    color: 'bg-surface-2 text-fg-2 border-line',
   },
   MANAGER: {
     label: 'Manager',
-    color:
-      'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+    color: 'bg-surface-2 text-fg-2 border-line',
   },
   STAFF: {
     label: 'Staff',
-    color:
-      'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800',
+    color: 'bg-surface-2 text-fg-2 border-line',
   },
 };
 
@@ -50,8 +46,6 @@ const initials = (name) =>
     .toUpperCase();
 
 const UserRoleManagement = () => {
-  const { isDark } = useAdminTheme();
-
   // Data from the API
   const [users, setUsers] = useState([]);
   const [restaurants, setRestaurants] = useState([]);
@@ -180,12 +174,8 @@ const UserRoleManagement = () => {
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1
-            className={`text-2xl font-bold tracking-tight ${isDark ? 'text-gray-100' : 'text-gray-800'}`}
-          >
-            User Role Management
-          </h1>
-          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+          <h1 className="text-2xl font-bold tracking-tight text-fg">User Role Management</h1>
+          <p className="text-sm text-fg-3">
             Assign and manage user roles across different restaurant branches.
           </p>
         </div>
@@ -194,65 +184,41 @@ const UserRoleManagement = () => {
       {/* STATS ROW */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5">
         {/* Card 1 */}
-        <div
-          className={`p-3 sm:p-5 rounded-xl border flex items-center gap-3 sm:gap-4 shadow-sm ${
-            isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
-          }`}
-        >
-          <div className="p-3 rounded-lg bg-blue-500/10 text-blue-500">
+        <div className="p-3 sm:p-5 rounded-xl border flex items-center gap-3 sm:gap-4 shadow-sm bg-raised border-line">
+          <div className="p-3 rounded-lg bg-accent-soft text-accent">
             <ShieldCheck className="h-6 w-6" />
           </div>
           <div>
-            <p
-              className={`text-xs font-medium uppercase tracking-wider ${isDark ? 'text-gray-500' : 'text-gray-400'}`}
-            >
+            <p className="text-xs font-medium uppercase tracking-wider text-fg-3">
               Total Assignments
             </p>
-            <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              {totalAssignments}
-            </p>
+            <p className="text-2xl font-bold text-fg">{totalAssignments}</p>
           </div>
         </div>
 
         {/* Card 2 */}
-        <div
-          className={`p-3 sm:p-5 rounded-xl border flex items-center gap-3 sm:gap-4 shadow-sm ${
-            isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
-          }`}
-        >
-          <div className="p-3 rounded-lg bg-emerald-500/10 text-emerald-500">
+        <div className="p-3 sm:p-5 rounded-xl border flex items-center gap-3 sm:gap-4 shadow-sm bg-raised border-line">
+          <div className="p-3 rounded-lg bg-accent-soft text-accent">
             <Users className="h-6 w-6" />
           </div>
           <div>
-            <p
-              className={`text-xs font-medium uppercase tracking-wider ${isDark ? 'text-gray-500' : 'text-gray-400'}`}
-            >
+            <p className="text-xs font-medium uppercase tracking-wider text-fg-3">
               Users with Roles
             </p>
-            <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              {uniqueUsersWithRoles}
-            </p>
+            <p className="text-2xl font-bold text-fg">{uniqueUsersWithRoles}</p>
           </div>
         </div>
 
         {/* Card 3 */}
-        <div
-          className={`p-3 sm:p-5 rounded-xl border flex items-center gap-3 sm:gap-4 shadow-sm ${
-            isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
-          }`}
-        >
-          <div className="p-3 rounded-lg bg-amber-500/10 text-amber-500">
+        <div className="p-3 sm:p-5 rounded-xl border flex items-center gap-3 sm:gap-4 shadow-sm bg-raised border-line">
+          <div className="p-3 rounded-lg bg-accent-soft text-accent">
             <Building2 className="h-6 w-6" />
           </div>
           <div>
-            <p
-              className={`text-xs font-medium uppercase tracking-wider ${isDark ? 'text-gray-500' : 'text-gray-400'}`}
-            >
+            <p className="text-xs font-medium uppercase tracking-wider text-fg-3">
               Active Restaurants
             </p>
-            <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              {uniqueRestaurantsWithRoles}
-            </p>
+            <p className="text-2xl font-bold text-fg">{uniqueRestaurantsWithRoles}</p>
           </div>
         </div>
       </div>
@@ -260,35 +226,21 @@ const UserRoleManagement = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* LEFT COLUMN: ASSIGN/EDIT FORM */}
         <div className="lg:col-span-4 space-y-6">
-          <div
-            className={`p-6 rounded-xl border shadow-sm ${
-              isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
-            }`}
-          >
-            <h2
-              className={`text-lg font-bold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
-            >
-              <Plus className="h-5 w-5 text-blue-500" />
+          <div className="p-6 rounded-xl border shadow-sm bg-raised border-line">
+            <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-fg">
+              <Plus className="h-5 w-5 text-accent" />
               Assign New Role
             </h2>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Select User */}
               <div>
-                <label
-                  className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
-                >
-                  Select User
-                </label>
+                <label className="block text-xs font-medium mb-1.5 text-fg-2">Select User</label>
                 <select
                   name="userId"
                   value={formData.userId}
                   onChange={handleInputChange}
-                  className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition focus:ring-2 focus:ring-blue-500 ${
-                    isDark
-                      ? 'bg-gray-900 border-gray-700 text-gray-100 disabled:opacity-50'
-                      : 'bg-gray-50 border-gray-300 text-gray-900 disabled:opacity-50'
-                  }`}
+                  className="w-full rounded-lg border px-3 py-2 text-sm outline-none transition-colors focus:ring-2 focus:ring-accent/20 bg-surface border-line-strong text-fg disabled:opacity-50"
                   required
                 >
                   <option value="">Choose User...</option>
@@ -302,20 +254,14 @@ const UserRoleManagement = () => {
 
               {/* Select Restaurant */}
               <div>
-                <label
-                  className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
-                >
+                <label className="block text-xs font-medium mb-1.5 text-fg-2">
                   Select Restaurant
                 </label>
                 <select
                   name="restaurantId"
                   value={formData.restaurantId}
                   onChange={handleInputChange}
-                  className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition focus:ring-2 focus:ring-blue-500 ${
-                    isDark
-                      ? 'bg-gray-900 border-gray-700 text-gray-100'
-                      : 'bg-gray-50 border-gray-300 text-gray-900'
-                  }`}
+                  className="w-full rounded-lg border px-3 py-2 text-sm outline-none transition-colors focus:ring-2 focus:ring-accent/20 bg-surface border-line-strong text-fg"
                   required
                 >
                   <option value="">Choose Restaurant...</option>
@@ -329,20 +275,12 @@ const UserRoleManagement = () => {
 
               {/* Select Role */}
               <div>
-                <label
-                  className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
-                >
-                  Select Role
-                </label>
+                <label className="block text-xs font-medium mb-1.5 text-fg-2">Select Role</label>
                 <select
                   name="roleId"
                   value={formData.roleId}
                   onChange={handleInputChange}
-                  className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition focus:ring-2 focus:ring-blue-500 ${
-                    isDark
-                      ? 'bg-gray-900 border-gray-700 text-gray-100'
-                      : 'bg-gray-50 border-gray-300 text-gray-900'
-                  }`}
+                  className="w-full rounded-lg border px-3 py-2 text-sm outline-none transition-colors focus:ring-2 focus:ring-accent/20 bg-surface border-line-strong text-fg"
                   required
                 >
                   <option value="">Choose Role...</option>
@@ -359,7 +297,7 @@ const UserRoleManagement = () => {
                 <button
                   type="submit"
                   disabled={isSubmitLoading}
-                  className="flex-1 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition disabled:opacity-60"
+                  className="flex-1 py-2 text-sm font-medium rounded-lg bg-accent hover:bg-accent-hover text-on-accent btn-press disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSubmitLoading ? 'Saving...' : 'Assign Role'}
                 </button>
@@ -370,26 +308,18 @@ const UserRoleManagement = () => {
 
         {/* RIGHT COLUMN: SEARCH, FILTER & LIST TABLE */}
         <div className="lg:col-span-8 space-y-6">
-          <div
-            className={`p-6 rounded-xl border shadow-sm ${
-              isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
-            }`}
-          >
+          <div className="p-6 rounded-xl border shadow-sm bg-raised border-line">
             {/* SEARCH & FILTERS BAR */}
             <div className="flex flex-col md:flex-row gap-4 mb-6">
               {/* Search input */}
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-fg-3" />
                 <input
                   type="text"
                   placeholder="Search user by name or email..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className={`w-full pl-9 pr-4 py-2 rounded-lg border text-sm outline-none transition focus:ring-2 focus:ring-blue-500 ${
-                    isDark
-                      ? 'bg-gray-900 border-gray-700 text-gray-100 placeholder-gray-500'
-                      : 'bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400'
-                  }`}
+                  className="w-full pl-9 pr-4 py-2 rounded-lg border text-sm outline-none transition-colors focus:ring-2 focus:ring-accent/20 bg-surface border-line-strong text-fg placeholder:text-fg-3"
                 />
               </div>
 
@@ -398,11 +328,7 @@ const UserRoleManagement = () => {
                 <select
                   value={selectedRestaurantFilter}
                   onChange={(e) => setSelectedRestaurantFilter(e.target.value)}
-                  className={`w-full pl-3 pr-8 py-2 rounded-lg border text-sm outline-none appearance-none transition focus:ring-2 focus:ring-blue-500 ${
-                    isDark
-                      ? 'bg-gray-900 border-gray-700 text-gray-100'
-                      : 'bg-gray-50 border-gray-300 text-gray-900'
-                  }`}
+                  className="w-full pl-3 pr-8 py-2 rounded-lg border text-sm outline-none appearance-none transition-colors focus:ring-2 focus:ring-accent/20 bg-surface border-line-strong text-fg"
                 >
                   <option value="">All Restaurants</option>
                   {restaurants.map((r) => (
@@ -411,7 +337,7 @@ const UserRoleManagement = () => {
                     </option>
                   ))}
                 </select>
-                <Filter className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                <Filter className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-fg-3 pointer-events-none" />
               </div>
 
               {/* Role filter */}
@@ -419,11 +345,7 @@ const UserRoleManagement = () => {
                 <select
                   value={selectedRoleFilter}
                   onChange={(e) => setSelectedRoleFilter(e.target.value)}
-                  className={`w-full pl-3 pr-8 py-2 rounded-lg border text-sm outline-none appearance-none transition focus:ring-2 focus:ring-blue-500 ${
-                    isDark
-                      ? 'bg-gray-900 border-gray-700 text-gray-100'
-                      : 'bg-gray-50 border-gray-300 text-gray-900'
-                  }`}
+                  className="w-full pl-3 pr-8 py-2 rounded-lg border text-sm outline-none appearance-none transition-colors focus:ring-2 focus:ring-accent/20 bg-surface border-line-strong text-fg"
                 >
                   <option value="">All Roles</option>
                   {roles.map((role) => (
@@ -432,7 +354,7 @@ const UserRoleManagement = () => {
                     </option>
                   ))}
                 </select>
-                <Filter className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                <Filter className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-fg-3 pointer-events-none" />
               </div>
             </div>
 
@@ -440,44 +362,32 @@ const UserRoleManagement = () => {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left border-collapse">
                 <thead>
-                  <tr
-                    className={`border-b text-xs font-semibold uppercase tracking-wider ${
-                      isDark ? 'border-gray-700 text-gray-400' : 'border-gray-200 text-gray-500'
-                    }`}
-                  >
+                  <tr className="border-b text-xs font-semibold uppercase tracking-wider border-line text-fg-3">
                     <th className="pb-3 pl-3">User</th>
                     <th className="pb-3">Restaurant</th>
                     <th className="pb-3">Assigned Role</th>
                     <th className="pb-3 pr-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody
-                  className={`divide-y text-sm ${
-                    isDark ? 'divide-gray-700/60' : 'divide-gray-100'
-                  }`}
-                >
+                <tbody className="divide-y text-sm divide-line">
                   {filteredAssignments.length > 0 ? (
                     filteredAssignments.map((assignment) => {
                       return (
                         <tr
                           key={assignment.id}
-                          className={`group hover:bg-gray-500/[0.02] transition-colors`}
+                          className="group hover:bg-surface transition-colors"
                         >
                           {/* User Column */}
                           <td className="py-3.5 pl-3 pr-4">
                             <div className="flex items-center gap-3">
-                              <div className="h-8 w-8 rounded-full bg-blue-600/10 text-blue-600 flex items-center justify-center font-bold text-xs shrink-0">
+                              <div className="h-8 w-8 rounded-full bg-accent-soft text-accent-ink flex items-center justify-center font-bold text-xs shrink-0">
                                 {initials(assignment.userName)}
                               </div>
                               <div className="min-w-0">
-                                <p
-                                  className={`font-semibold whitespace-nowrap ${isDark ? 'text-gray-200' : 'text-gray-800'}`}
-                                >
+                                <p className="font-semibold whitespace-nowrap text-fg">
                                   {assignment.userName}
                                 </p>
-                                <p
-                                  className={`text-xs whitespace-nowrap ${isDark ? 'text-gray-500' : 'text-gray-400'}`}
-                                >
+                                <p className="text-xs whitespace-nowrap text-fg-3">
                                   {assignment.userEmail}
                                 </p>
                               </div>
@@ -486,9 +396,7 @@ const UserRoleManagement = () => {
 
                           {/* Restaurant Column */}
                           <td className="py-3.5 pr-4 whitespace-nowrap">
-                            <span
-                              className={`font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
-                            >
+                            <span className="font-medium text-fg-2">
                               {assignment.restaurantName}
                             </span>
                           </td>
@@ -504,11 +412,7 @@ const UserRoleManagement = () => {
                               <button
                                 onClick={() => handleDeleteClick(assignment.id)}
                                 title="Revoke assignment"
-                                className={`p-1.5 rounded-lg border transition ${
-                                  isDark
-                                    ? 'border-gray-700 text-gray-400 hover:text-red-400 hover:border-red-400/40 bg-gray-900/40'
-                                    : 'border-gray-200 text-gray-500 hover:text-red-600 hover:border-red-200 bg-gray-50'
-                                }`}
+                                className="p-1.5 rounded-lg border btn-press border-line text-fg-3 hover:text-danger hover:border-danger-line bg-surface"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -520,8 +424,8 @@ const UserRoleManagement = () => {
                   ) : (
                     <tr>
                       <td colSpan="4" className="py-8 text-center">
-                        <div className="flex flex-col items-center justify-center text-gray-400 gap-2">
-                          <AlertCircle className="h-8 w-8 text-gray-500" />
+                        <div className="flex flex-col items-center justify-center text-fg-3 gap-2">
+                          <AlertCircle className="h-8 w-8 text-fg-3" />
                           <p className="text-sm">
                             {isLoading
                               ? 'Loading...'
@@ -541,39 +445,26 @@ const UserRoleManagement = () => {
       {/* CONFIRM REVOCATION MODAL */}
       {deleteConfirmId && (
         <div className="fixed inset-0 z-[999] flex items-center justify-center px-4">
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setDeleteConfirmId(null)}
-          />
-          <div
-            className={`relative w-full max-w-md rounded-xl border p-6 shadow-xl animate-fade-in ${
-              isDark
-                ? 'bg-gray-800 border-gray-700 text-white'
-                : 'bg-white border-gray-200 text-gray-900'
-            }`}
-          >
+          <div className="fixed inset-0 bg-scrim/60" onClick={() => setDeleteConfirmId(null)} />
+          <div className="relative w-full max-w-md rounded-xl border p-6 shadow-pop animate-fade-up bg-raised border-line text-fg">
             <h3 className="text-lg font-bold mb-2 flex items-center gap-2">
-              <AlertCircle className="h-5 w-5 text-red-500" />
+              <AlertCircle className="h-5 w-5 text-danger" />
               Revoke Role Assignment?
             </h3>
-            <p className={`text-sm mb-6 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+            <p className="text-sm mb-6 text-fg-3">
               Are you sure you want to remove this role assignment? The user will immediately lose
               administrative access to this restaurant branch. This action cannot be undone.
             </p>
             <div className="flex items-center justify-end gap-3">
               <button
                 onClick={() => setDeleteConfirmId(null)}
-                className={`px-4 py-2 text-sm font-medium rounded-lg border transition ${
-                  isDark
-                    ? 'border-gray-700 hover:bg-gray-700 text-gray-300'
-                    : 'border-gray-300 hover:bg-gray-100 text-gray-700'
-                }`}
+                className="px-4 py-2 text-sm font-medium rounded-lg border btn-press border-line-strong hover:bg-surface-2 text-fg-2"
               >
                 No, Keep
               </button>
               <button
                 onClick={confirmDelete}
-                className="px-4 py-2 text-sm font-medium rounded-lg bg-red-600 hover:bg-red-700 text-white transition"
+                className="px-4 py-2 text-sm font-medium rounded-lg bg-danger hover:opacity-90 text-canvas btn-press"
               >
                 Yes, Revoke
               </button>

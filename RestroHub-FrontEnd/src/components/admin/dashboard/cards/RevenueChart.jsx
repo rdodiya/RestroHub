@@ -12,6 +12,7 @@ import {
 import api from '@services/common/api';
 import AdminSkeleton from '../../AdminSkeleton';
 import { useAdminTheme } from '@context/AdminThemeContext';
+import { tokenColor } from '@/utils/themeColor';
 import toast from 'react-hot-toast';
 import { useBranch } from '@context/BranchContext';
 
@@ -25,7 +26,7 @@ const RevenueChart = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [hidden, setHidden] = useState(false);
-  const { isDark } = useAdminTheme();
+  useAdminTheme(); // re-render on theme change so tokenColor() re-reads the variables
   const { effectiveBranchId } = useBranch();
 
   useEffect(() => {
@@ -74,34 +75,25 @@ const RevenueChart = () => {
   if (hidden) return null;
 
   return (
-    <div
-      className={`rounded-2xl p-6 shadow-sm border ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
-    >
+    <div className="rounded-2xl p-6 shadow-sm border bg-raised border-line">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h2
-              className={`text-lg font-semibold truncate ${isDark ? 'text-gray-100' : 'text-gray-800'}`}
-            >
-              Gross Order Value Trend
-            </h2>
-            <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+            <h2 className="text-lg font-semibold truncate text-fg">Gross Order Value Trend</h2>
+            <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-ok-bg text-ok shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-ok animate-pulse" />
               Live
             </span>
           </div>
-          <p className={`text-xs mt-0.5 truncate ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-            Total:{' '}
-            <span className="font-bold text-orange-600">₹{totalRevenue.toLocaleString()}</span>
+          <p className="text-xs mt-0.5 truncate text-fg-3">
+            Total: <span className="font-bold text-fg">₹{totalRevenue.toLocaleString()}</span>
           </p>
         </div>
 
         {/* Time range selector & Refresh */}
         <div className="flex items-center gap-2 shrink-0">
-          <div
-            className={`flex rounded-xl p-0.5 border text-xs font-semibold ${isDark ? 'bg-gray-700/60 border-gray-600' : 'bg-gray-100 border-gray-200'}`}
-          >
+          <div className="flex rounded-xl p-0.5 border text-xs font-semibold bg-surface-2 border-line">
             {[
               { id: 'today', label: 'Today' },
               { id: '7', label: '7D' },
@@ -111,12 +103,8 @@ const RevenueChart = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setTimeRange(tab.id)}
-                className={`px-2.5 py-1 rounded-lg transition-all text-xs ${
-                  timeRange === tab.id
-                    ? 'bg-orange-500 text-white shadow-xs'
-                    : isDark
-                      ? 'text-gray-300 hover:text-white'
-                      : 'text-gray-600 hover:text-gray-900'
+                className={`px-2.5 py-1 rounded-lg text-xs btn-press ${
+                  timeRange === tab.id ? 'bg-raised text-fg shadow-card' : 'text-fg-2 hover:text-fg'
                 }`}
               >
                 {tab.label}
@@ -129,13 +117,9 @@ const RevenueChart = () => {
             onClick={fetchRevenue}
             disabled={loading}
             title="Refresh revenue data"
-            className={`p-1.5 rounded-xl border transition-colors shrink-0 flex items-center justify-center ${
-              isDark
-                ? 'border-gray-700 text-gray-400 hover:text-gray-200 hover:bg-gray-700'
-                : 'border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-            }`}
+            className="p-1.5 rounded-xl border btn-press shrink-0 flex items-center justify-center border-line text-fg-3 hover:text-fg-2 hover:bg-surface-2"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-orange-500' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-accent' : ''}`} />
           </button>
         </div>
       </div>
@@ -146,14 +130,17 @@ const RevenueChart = () => {
           <AdminSkeleton variant="chart" />
         ) : error && data.length === 0 ? (
           <div className="w-full h-full flex flex-col items-center justify-center">
-            <AlertCircle className="w-10 h-10 text-red-300 mb-2" />
-            <p className="text-red-500 text-sm">{error}</p>
-            <button onClick={fetchRevenue} className="text-xs text-red-400 underline mt-1">
+            <AlertCircle className="w-10 h-10 text-danger/50 mb-2" />
+            <p className="text-danger text-sm">{error}</p>
+            <button
+              onClick={fetchRevenue}
+              className="text-xs text-danger underline underline-offset-2 mt-1 hover:no-underline"
+            >
               Retry
             </button>
           </div>
         ) : data.length === 0 ? (
-          <div className="w-full h-full flex flex-col items-center justify-center text-gray-400">
+          <div className="w-full h-full flex flex-col items-center justify-center text-fg-3">
             <Calendar className="w-8 h-8 mb-2 opacity-50" />
             <p className="text-sm">No orders for this period</p>
           </div>
@@ -162,19 +149,14 @@ const RevenueChart = () => {
             <AreaChart data={data}>
               <defs>
                 <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#f97316" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#f97316" stopOpacity={0} />
+                  <stop offset="5%" stopColor={tokenColor('accent', 0.18)} />
+                  <stop offset="95%" stopColor={tokenColor('accent', 0)} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#374151' : '#f0f0f0'} />
-              <XAxis
-                dataKey="day"
-                stroke={isDark ? '#6b7280' : '#9ca3af'}
-                fontSize={12}
-                tickLine={false}
-              />
+              <CartesianGrid strokeDasharray="3 3" stroke={tokenColor('line')} />
+              <XAxis dataKey="day" stroke={tokenColor('fg-3')} fontSize={12} tickLine={false} />
               <YAxis
-                stroke={isDark ? '#6b7280' : '#9ca3af'}
+                stroke={tokenColor('fg-3')}
                 fontSize={12}
                 tickLine={false}
                 tickFormatter={(v) => (v >= 1000 ? `₹${(v / 1000).toFixed(0)}k` : `₹${v}`)}
@@ -183,16 +165,16 @@ const RevenueChart = () => {
                 formatter={(value) => [`₹${Number(value).toLocaleString()}`, 'Gross Order Value']}
                 contentStyle={{
                   borderRadius: '12px',
-                  border: 'none',
-                  boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
-                  backgroundColor: isDark ? '#1f2937' : '#ffffff',
-                  color: isDark ? '#f9fafb' : '#111827',
+                  border: `1px solid ${tokenColor('line')}`,
+                  boxShadow: 'var(--ui-shadow-pop)',
+                  backgroundColor: tokenColor('raised'),
+                  color: tokenColor('fg'),
                 }}
               />
               <Area
                 type="monotone"
                 dataKey="revenue"
-                stroke="#f97316"
+                stroke={tokenColor('accent')}
                 strokeWidth={2.5}
                 fill="url(#colorRevenue)"
               />

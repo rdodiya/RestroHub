@@ -5,7 +5,7 @@ import QRPreview from './QRPreview';
 
 const QRDisplay = () => {
   const [selectedStyle, setSelectedStyle] = useState('minimal');
-  const [qrColor, setQrColor] = useState('#000000');
+  const [qrColor, setQrColor] = useState('#000000'); // theme-allow: qr-color
 
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -18,10 +18,7 @@ const QRDisplay = () => {
           qrColor={qrColor}
           onColorChange={setQrColor}
         />
-        <QRPreview
-          qrColor={qrColor}
-          selectedStyle={selectedStyle}
-        />
+        <QRPreview qrColor={qrColor} selectedStyle={selectedStyle} />
       </div>
     </div>
   );

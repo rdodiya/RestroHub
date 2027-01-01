@@ -1,4 +1,5 @@
 import usePageMeta from '@hooks/usePageMeta';
+import FieldHint from '@components/common/FieldHint';
 // src/pages/public/Login.jsx
 
 import { useState } from 'react';
@@ -38,7 +39,7 @@ const validationSchema = Yup.object({
 
 const EmailIcon = () => (
   <svg
-    className="fill-current text-gray-400"
+    className="fill-current text-fg-3"
     width="22"
     height="22"
     viewBox="0 0 22 22"
@@ -50,7 +51,7 @@ const EmailIcon = () => (
 
 const EyeIcon = () => (
   <svg
-    className="fill-current text-gray-400"
+    className="fill-current text-fg-3"
     width="22"
     height="22"
     viewBox="0 0 22 22"
@@ -63,7 +64,7 @@ const EyeIcon = () => (
 
 const EyeOffIcon = () => (
   <svg
-    className="fill-current text-gray-400"
+    className="fill-current text-fg-3"
     width="22"
     height="22"
     viewBox="0 0 24 24"
@@ -77,26 +78,26 @@ const GoogleIcon = () => (
   <svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
     <path
       d="M20 10.22c.01-.69-.06-1.37-.22-2.04H10.2v3.71h5.63a4.8 4.8 0 0 1-2.09 3.15l3.03 2.3C18.89 15.83 20 13.27 20 10.22Z"
-      fill="#4285F4"
+      fill="#4285F4" // theme-allow: google-brand
     />
     <path
       d="M10.21 20c2.75 0 5.07-.89 6.76-2.42l-3.22-2.45a6.12 6.12 0 0 1-9.35-3.16l-3.27 2.4A10.2 10.2 0 0 0 10.21 20Z"
-      fill="#34A853"
+      fill="#34A853" // theme-allow: google-brand
     />
     <path
       d="M4.4 11.98A6.1 6.1 0 0 1 4.06 10c0-.69.12-1.36.33-1.98L1.13 5.63A10.01 10.01 0 0 0 0 10c0 1.56.37 3.1 1.09 4.49l3.31-2.51Z"
-      fill="#FBBC05"
+      fill="#FBBC05" // theme-allow: google-brand
     />
     <path
       d="M10.21 3.87c1.46-.02 2.87.49 3.94 1.43l2.88-2.76A10.2 10.2 0 0 0 10.21 0 10.2 10.2 0 0 0 1.09 5.51l3.3 2.51a6.1 6.1 0 0 1 5.82-4.15Z"
-      fill="#EB4335"
+      fill="#EB4335" // theme-allow: google-brand
     />
   </svg>
 );
 
 const SpinnerIcon = () => (
   <svg
-    className="h-5 w-5 animate-spin text-white"
+    className="h-5 w-5 animate-spin text-on-accent"
     xmlns="http://www.w3.org/2000/svg"
     fill="none"
     viewBox="0 0 24 24"
@@ -121,47 +122,59 @@ const Illustration = () => (
     xmlns="http://www.w3.org/2000/svg"
   >
     {/* Plate */}
-    <ellipse cx="175" cy="230" rx="120" ry="30" fill="#E2E8F0" />
-    <ellipse cx="175" cy="226" rx="105" ry="24" fill="white" stroke="#3B82F6" strokeWidth="2" />
-    <ellipse cx="175" cy="222" rx="80" ry="17" fill="#EFF6FF" />
+    <ellipse className="fill-line" cx="175" cy="230" rx="120" ry="30" />
+    <ellipse
+      className="fill-raised stroke-accent"
+      cx="175"
+      cy="226"
+      rx="105"
+      ry="24"
+      strokeWidth="2"
+    />
+    <ellipse className="fill-accent-soft" cx="175" cy="222" rx="80" ry="17" />
 
     {/* Cloche / dome */}
     <path
+      className="stroke-accent"
       d="M105 222 C105 160 245 160 245 222"
       fill="none"
-      stroke="#3B82F6"
+
       strokeWidth="3"
       strokeLinecap="round"
     />
     <line
+      className="stroke-accent"
       x1="175"
       y1="148"
       x2="175"
       y2="135"
-      stroke="#3B82F6"
+
       strokeWidth="3"
       strokeLinecap="round"
     />
-    <circle cx="175" cy="130" r="6" fill="#3B82F6" />
+    <circle className="fill-accent" cx="175" cy="130" r="6" />
 
     {/* Steam lines */}
     <path
+      className="stroke-accent-line"
       d="M150 115 Q148 100 152 88"
-      stroke="#93C5FD"
+
       strokeWidth="2"
       fill="none"
       strokeLinecap="round"
     />
     <path
+      className="stroke-accent-line"
       d="M175 110 Q173 92 177 78"
-      stroke="#93C5FD"
+
       strokeWidth="2"
       fill="none"
       strokeLinecap="round"
     />
     <path
+      className="stroke-accent-line"
       d="M200 115 Q198 100 202 88"
-      stroke="#93C5FD"
+
       strokeWidth="2"
       fill="none"
       strokeLinecap="round"
@@ -169,30 +182,54 @@ const Illustration = () => (
 
     {/* Fork (left) */}
     <g transform="rotate(-25, 80, 200)">
-      <rect x="78" y="160" width="4" height="90" rx="2" fill="#3B82F6" opacity="0.5" />
-      <rect x="72" y="158" width="2.5" height="30" rx="1.25" fill="#3B82F6" opacity="0.5" />
-      <rect x="78" y="156" width="2.5" height="30" rx="1.25" fill="#3B82F6" opacity="0.5" />
-      <rect x="84" y="158" width="2.5" height="30" rx="1.25" fill="#3B82F6" opacity="0.5" />
+      <rect className="fill-accent" x="78" y="160" width="4" height="90" rx="2" opacity="0.5" />
+      <rect
+        className="fill-accent"
+        x="72"
+        y="158"
+        width="2.5"
+        height="30"
+        rx="1.25"
+        opacity="0.5"
+      />
+      <rect
+        className="fill-accent"
+        x="78"
+        y="156"
+        width="2.5"
+        height="30"
+        rx="1.25"
+        opacity="0.5"
+      />
+      <rect
+        className="fill-accent"
+        x="84"
+        y="158"
+        width="2.5"
+        height="30"
+        rx="1.25"
+        opacity="0.5"
+      />
     </g>
 
     {/* Knife (right) */}
     <g transform="rotate(25, 270, 200)">
-      <rect x="268" y="160" width="4" height="95" rx="2" fill="#3B82F6" opacity="0.5" />
-      <path d="M267 160 L273 160 L272 125 L268 125 Z" fill="#3B82F6" opacity="0.5" />
+      <rect className="fill-accent" x="268" y="160" width="4" height="95" rx="2" opacity="0.5" />
+      <path className="fill-accent" d="M267 160 L273 160 L272 125 L268 125 Z" opacity="0.5" />
     </g>
 
     {/* Decorative floating circles */}
-    <circle cx="55" cy="100" r="5" fill="#3B82F6" opacity="0.15" />
-    <circle cx="295" cy="90" r="7" fill="#3B82F6" opacity="0.1" />
-    <circle cx="310" cy="280" r="6" fill="#3B82F6" opacity="0.12" />
-    <circle cx="40" cy="290" r="4" fill="#3B82F6" opacity="0.15" />
-    <circle cx="320" cy="170" r="5" fill="#3B82F6" opacity="0.1" />
-    <circle cx="60" cy="180" r="3" fill="#3B82F6" opacity="0.2" />
+    <circle className="fill-accent" cx="55" cy="100" r="5" opacity="0.15" />
+    <circle className="fill-accent" cx="295" cy="90" r="7" opacity="0.1" />
+    <circle className="fill-accent" cx="310" cy="280" r="6" opacity="0.12" />
+    <circle className="fill-accent" cx="40" cy="290" r="4" opacity="0.15" />
+    <circle className="fill-accent" cx="320" cy="170" r="5" opacity="0.1" />
+    <circle className="fill-accent" cx="60" cy="180" r="3" opacity="0.2" />
 
     {/* Sparkle dots */}
-    <circle cx="130" cy="130" r="2" fill="#FBBF24" />
-    <circle cx="220" cy="125" r="2" fill="#FBBF24" />
-    <circle cx="175" cy="108" r="1.5" fill="#FBBF24" />
+    <circle className="fill-accent" cx="130" cy="130" r="2" />
+    <circle className="fill-accent" cx="220" cy="125" r="2" />
+    <circle className="fill-accent" cx="175" cy="108" r="1.5" />
   </svg>
 );
 
@@ -298,27 +335,27 @@ const Login = () => {
   const inputClass = (field) =>
     `w-full rounded-lg border ${
       formik.touched[field] && formik.errors[field]
-        ? 'border-red-500 focus:ring-red-500'
-        : 'border-gray-300 focus:ring-blue-500 dark:border-gray-600'
-    } bg-transparent py-4 pl-6 pr-12 text-gray-800 placeholder-gray-400 outline-none 
-     transition focus:border-transparent focus:ring-2 
-     dark:bg-gray-800 dark:text-white dark:placeholder-gray-500`;
+        ? 'border-danger focus:ring-danger/20'
+        : 'border-line-strong focus:ring-accent/20'
+    } bg-transparent py-4 pl-6 pr-12 text-fg placeholder:text-fg-3 outline-none 
+     transition-colors focus:border-accent focus:ring-2 
+    `;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-10 dark:bg-gray-900 sm:px-6 lg:px-8">
-      <div className="w-full max-w-[1200px] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
+    <div className="flex min-h-screen items-center justify-center bg-surface-2 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="w-full max-w-[1200px] overflow-hidden rounded-2xl border border-line bg-raised shadow-pop">
         <div className="flex flex-wrap">
           {/* ─────────── LEFT PANEL ─────────── */}
-          <div className="hidden w-full items-center justify-center bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-600 p-12 xl:flex xl:w-1/2">
+          <div className="hidden w-full items-center justify-center bg-accent-soft p-12 xl:flex xl:w-1/2">
             <div className="text-center">
               {/* Logo */}
               <Link to="/" className="mb-6 inline-block">
-                <span className="text-4xl font-extrabold tracking-tight text-white">
+                <span className="text-4xl font-extrabold tracking-tight text-accent-ink">
                   🍽️ Restroly
                 </span>
               </Link>
 
-              <p className="mx-auto mb-10 max-w-sm text-lg leading-relaxed text-blue-100">
+              <p className="mx-auto mb-10 max-w-sm text-lg leading-relaxed text-fg-2">
                 Manage your restaurant operations seamlessly.
                 <br />
                 Sign in to access your dashboard.
@@ -334,11 +371,11 @@ const Login = () => {
               {/* Theme Toggle */}
               {/* Mobile: logo and theme toggle share one row (the logo used to sit in its own block) */}
               <div className="mb-4 flex items-center justify-between xl:justify-end">
-                <span className="text-2xl font-bold text-blue-600 xl:hidden">🍽️ Restroly</span>
+                <span className="text-2xl font-bold text-accent-ink xl:hidden">🍽️ Restroly</span>
                 <button
                   onClick={toggle}
-                  aria-label="Toggle dark mode"
-                  className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-gray-700"
+                  aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  className="rounded-lg p-2 text-fg-3 hover:bg-surface-2 hover:text-fg btn-press"
                 >
                   {isDark ? (
                     <svg
@@ -375,16 +412,14 @@ const Login = () => {
               </div>
               <Link
                 to="/"
-                className="mb-4 inline-flex items-center text-sm text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-300 gap-2"
+                className="mb-4 inline-flex items-center text-sm text-fg-2 transition-colors hover:text-fg gap-2"
               >
                 <ArrowLeft size={15} />
                 Back to Home
               </Link>
 
-              <p className="mb-1 text-sm font-medium text-gray-500 dark:text-gray-400">
-                Welcome back!
-              </p>
-              <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white sm:mb-8 sm:text-3xl">
+              <p className="mb-1 text-sm font-medium text-fg-3">Welcome back!</p>
+              <h2 className="mb-6 text-2xl font-bold text-fg sm:mb-8 sm:text-3xl">
                 Sign In to Restroly
               </h2>
 
@@ -399,15 +434,18 @@ const Login = () => {
                 <SpamGuard />
                 {/* Email */}
                 <div className="mb-5">
-                  <label
-                    htmlFor="username"
-                    className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
-                  >
-                    Email or Username
+                  <label htmlFor="username" className="mb-2 block text-sm font-medium text-fg-2">
+                    Email or Username{' '}
+                    <FieldHint
+                      id="hint-username"
+                      label="Email or username"
+                      text="The email or username you registered with"
+                    />
                   </label>
                   <div className="relative">
                     <input
                       id="username"
+                      aria-describedby="hint-username"
                       name="username"
                       type="text"
                       autoComplete="username"
@@ -422,16 +460,13 @@ const Login = () => {
                     </span>
                   </div>
                   {formik.touched.username && formik.errors.username && (
-                    <p className="mt-1.5 text-xs text-red-500">{formik.errors.username}</p>
+                    <p className="mt-1.5 text-xs text-danger">{formik.errors.username}</p>
                   )}
                 </div>
 
                 {/* Password */}
                 <div className="mb-5">
-                  <label
-                    htmlFor="password"
-                    className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
-                  >
+                  <label htmlFor="password" className="mb-2 block text-sm font-medium text-fg-2">
                     Password
                   </label>
                   <div className="relative">
@@ -452,18 +487,18 @@ const Login = () => {
                       tabIndex={-1}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       onClick={() => setShowPassword((p) => !p)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-gray-600 dark:hover:text-gray-300"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-fg-3 btn-press hover:text-fg-2"
                     >
                       {showPassword ? <EyeOffIcon /> : <EyeIcon />}
                     </button>
                   </div>
                   {formik.touched.password && formik.errors.password && (
-                    <p className="mt-1.5 text-xs text-red-500">{formik.errors.password}</p>
+                    <p className="mt-1.5 text-xs text-danger">{formik.errors.password}</p>
                   )}
                 </div>
 
                 <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-fg-2">
                     <input
                       id="rememberMe"
                       name="rememberMe"
@@ -471,13 +506,13 @@ const Login = () => {
                       checked={formik.values.rememberMe}
                       onChange={handleRememberMeChange}
                       disabled={isLoading}
-                      className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="h-4 w-4 rounded border-line-strong text-accent-ink focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-60"
                     />
                     Remember me
                   </label>
                   <Link
                     to="/forgot-password"
-                    className="inline-flex items-center text-sm text-blue-600 hover:underline dark:text-blue-400"
+                    className="inline-flex items-center text-sm text-accent-ink hover:underline"
                   >
                     Forgot Password?
                   </Link>
@@ -487,7 +522,7 @@ const Login = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="mb-5 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-4 text-base font-medium text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-blue-500 dark:hover:bg-blue-600 dark:focus:ring-blue-800"
+                  className="mb-5 flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-6 py-4 text-base font-medium text-on-accent btn-press hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isLoading ? (
                     <>
@@ -500,13 +535,13 @@ const Login = () => {
                 </button>
                 {/* Divider */}
                 <div className="relative mb-5 flex items-center">
-                  <div className="flex-grow border-t border-gray-200 dark:border-gray-600" />
+                  <div className="flex-grow border-t border-line" />
 
-                  <span className="mx-4 shrink-0 text-xs uppercase text-gray-600 dark:text-gray-500">
+                  <span className="mx-4 shrink-0 text-xs uppercase text-fg-2">
                     Or continue with
                   </span>
 
-                  <div className="flex-grow border-t border-gray-200 dark:border-gray-600" />
+                  <div className="flex-grow border-t border-line" />
                 </div>
 
                 <GoogleLogin
@@ -519,12 +554,9 @@ const Login = () => {
                 />
 
                 {/* Sign-up link */}
-                <p className="mt-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                <p className="mt-8 text-center text-sm text-fg-3">
                   Don&apos;t have an account?{' '}
-                  <Link
-                    to="/register"
-                    className="font-medium text-blue-600 hover:underline dark:text-blue-400"
-                  >
+                  <Link to="/register" className="font-medium text-accent-ink hover:underline">
                     Sign Up
                   </Link>
                 </p>

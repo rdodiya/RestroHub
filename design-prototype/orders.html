@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Orders - Restroly admin (prototype)</title>
+<script>
+(function () {
+  var KEY = 'restroly-theme', q = new URLSearchParams(location.search).get('theme'), t;
+  try { if (q === 'light' || q === 'dark') localStorage.setItem(KEY, q); t = localStorage.getItem(KEY); } catch (e) { t = q; }
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="proto.css">
+<style>
+.controls { display: grid; gap: var(--s-3); margin-bottom: var(--s-4); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font-size: var(--fs-xs); color: var(--text-3); }
+.legend .chip { font-weight: 500; }
+@media (max-width: 639px) { .legend { display: none; } }
+.showing { margin-top: var(--s-4); font-size: var(--fs-xs); color: var(--text-3); }
+
+/* Create New POS Order: inline panel, as in Orders.jsx */
+.pos { margin-bottom: var(--s-6); }
+.pos-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .pos-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .pos-catalog { border-right: 1px solid var(--line); } }
+.pos-catalog, .pos-details { padding: var(--s-5); display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
+.pos-catalog { border-bottom: 1px solid var(--line); }
+@media (min-width: 1024px) { .pos-catalog { border-bottom: 0; } }
+.pos h3 { font-size: var(--fs-md); font-weight: 600; }
+.cat-list { display: grid; gap: 0; max-height: 420px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r-md); }
+.cat-item { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); min-height: 56px; }
+.cat-item:last-child { border-bottom: 0; }
+.cat-item .nm { font-weight: 500; min-width: 0; }
+.cat-item .nm small { display: block; font-size: var(--fs-xs); color: var(--text-3); font-weight: 400; }
+.cat-item .btn { min-height: 40px; padding: 0 var(--s-3); }
+@media (pointer: coarse) { .cat-item .btn { min-height: 44px; } }
+.cart { border: 1px solid var(--line); border-radius: var(--r-md); }
+.cart-head { display: flex; align-items: center; justify-content: space-between; padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border-bottom: 1px solid var(--line); }
+.cart-head h4 { font-size: var(--fs-sm); font-weight: 600; }
+.cart-line { display: grid; grid-template-columns: 1fr auto; gap: var(--s-2) var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); }
+.cart-line .nm { font-weight: 500; }
+.cart-line .qty { display: inline-flex; align-items: center; gap: 2px; }
+.cart-line .qty b { min-width: 24px; text-align: center; }
+.cart-line .req { grid-column: 1 / -1; }
+.cart-line .req input { min-height: 40px; font-size: var(--fs-xs); }
+.cart-empty { padding: var(--s-6) var(--s-4); text-align: center; color: var(--text-3); }
+.cart-empty b { display: block; color: var(--text-2); font-weight: 600; }
+.cart-total { display: flex; justify-content: space-between; align-items: baseline; padding: var(--s-3) var(--s-4); }
+.cart-total b { font-size: var(--fs-lg); }
+.form-errors { padding: var(--s-3) var(--s-4); border: 1px solid var(--danger-line); border-radius: var(--r-md); background: var(--danger-bg); color: var(--danger); font-weight: 500; }
+.form-errors ul { margin-top: var(--s-1); list-style: disc; padding-left: var(--s-5); }
+
+/* History filters */
+.hist-filters { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-items: end; }
+.hist-actions { display: flex; gap: var(--s-2); }
+.pager { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-2); font-size: var(--fs-xs); color: var(--text-3); }
+.hist-table { border: 1px solid var(--line); border-radius: var(--r-md); }
+</style>
+</head>
+<body data-page="orders">
+<div class="app">
+<main id="main" class="page">
+  <div class="page-head">
+    <div>
+      <h1>Orders</h1>
+      <p>Manage and track all your orders</p>
+    </div>
+    <div class="page-actions" id="head-actions">
+      <button class="btn btn-secondary" type="button" data-open="history"><svg class="icon icon-sm"><use href="#i-history"/></svg>Order History</button>
+      <button class="btn btn-primary" type="button" id="open-pos"><svg class="icon icon-sm"><use href="#i-plus"/></svg>Create New Order</button>
+    </div>
+  </div>
+
+  <!-- Create New POS Order -->
+  <section class="panel pos" id="pos" aria-labelledby="pos-h" hidden>
+    <form id="pos-form" novalidate>
+      <div class="panel-head">
+        <div><h2 id="pos-h">Create New POS Order</h2><p>Select table, pick items from menu, and send directly to kitchen (KDS)</p></div>
+        <button class="icon-btn" type="button" id="close-pos" aria-label="Close new order"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="pos-grid">
+        <div class="pos-catalog">
+          <div class="row" style="justify-content: space-between"><h3>Menu Items Catalog</h3><span class="meta js-avail"></span></div>
+          <div class="search-field"><svg class="icon icon-sm"><use href="#i-search"/></svg><label class="sr-only" for="pos-search">Search menu items</label><input class="input" id="pos-search" type="search" placeholder="Search menu items"></div>
+          <div class="filter-row" id="pos-cats" role="group" aria-label="Category"></div>
+          <ul class="cat-list" id="pos-items"></ul>
+          <div class="empty" id="pos-items-empty" hidden><h3>No items found</h3><p>Try changing search query or category</p></div>
+        </div>
+        <div class="pos-details">
+          <h3>Order &amp; Customer Details</h3>
+          <div class="form-errors" id="pos-errors" role="alert" tabindex="-1" hidden></div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="pos-table">Table Number <span class="req" aria-hidden="true">*</span></label>
+              <select id="pos-table" required><option value="">-- Select Table --</option></select>
+            </div>
+            <div class="field">
+              <label for="pos-name">Customer Name <span class="req" aria-hidden="true">*</span></label>
+              <input id="pos-name" type="text" autocomplete="off" required placeholder="Rohan Mehta">
+            </div>
+            <div class="field">
+              <label for="pos-phone">Customer Phone</label>
+              <input id="pos-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="9876543210">
+            </div>
+            <div class="field span-2">
+              <label for="pos-note">Order Instructions (Optional)</label>
+              <input id="pos-note" type="text" placeholder="e.g. Serve all items together, less spicy">
+            </div>
+          </div>
+          <div class="cart" aria-live="polite">
+            <div class="cart-head"><h4 class="js-cart-h">Order Cart (0 items)</h4><button class="link-btn" type="button" id="clear-cart">Clear Cart</button></div>
+            <div id="cart-lines"></div>
+            <div class="cart-total"><span class="js-grand-l">Grand Total (0 items)</span><b class="num js-grand">₹0</b></div>
+          </div>
+          <div class="row" style="justify-content: flex-end; flex-wrap: wrap">
+            <button class="btn btn-secondary" type="button" id="cancel-pos">Cancel</button>
+            <button class="btn btn-primary" type="submit" id="place">Place Order (₹0)</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <div class="controls">
+    <div class="toolbar">
+      <div class="search-field"><svg class="icon icon-sm"><use href="#i-search"/></svg><label class="sr-only" for="q">Search orders</label><input class="input" id="q" type="search" placeholder="Search orders, tables, items"></div>
+      <button class="btn btn-ghost" type="button" id="clear-q" hidden>Clear</button>
+    </div>
+    <div class="filter-row" id="filters" role="group" aria-label="Filter by status"></div>
+    <p class="legend"><span>Status:</span></p>
+  </div>
+
+  <div class="order-grid" id="grid"></div>
+  <div class="panel empty" id="empty" hidden>
+    <span class="ic"><svg class="icon"><use href="#i-receipt"/></svg></span>
+    <h3>No orders found</h3>
+    <p class="js-empty-sub">No orders yet. They will appear here.</p>
+  </div>
+  <p class="showing num" id="showing"></p>
+
+  <!-- Order History (OrderHistoryModal.jsx) -->
+  <dialog class="modal wide" id="history" aria-labelledby="hist-h">
+    <div class="modal-form">
+      <div class="modal-head">
+        <div><h2 id="hist-h">Order History</h2><p>View and filter historical orders for this branch.</p></div>
+        <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <form class="hist-filters" id="hist-form">
+          <div class="field"><label for="h-start">Start Date</label><input id="h-start" type="date"></div>
+          <div class="field"><label for="h-end">End Date</label><input id="h-end" type="date"></div>
+          <div class="field"><label for="h-status">Status</label><select id="h-status"><option value="">All Statuses</option></select></div>
+          <div class="field"><label for="h-phone">Phone</label><input id="h-phone" type="tel" inputmode="tel" placeholder="Customer phone"></div>
+          <div class="field"><label for="h-pay">Payment</label><select id="h-pay"><option value="">All</option><option value="UNPAID">Unpaid</option><option value="LINK_SENT">Link sent</option><option value="VERIFIED_BY_STAFF">Verified by staff</option></select></div>
+          <div class="field"><label for="h-table">Table</label><input id="h-table" type="number" min="0" inputmode="numeric" placeholder="0 = Counter"></div>
+          <div class="field"><label for="h-source">Source</label><select id="h-source"><option value="">All</option><option value="TABLE_QR">Table QR</option><option value="COUNTER_QR">Counter QR</option><option value="STAFF">Staff</option></select></div>
+          <div class="hist-actions"><button class="btn btn-primary" type="submit">Apply</button><button class="btn btn-secondary" type="reset">Clear</button></div>
+        </form>
+        <div class="tbl-wrap hist-table" tabindex="0" role="region" aria-label="Order history results">
+          <table class="tbl">
+            <thead><tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Customer</th><th scope="col">Table</th><th scope="col">Source</th><th scope="col">Payment</th><th scope="col">Status</th><th scope="col" class="r">Amount</th></tr></thead>
+            <tbody id="hist-rows"></tbody>
+          </table>
+          <div class="empty" id="hist-empty" hidden><p>No orders found for the given criteria.</p></div>
+        </div>
+        <div class="pager"><span class="num">Page 1 of 1</span><button class="icon-btn bordered" type="button" disabled aria-label="Previous page"><svg class="icon icon-sm"><use href="#i-chevLeft"/></svg></button><button class="icon-btn bordered" type="button" disabled aria-label="Next page"><svg class="icon icon-sm"><use href="#i-chevRight"/></svg></button></div>
+      </div>
+    </div>
+  </dialog>
+</main>
+</div>
+<script src="proto.js"></script>
+<script>
+(function () {
+  var P = window.PROTO, esc = P.esc;
+  var orders = P.ORDERS.slice();
+  var FILTERS = ['ALL', 'PENDING', 'PREPARING', 'READY', 'BILLED', 'CANCELLED'];
+  var filter = 'ALL', query = '';
+
+  /* Legend lists every OrderStatus value */
+  document.querySelector('.legend').insertAdjacentHTML('beforeend', Object.keys(P.STATUS).map(P.statusChip).join(''));
+
+  var grid = document.getElementById('grid'), fRow = document.getElementById('filters');
+  function matches(o) {
+    if (filter !== 'ALL' && o.status !== filter) return false;
+    if (!query) return true;
+    var hay = [o.orderId, o.customerName, o.tableNumber, P.STATUS[o.status], o.customerPhone].concat(o.items.map(function (i) { return i.foodName; })).join(' ').toLowerCase();
+    return hay.indexOf(query) > -1;
+  }
+  function render() {
+    fRow.innerHTML = FILTERS.map(function (f) {
+      var n = f === 'ALL' ? orders.length : orders.filter(function (o) { return o.status === f; }).length;
+      return '<button class="fchip" type="button" aria-pressed="' + (f === filter) + '" data-f="' + f + '">' + (f === 'ALL' ? 'All' : P.STATUS[f]) + ' <span class="count num">' + n + '</span></button>';
+    }).join('');
+    var list = orders.filter(matches);
+    grid.innerHTML = list.map(P.orderCard).join('');
+    document.getElementById('empty').hidden = list.length > 0;
+    document.querySelector('.js-empty-sub').textContent = query ? 'No results for "' + query + '"' : filter !== 'ALL' ? 'No ' + P.STATUS[filter].toLowerCase() + ' orders right now' : 'No orders yet. They will appear here.';
+    document.getElementById('showing').textContent = 'Showing ' + list.length + ' of ' + orders.length + ' orders';
+  }
+  fRow.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-f]'); if (!b) return;
+    filter = b.dataset.f; render();
+    fRow.querySelector('[data-f="' + filter + '"]').focus();
+  });
+  var q = document.getElementById('q'), clearQ = document.getElementById('clear-q');
+  q.addEventListener('input', function () { query = q.value.trim().toLowerCase(); clearQ.hidden = !query; render(); });
+  clearQ.addEventListener('click', function () { q.value = ''; query = ''; clearQ.hidden = true; render(); q.focus(); });
+
+  /* Status actions (OrderCard.jsx): advance, cancel only while PENDING. Completed and cancelled leave the list, as in OrdersGrid. */
+  grid.addEventListener('click', function (e) {
+    var adv = e.target.closest('[data-advance]'), can = e.target.closest('[data-cancel]');
+    if (!adv && !can) return;
+    var id = +(adv || can).dataset[adv ? 'advance' : 'cancel'];
+    var o = orders.filter(function (x) { return x.orderId === id; })[0];
+    if (can) {
+      if (!confirm('Are you sure you want to cancel Order #' + id + '?')) return;
+      o.status = 'CANCELLED'; P.toast('Order #' + id + ' cancelled');
+    } else {
+      o.status = P.NEXT[o.status][0]; P.toast('Order #' + id + ' is now ' + P.STATUS[o.status]);
+    }
+    if (o.status === 'COMPLETED' || o.status === 'CANCELLED') orders = orders.filter(function (x) { return x !== o; });
+    render();
+    var card = grid.querySelector('[data-order="' + id + '"]');
+    if (card) { card.classList.add('flash'); (card.querySelector('[data-advance]') || card.querySelector('h3')).focus(); }
+    else q.focus();
+  });
+  render();
+
+  /* ---------- Create New POS Order ---------- */
+  var FOODS = [
+    ['Starters', 'Paneer Tikka', true, 280], ['Starters', 'Hara Bhara Kebab', true, 240], ['Starters', 'Chicken 65', false, 320], ['Starters', 'Tandoori Chicken', false, 420],
+    ['Main Course', 'Dal Makhani', true, 260], ['Main Course', 'Paneer Butter Masala', true, 320], ['Main Course', 'Butter Chicken', false, 380], ['Main Course', 'Mutton Rogan Josh', false, 460],
+    ['Breads & Rice', 'Butter Naan', true, 60], ['Breads & Rice', 'Garlic Naan', true, 70], ['Breads & Rice', 'Veg Biryani', true, 300], ['Breads & Rice', 'Chicken Biryani', false, 360],
+    ['Beverages', 'Masala Chai', true, 50], ['Beverages', 'Sweet Lassi', true, 110], ['Desserts', 'Gulab Jamun', true, 120]
+  ].map(function (f, i) { return { foodId: 200 + i, category: f[0], name: f[1], isVeg: f[2], price: f[3] }; });
+  var CATS = ['All Items'].concat(FOODS.map(function (f) { return f.category; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
+  var cat = 'All Items', pq = '', cart = [];
+  var pos = document.getElementById('pos'), head = document.getElementById('head-actions');
+  var tableSel = document.getElementById('pos-table');
+  [[1, 4], [2, 4], [3, 2], [4, 4], [5, 6], [6, 4], [7, 2], [8, 8], [9, 4], [10, 4]].forEach(function (t) {
+    tableSel.insertAdjacentHTML('beforeend', '<option value="' + t[0] + '">Table ' + t[0] + ' (' + t[1] + ' seats)</option>');
+  });
+  tableSel.insertAdjacentHTML('beforeend', '<option value="0">Counter</option>');
+  document.querySelector('.js-avail').textContent = FOODS.length + ' items available';
+
+  function renderCatalog() {
+    document.getElementById('pos-cats').innerHTML = CATS.map(function (c) { return '<button class="fchip" type="button" aria-pressed="' + (c === cat) + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
+    var list = FOODS.filter(function (f) { return (cat === 'All Items' || f.category === cat) && f.name.toLowerCase().indexOf(pq) > -1; });
+    document.getElementById('pos-items').innerHTML = list.map(function (f) {
+      return '<li class="cat-item"><i class="diet ' + (f.isVeg ? 'veg' : 'non') + '" role="img" aria-label="' + (f.isVeg ? 'Veg' : 'Non-veg') + '"></i><span class="nm">' + esc(f.name) + '<small>' + esc(f.category) + '</small></span><span class="num">' + P.inr(f.price) + '</span><button class="btn btn-secondary" type="button" data-add="' + f.foodId + '" aria-label="Add ' + esc(f.name) + '">' + P.icon('plus', 'icon-sm') + 'Add</button></li>';
+    }).join('');
+    document.getElementById('pos-items-empty').hidden = list.length > 0;
+  }
+  function renderCart() {
+    var n = cart.reduce(function (s, l) { return s + l.qty; }, 0), total = cart.reduce(function (s, l) { return s + l.qty * l.food.price; }, 0);
+    document.getElementById('cart-lines').innerHTML = cart.length ? cart.map(function (l) {
+      var id = l.food.foodId;
+      return '<div class="cart-line"><div><div class="nm">' + esc(l.food.name) + '</div><div class="meta num">' + P.inr(l.food.price) + ' each · ' + P.inr(l.food.price * l.qty) + '</div></div>' +
+        '<div class="qty"><button class="icon-btn" type="button" data-dec="' + id + '" aria-label="Remove one ' + esc(l.food.name) + '">' + P.icon('minus', 'icon-sm') + '</button><b class="num">' + l.qty + '</b><button class="icon-btn" type="button" data-inc="' + id + '" aria-label="Add one ' + esc(l.food.name) + '">' + P.icon('plus', 'icon-sm') + '</button></div>' +
+        '<label class="req"><span class="sr-only">Special request for ' + esc(l.food.name) + '</span><input class="input" type="text" data-req="' + id + '" value="' + esc(l.req) + '" placeholder="Add special request (e.g. extra cheese)"></label></div>';
+    }).join('') : '<div class="cart-empty"><b>No items added to order yet.</b>Click "Add" on any item from the catalog.</div>';
+    document.querySelector('.js-cart-h').textContent = 'Order Cart (' + n + ' items)';
+    document.querySelector('.js-grand-l').textContent = 'Grand Total (' + n + ' items)';
+    document.querySelector('.js-grand').textContent = P.inr(total);
+    document.getElementById('place').textContent = 'Place Order (' + P.inr(total) + ')';
+  }
+  function openPos(open) {
+    pos.hidden = !open; head.hidden = open;
+    if (open) { renderCatalog(); renderCart(); document.getElementById('pos-h').setAttribute('tabindex', '-1'); document.getElementById('pos-h').focus(); }
+    else document.getElementById('open-pos').focus();
+  }
+  document.getElementById('open-pos').addEventListener('click', function () { openPos(true); });
+  document.getElementById('close-pos').addEventListener('click', function () { openPos(false); });
+  document.getElementById('cancel-pos').addEventListener('click', function () { openPos(false); });
+  document.getElementById('pos-cats').addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; renderCatalog(); document.querySelector('[data-cat="' + cat + '"]').focus(); } });
+  document.getElementById('pos-search').addEventListener('input', function (e) { pq = e.target.value.trim().toLowerCase(); renderCatalog(); });
+  function line(id) { return cart.filter(function (l) { return l.food.foodId === id; })[0]; }
+  pos.addEventListener('click', function (e) {
+    var add = e.target.closest('[data-add]'), inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
+    if (add) { var id = +add.dataset.add, l = line(id); if (l) l.qty++; else cart.push({ food: FOODS.filter(function (f) { return f.foodId === id; })[0], qty: 1, req: '' }); renderCart(); }
+    if (inc) { line(+inc.dataset.inc).qty++; renderCart(); pos.querySelector('[data-inc="' + inc.dataset.inc + '"]').focus(); }
+    if (dec) { var d = line(+dec.dataset.dec); d.qty--; if (!d.qty) cart.splice(cart.indexOf(d), 1); renderCart(); var again = pos.querySelector('[data-dec="' + dec.dataset.dec + '"]'); if (again) again.focus(); }
+  });
+  pos.addEventListener('input', function (e) { if (e.target.dataset.req) line(+e.target.dataset.req).req = e.target.value; });
+  document.getElementById('clear-cart').addEventListener('click', function () { cart = []; renderCart(); });
+  document.getElementById('pos-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var errs = [], name = document.getElementById('pos-name').value.trim();
+    if (tableSel.value === '') errs.push('Please select or specify a Table for this order.');
+    if (!name) errs.push('Please enter Customer Name.');
+    if (!cart.length) errs.push('Please add at least one menu item to the order.');
+    var box = document.getElementById('pos-errors');
+    if (errs.length) { box.innerHTML = 'Fix these to place the order:<ul>' + errs.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; box.hidden = false; box.focus(); return; }
+    box.hidden = true;
+    // Totals here are display only; the server computes totalAmount from the items.
+    var id = Math.max.apply(null, P.ORDERS.map(function (o) { return o.orderId; }).concat(orders.map(function (o) { return o.orderId; }))) + 1;
+    var items = cart.map(function (l, i) { return { id: i, foodName: l.food.name, isVeg: l.food.isVeg, quantity: l.qty, unitPrice: l.food.price, subtotal: l.qty * l.food.price, specialRequest: l.req || null }; });
+    orders.unshift({ orderId: id, tableNumber: +tableSel.value, customerName: name, customerPhone: document.getElementById('pos-phone').value.trim() || null, status: 'PENDING', paymentStatus: 'UNPAID', orderSource: 'STAFF', createdAt: new Date().toISOString(), items: items, totalAmount: items.reduce(function (s, i) { return s + i.subtotal; }, 0) });
+    cart = []; this.reset(); filter = 'ALL'; render(); openPos(false);
+    P.toast('Order created successfully');
+  });
+  if (new URLSearchParams(location.search).get('create') === '1') openPos(true);
+
+  /* ---------- Order History ---------- */
+  var hs = document.getElementById('h-status');
+  ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'BILLED', 'CANCELLED'].forEach(function (s) { hs.insertAdjacentHTML('beforeend', '<option value="' + s + '">' + P.STATUS[s] + '</option>'); });
+  var SRC = { TABLE_QR: 'Table QR', COUNTER_QR: 'Counter QR', STAFF: 'Staff' }, PAY = { UNPAID: 'Unpaid', LINK_SENT: 'Link sent', VERIFIED_BY_STAFF: 'Verified by staff' };
+  function renderHistory() {
+    var st = hs.value, pay = document.getElementById('h-pay').value, src = document.getElementById('h-source').value, tb = document.getElementById('h-table').value, ph = document.getElementById('h-phone').value.replace(/\D/g, '');
+    var rows = P.ORDERS.filter(function (o) {
+      return (!st || o.status === st) && (!pay || o.paymentStatus === pay) && (!src || o.orderSource === src) && (tb === '' || o.tableNumber === +tb) && (!ph || String(o.customerPhone || '').replace(/\D/g, '').indexOf(ph) > -1);
+    });
+    document.getElementById('hist-rows').innerHTML = rows.map(function (o) {
+      return '<tr><td class="num">#' + o.orderId + '</td><td class="num">' + P.timeLabel(o.createdAt) + '</td><td>' + esc(o.customerName || 'Walk-in') + '</td><td>' + P.tableLabel(o.tableNumber) + '</td><td>' + SRC[o.orderSource] + '</td><td>' + PAY[o.paymentStatus] + '</td><td>' + P.statusChip(o.status) + '</td><td class="r num">₹' + o.totalAmount.toFixed(2) + '</td></tr>';
+    }).join('');
+    document.getElementById('hist-empty').hidden = rows.length > 0;
+  }
+  var hf = document.getElementById('hist-form');
+  hf.addEventListener('submit', function (e) { e.preventDefault(); renderHistory(); });
+  hf.addEventListener('reset', function () { setTimeout(renderHistory); });
+  renderHistory();
+})();
+</script>
+</body>
+</html>

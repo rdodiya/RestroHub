@@ -1,5 +1,6 @@
 // MenuCreation.jsx
 import { useState, useEffect } from 'react';
+import FieldHint from '@components/common/FieldHint';
 import {
   X,
   Loader2,
@@ -178,32 +179,29 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
   // Render
   // ------------------------------------
   return (
-    <Dialog open={isOpen} onClose={onClose} className="relative z-50">
+    <Dialog open={isOpen} onClose={onClose} className="app-ui font-ui relative z-50 text-fg">
       {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-gradient-to-br from-black/40 to-black/60 backdrop-blur-sm"
-        aria-hidden="true"
-      />
+      <div className="fixed inset-0 bg-scrim/60" aria-hidden="true" />
 
       <div className="fixed inset-0 flex items-center justify-center p-4">
         <Dialog.Panel
-          className="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-gray-100
+          className="w-full max-w-3xl bg-raised rounded-3xl shadow-pop animate-fade-up border border-line
                                max-h-[92vh] overflow-hidden flex flex-col"
         >
           {/* ========== HEADER ========== */}
           <div
-            className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 px-8 py-6
+            className="bg-accent px-8 py-6
                                     flex items-center justify-between shrink-0"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-                <UtensilsCrossed className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 bg-on-accent/15 rounded-xl flex items-center justify-center">
+                <UtensilsCrossed className="w-5 h-5 text-on-accent" />
               </div>
               <div>
-                <Dialog.Title className="text-xl font-bold text-white">
+                <Dialog.Title className="text-xl font-bold text-on-accent">
                   {editingMenu ? 'Edit Menu' : 'Create New Menu'}
                 </Dialog.Title>
-                <p className="text-blue-200 text-sm mt-0.5">
+                <p className="text-on-accent/80 text-sm mt-0.5">
                   {editingMenu
                     ? 'Update your menu details below'
                     : 'Fill in the details to create a new menu'}
@@ -212,9 +210,9 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
             </div>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-white/20 rounded-xl transition-colors"
+              className="p-2 hover:bg-on-accent/15 rounded-xl transition-colors"
             >
-              <X className="w-5 h-5 text-white" />
+              <X className="w-5 h-5 text-on-accent" />
             </button>
           </div>
 
@@ -224,8 +222,8 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
               {/* Error Message */}
               {error && (
                 <div
-                  className="p-3 bg-red-50 border border-red-200 rounded-xl
-                                                text-sm text-red-600 flex items-center gap-2"
+                  className="p-3 bg-danger-bg border border-danger-line rounded-xl
+                                                text-sm text-danger flex items-center gap-2"
                 >
                   <X className="w-4 h-4 shrink-0" />
                   {error}
@@ -236,39 +234,45 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {/* Menu Name → MenuRequestDTO.menuName */}
                 <div className="space-y-1.5">
-                  <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                    <Type className="w-4 h-4 text-blue-500" />
+                  <label
+                    htmlFor="menu-name"
+                    className="flex items-center gap-2 text-sm font-semibold text-fg-2"
+                  >
+                    <Type className="w-4 h-4 text-accent" />
                     Menu Name
-                    <span className="text-red-400">*</span>
+                    <span className="text-danger">*</span>
+                    <FieldHint id="hint-menu-name" label="Menu name" text="2 to 100 characters" />
                   </label>
                   <input
+                    id="menu-name"
                     type="text"
                     value={formData.menuName}
                     onChange={(e) => updateField('menuName', e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl
-                                                   focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                                                   focus:bg-white outline-none transition-all text-gray-800
-                                                   placeholder:text-gray-400"
+                    className="w-full px-4 py-3 bg-surface border border-line rounded-xl
+                                                   focus:ring-2 focus:ring-accent/20 focus:border-transparent
+                                                   focus:bg-raised outline-none transition-colors text-fg
+                                                   placeholder:text-fg-3"
                     placeholder="e.g. Lunch Special, Weekend Brunch"
                     required
                     minLength={2}
                     maxLength={100}
+                    aria-describedby="hint-menu-name"
                   />
                 </div>
 
                 {/* Branch → MenuRequestDTO.branchId */}
                 <div className="space-y-1.5">
-                  <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                    <MapPin className="w-4 h-4 text-green-500" />
+                  <label className="flex items-center gap-2 text-sm font-semibold text-fg-2">
+                    <MapPin className="w-4 h-4 text-ok" />
                     Branch
                   </label>
                   <div className="relative">
                     <select
                       value={formData.branchId}
                       onChange={(e) => updateField('branchId', e.target.value)}
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl
-                                                       focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                                                       focus:bg-white outline-none transition-all text-gray-800
+                      className="w-full px-4 py-3 bg-surface border border-line rounded-xl
+                                                       focus:ring-2 focus:ring-accent/20 focus:border-transparent
+                                                       focus:bg-raised outline-none transition-colors text-fg
                                                        appearance-none cursor-pointer"
                     >
                       <option value="">Select a branch (optional)</option>
@@ -282,7 +286,7 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                     </select>
                     <ChevronDown
                       className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5
-                                                                text-gray-400 pointer-events-none"
+                                                                text-fg-3 pointer-events-none"
                     />
                   </div>
                 </div>
@@ -290,31 +294,41 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
 
               {/* ---- ROW 2: Description → MenuRequestDTO.menuDesc ---- */}
               <div className="space-y-1.5">
-                <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                  <FileText className="w-4 h-4 text-purple-500" />
+                <label
+                  htmlFor="menu-description"
+                  className="flex items-center gap-2 text-sm font-semibold text-fg-2"
+                >
+                  <FileText className="w-4 h-4 text-accent" />
                   Description
+                  <FieldHint
+                    id="hint-menu-description"
+                    label="Description"
+                    text="Up to 500 characters"
+                  />
                 </label>
                 <textarea
+                  id="menu-description"
                   value={formData.menuDesc}
                   onChange={(e) => updateField('menuDesc', e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl
-                                               focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                                               focus:bg-white outline-none transition-all text-gray-800
-                                               placeholder:text-gray-400 resize-none"
+                  className="w-full px-4 py-3 bg-surface border border-line rounded-xl
+                                               focus:ring-2 focus:ring-accent/20 focus:border-transparent
+                                               focus:bg-raised outline-none transition-colors text-fg
+                                               placeholder:text-fg-3 resize-none"
                   placeholder="Describe what this menu offers..."
                   maxLength={500}
+                  aria-describedby="hint-menu-description"
                 />
               </div>
 
               {/* ---- ROW 3: Categories → MenuRequestDTO.categoryIds ---- */}
               <div className="space-y-3">
-                <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                  <Tag className="w-4 h-4 text-orange-500" />
+                <label className="flex items-center gap-2 text-sm font-semibold text-fg-2">
+                  <Tag className="w-4 h-4 text-accent" />
                   Categories
                   {formData.categoryIds.length > 0 && (
                     <span
-                      className="ml-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-xs
+                      className="ml-1 px-2 py-0.5 bg-accent-soft text-accent-ink text-xs
                                                          font-bold rounded-full"
                     >
                       {formData.categoryIds.length}
@@ -325,24 +339,24 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                 {/* Selected Categories Tags */}
                 {formData.categoryIds.length > 0 && (
                   <div
-                    className="flex flex-wrap gap-2 p-3 bg-blue-50/50 border border-blue-100
+                    className="flex flex-wrap gap-2 p-3 bg-accent-soft/60 border border-accent-line
                                                     rounded-xl"
                   >
                     {formData.categoryIds.map((id) => (
                       <span
                         key={id}
                         className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5
-                                                           bg-white border border-blue-200 text-blue-700 text-sm
-                                                           font-medium rounded-full shadow-sm hover:shadow-md
-                                                           transition-shadow group"
+                                                           bg-raised border border-accent-line text-accent-ink text-sm
+                                                           font-medium rounded-full 
+                                                            group"
                       >
                         <Tag className="w-3 h-3" />
                         {getCategoryName(id)}
                         <button
                           type="button"
                           onClick={() => removeCategory(id)}
-                          className="ml-1 p-0.5 hover:bg-red-100 rounded-full transition-colors
-                                                               group-hover:text-red-500"
+                          className="ml-1 p-0.5 hover:bg-danger-bg rounded-full transition-colors
+                                                               group-hover:text-danger"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -352,7 +366,7 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                     <button
                       type="button"
                       onClick={() => updateField('categoryIds', [])}
-                      className="text-xs text-gray-400 hover:text-red-500 px-2 py-1
+                      className="text-xs text-fg-3 hover:text-danger px-2 py-1
                                                        transition-colors self-center"
                     >
                       Clear all
@@ -363,10 +377,10 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                 {/* Category Dropdown */}
                 {categories.length === 0 ? (
                   <div
-                    className="p-4 bg-gray-50 border border-dashed border-gray-300
+                    className="p-4 bg-surface border border-dashed border-line-strong
                                                     rounded-xl text-center"
                   >
-                    <p className="text-sm text-gray-400 italic">
+                    <p className="text-sm text-fg-3 italic">
                       No categories available. Create one first.
                     </p>
                   </div>
@@ -376,31 +390,31 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                       type="button"
                       onClick={() => setIsCategoryDropdownOpen(!isCategoryDropdownOpen)}
                       className="w-full flex items-center justify-between px-4 py-3
-                                                       bg-gray-50 border border-gray-200 rounded-xl
-                                                       hover:bg-gray-100 transition-colors text-left"
+                                                       bg-surface border border-line rounded-xl
+                                                       hover:bg-surface-2 transition-colors text-left"
                     >
-                      <span className="text-sm text-gray-500">
+                      <span className="text-sm text-fg-3">
                         {formData.categoryIds.length === 0
                           ? 'Click to select categories...'
                           : `${formData.categoryIds.length} categor${formData.categoryIds.length === 1 ? 'y' : 'ies'} selected`}
                       </span>
                       <ChevronDown
-                        className={`w-5 h-5 text-gray-400 transition-transform duration-200
+                        className={`w-5 h-5 text-fg-3 transition-transform duration-200
                                                             ${isCategoryDropdownOpen ? 'rotate-180' : ''}`}
                       />
                     </button>
 
                     {isCategoryDropdownOpen && (
                       <div
-                        className="absolute z-10 mt-2 w-full bg-white border border-gray-200
-                                                            rounded-xl shadow-xl max-h-56 overflow-y-auto"
+                        className="absolute z-10 mt-2 w-full bg-raised border border-line
+                                                            rounded-xl shadow-pop max-h-56 animate-fade-up overflow-y-auto"
                       >
                         {/* Select All / Clear */}
                         <div
-                          className="sticky top-0 bg-white border-b border-gray-100 px-4 py-2.5
+                          className="sticky top-0 bg-raised border-b border-line px-4 py-2.5
                                                                 flex items-center justify-between"
                         >
-                          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                          <span className="text-xs font-semibold text-fg-3 uppercase tracking-wider">
                             All Categories
                           </span>
                           <div className="flex gap-2">
@@ -412,16 +426,16 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                                   categories.map((c) => c.categoryId)
                                 )
                               }
-                              className="text-xs text-blue-600 hover:text-blue-800
+                              className="text-xs text-accent-ink hover:text-accent-ink
                                                                        font-medium transition-colors"
                             >
                               Select All
                             </button>
-                            <span className="text-gray-300">|</span>
+                            <span className="text-fg-3/70">|</span>
                             <button
                               type="button"
                               onClick={() => updateField('categoryIds', [])}
-                              className="text-xs text-gray-400 hover:text-red-500
+                              className="text-xs text-fg-3 hover:text-danger
                                                                        font-medium transition-colors"
                             >
                               Clear
@@ -438,25 +452,25 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                               type="button"
                               onClick={() => handleCategoryToggle(cat.categoryId)}
                               className={`w-full flex items-center gap-3 px-4 py-3 text-left
-                                                                        transition-colors border-b border-gray-50 last:border-0
+                                                                        transition-colors border-b border-line last:border-0
                                                                         ${
                                                                           isSelected
-                                                                            ? 'bg-blue-50 hover:bg-blue-100'
-                                                                            : 'hover:bg-gray-50'
+                                                                            ? 'bg-accent-soft hover:bg-accent-line/40'
+                                                                            : 'hover:bg-surface-2'
                                                                         }`}
                             >
                               <div
                                 className={`w-5 h-5 rounded-md border-2 flex items-center
-                                                                            justify-center shrink-0 transition-all
+                                                                            justify-center shrink-0 transition-colors
                                                                             ${
                                                                               isSelected
-                                                                                ? 'bg-blue-600 border-blue-600'
-                                                                                : 'border-gray-300 bg-white'
+                                                                                ? 'bg-accent border-accent'
+                                                                                : 'border-line-strong bg-raised'
                                                                             }`}
                               >
                                 {isSelected && (
                                   <svg
-                                    className="w-3 h-3 text-white"
+                                    className="w-3 h-3 text-on-accent"
                                     fill="none"
                                     viewBox="0 0 24 24"
                                     stroke="currentColor"
@@ -474,14 +488,14 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                               <div className="flex items-center gap-2 flex-1 min-w-0">
                                 <Tag
                                   className={`w-3.5 h-3.5 shrink-0
-                                                                                ${isSelected ? 'text-blue-600' : 'text-gray-400'}`}
+                                                                                ${isSelected ? 'text-accent-ink' : 'text-fg-3'}`}
                                 />
                                 <span
                                   className={`text-sm truncate
                                                                                   ${
                                                                                     isSelected
-                                                                                      ? 'text-blue-700 font-semibold'
-                                                                                      : 'text-gray-700'
+                                                                                      ? 'text-accent-ink font-semibold'
+                                                                                      : 'text-fg-2'
                                                                                   }`}
                                 >
                                   {cat.name}
@@ -489,7 +503,7 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                               </div>
 
                               {isSelected && (
-                                <span className="text-xs text-blue-500 font-medium shrink-0">
+                                <span className="text-xs text-accent font-medium shrink-0">
                                   Selected
                                 </span>
                               )}
@@ -503,17 +517,15 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
               </div>
 
               {/* ---- ROW 4: Datewise & Day Schedule Assignment ---- */}
-              <div className="p-5 bg-gradient-to-br from-blue-50/50 to-indigo-50/40 rounded-2xl border border-blue-100/80 space-y-4">
+              <div className="p-5 bg-accent-soft/60 rounded-2xl border border-accent-line/80 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                    <div className="w-8 h-8 rounded-lg bg-accent text-on-accent flex items-center justify-center shadow-sm">
                       <CalendarRange className="w-4 h-4" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-gray-800">
-                        Datewise Schedule & Recurrence
-                      </h4>
-                      <p className="text-xs text-gray-500">
+                      <h4 className="text-sm font-bold text-fg">Datewise Schedule & Recurrence</h4>
+                      <p className="text-xs text-fg-3">
                         Assign specific dates or days of the week when this menu is active
                       </p>
                     </div>
@@ -526,7 +538,7 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                         updateField('endDate', '');
                         setFormData((prev) => ({ ...prev, selectedDays: [] }));
                       }}
-                      className="text-xs font-semibold text-blue-600 hover:text-blue-800 bg-white px-2.5 py-1 rounded-lg border border-blue-200 transition-colors shadow-xs"
+                      className="text-xs font-semibold text-accent-ink hover:text-accent-ink bg-raised px-2.5 py-1 rounded-lg border border-accent-line transition-colors shadow-xs"
                     >
                       Reset to Everyday
                     </button>
@@ -536,45 +548,53 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                 {/* Start Date & End Date */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <div className="space-y-1.5">
-                    <label className="flex items-center gap-1.5 text-xs font-semibold text-gray-700">
-                      <Calendar className="w-3.5 h-3.5 text-blue-500" />
+                    <label className="flex items-center gap-1.5 text-xs font-semibold text-fg-2">
+                      <Calendar className="w-3.5 h-3.5 text-accent" />
                       Active From (Start Date)
                     </label>
                     <input
                       type="date"
                       value={formData.startDate}
                       onChange={(e) => updateField('startDate', e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 bg-raised border border-line rounded-xl text-sm text-fg focus:ring-2 focus:ring-accent/20 focus:border-transparent outline-none transition-colors"
                     />
-                    <p className="text-[11px] text-gray-400">
-                      Leave blank for no start restriction
-                    </p>
+                    <p className="text-[11px] text-fg-3">Leave blank for no start restriction</p>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="flex items-center gap-1.5 text-xs font-semibold text-gray-700">
-                      <Calendar className="w-3.5 h-3.5 text-indigo-500" />
+                    <label
+                      htmlFor="menu-end-date"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-fg-2"
+                    >
+                      <Calendar className="w-3.5 h-3.5 text-accent" />
                       Active Until (End Date)
+                      <FieldHint
+                        id="hint-menu-end-date"
+                        label="Active until"
+                        text="Can't be earlier than the start date"
+                      />
                     </label>
                     <input
+                      id="menu-end-date"
                       type="date"
                       value={formData.endDate}
                       onChange={(e) => updateField('endDate', e.target.value)}
                       min={formData.startDate || undefined}
-                      className="w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 bg-raised border border-line rounded-xl text-sm text-fg focus:ring-2 focus:ring-accent/20 focus:border-transparent outline-none transition-colors"
+                      aria-describedby="hint-menu-end-date"
                     />
-                    <p className="text-[11px] text-gray-400">Leave blank for continuous schedule</p>
+                    <p className="text-[11px] text-fg-3">Leave blank for continuous schedule</p>
                   </div>
                 </div>
 
                 {/* Days of Week Filter */}
                 <div className="space-y-2 pt-1">
                   <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-1.5 text-xs font-semibold text-gray-700">
-                      <Clock className="w-3.5 h-3.5 text-purple-500" />
+                    <label className="flex items-center gap-1.5 text-xs font-semibold text-fg-2">
+                      <Clock className="w-3.5 h-3.5 text-accent" />
                       Active Days of Week
                     </label>
-                    <span className="text-[11px] text-gray-400">
+                    <span className="text-[11px] text-fg-3">
                       {formData.selectedDays.length === 0
                         ? 'Active all 7 days'
                         : `Active on ${formData.selectedDays.length} day(s)`}
@@ -588,10 +608,10 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                           key={day.id}
                           type="button"
                           onClick={() => handleDayToggle(day.id)}
-                          className={`px-3 py-1.5 text-xs font-semibold rounded-xl border transition-all ${
+                          className={`px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors ${
                             isSelected
-                              ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                              : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300 hover:bg-blue-50/50'
+                              ? 'bg-accent text-on-accent border-accent shadow-sm'
+                              : 'bg-raised text-fg-2 border-line hover:border-accent-line hover:bg-accent-soft'
                           }`}
                         >
                           {day.label}
@@ -604,12 +624,12 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
 
               {/* ---- ROW 5: Status Toggle → MenuRequestDTO.isDeleted ---- */}
               <div
-                className="flex items-center justify-between p-4 bg-gray-50 rounded-xl
-                                            border border-gray-200"
+                className="flex items-center justify-between p-4 bg-surface rounded-xl
+                                            border border-line"
               >
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-gray-700">Menu Status</p>
-                  <p className="text-xs text-gray-400 mt-0.5">Mark as deleted to hide this menu</p>
+                  <p className="text-sm font-semibold text-fg-2">Menu Status</p>
+                  <p className="text-xs text-fg-3 mt-0.5">Mark as deleted to hide this menu</p>
                 </div>
 
                 <div className="flex items-center gap-3 shrink-0 ml-4">
@@ -620,20 +640,20 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                     onClick={() => updateField('isDeleted', !formData.isDeleted)}
                     className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer
                                                     rounded-full border-2 border-transparent
-                                                    transition-colors duration-300 ease-in-out
+                                                    transition-colors duration-150 ease-ui
                                                     focus:outline-none focus-visible:ring-2
-                                                    focus-visible:ring-offset-2
+                                                    focus-visible:ring-offset-2 focus-visible:ring-offset-raised
                                                     ${
                                                       formData.isDeleted
-                                                        ? 'bg-red-500 focus-visible:ring-red-500'
-                                                        : 'bg-green-500 focus-visible:ring-green-500'
+                                                        ? 'bg-danger focus-visible:ring-accent'
+                                                        : 'bg-ok focus-visible:ring-accent'
                                                     }`}
                   >
                     <span
                       aria-hidden="true"
                       className={`pointer-events-none inline-block h-6 w-6
-                                                        rounded-full bg-white shadow-lg ring-0
-                                                        transition-transform duration-300 ease-in-out
+                                                        rounded-full bg-raised shadow-sm ring-0
+                                                        transition-transform duration-150 ease-ui
                                                         ${
                                                           formData.isDeleted
                                                             ? 'translate-x-5'
@@ -645,11 +665,11 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                   <span
                     className={`inline-flex items-center justify-center w-[72px]
                                                       text-xs font-bold px-2.5 py-1 rounded-full
-                                                      transition-colors duration-300
+                                                      transition-colors duration-150
                                                       ${
                                                         formData.isDeleted
-                                                          ? 'bg-red-100 text-red-600'
-                                                          : 'bg-green-100 text-green-600'
+                                                          ? 'bg-danger-bg text-danger'
+                                                          : 'bg-ok-bg text-ok'
                                                       }`}
                   >
                     {formData.isDeleted ? 'Deleted' : 'Active'}
@@ -660,11 +680,11 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
 
             {/* ========== FOOTER BUTTONS ========== */}
             <div
-              className="sticky bottom-0 bg-white border-t border-gray-100 px-8 py-5
+              className="sticky bottom-0 bg-raised border-t border-line px-8 py-5
                                         flex items-center justify-between"
             >
-              <div className="hidden sm:flex items-center gap-2 text-xs text-gray-400">
-                <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+              <div className="hidden sm:flex items-center gap-2 text-xs text-fg-3">
+                <div className="w-2 h-2 rounded-full bg-ok animate-pulse" />
                 {editingMenu ? `Editing menu #${editingMenu.menuId}` : 'Creating new menu'}
               </div>
 
@@ -673,8 +693,8 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                   type="button"
                   onClick={onClose}
                   disabled={submitting}
-                  className="flex-1 sm:flex-none px-6 py-2.5 border border-gray-200 rounded-xl
-                                               hover:bg-gray-50 transition-colors font-medium text-gray-600
+                  className="flex-1 sm:flex-none px-6 py-2.5 border border-line rounded-xl
+                                               hover:bg-surface-2 transition-colors font-medium text-fg-2
                                                disabled:opacity-50"
                 >
                   Cancel
@@ -683,10 +703,9 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                   type="submit"
                   disabled={submitting}
                   className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-8 py-2.5
-                                               bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl
-                                               hover:from-blue-700 hover:to-indigo-700 transition-all font-semibold
-                                               disabled:opacity-50 shadow-lg shadow-blue-600/25
-                                               hover:shadow-xl hover:shadow-blue-600/30"
+                                               bg-accent  text-on-accent rounded-xl
+                                               hover:bg-accent-hover  transition-colors font-semibold
+                                               disabled:opacity-50"
                 >
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                   {editingMenu ? 'Update Menu' : 'Create Menu'}

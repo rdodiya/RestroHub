@@ -2,7 +2,7 @@
 import { Outlet } from 'react-router-dom';
 
 const PublicLayout = () => (
-  <div className="min-h-screen">
+  <div className="app-ui app-page font-ui min-h-screen bg-surface text-fg">
     <Outlet />
   </div>
 );

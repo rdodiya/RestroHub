@@ -35,15 +35,15 @@ const KitchenDisplaySystem = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-slate-100 dark:bg-gray-900 p-4 pt-20 lg:pt-4">
-      <div className="flex justify-between items-center mb-4 bg-white p-4 rounded-xl shadow-sm">
+    <div className="flex flex-col h-screen bg-surface-2 p-4 pt-20 lg:pt-4">
+      <div className="flex justify-between items-center mb-4 bg-raised p-4 rounded-xl border border-line shadow-card">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Kitchen Display System</h1>
+          <h1 className="text-2xl font-bold text-fg">Kitchen Display System</h1>
           <div className="flex items-center mt-1">
             <div
-              className={`w-2 h-2 rounded-full mr-2 ${isConnected ? 'bg-green-500' : 'bg-red-500 animate-pulse'}`}
+              className={`w-2 h-2 rounded-full mr-2 ${isConnected ? 'bg-ok' : 'bg-danger animate-pulse'}`}
             ></div>
-            <span className="text-sm text-gray-500 font-medium">
+            <span className="text-sm text-fg-3 font-medium">
               {isConnected ? 'Live Sync Active' : 'Polling every 15s'}
             </span>
           </div>
@@ -51,7 +51,7 @@ const KitchenDisplaySystem = () => {
         <div className="flex space-x-3">
           <button
             onClick={() => fetchActiveOrders()}
-            className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-bold transition-colors"
+            className="px-4 py-2 bg-surface-2 hover:bg-line text-fg-2 rounded-lg font-bold btn-press"
           >
             Refresh
           </button>
@@ -61,7 +61,7 @@ const KitchenDisplaySystem = () => {
       <div className="flex-1 overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-full">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
           </div>
         ) : (
           <KanbanBoard orders={orders} onStatusUpdate={handleStatusUpdate} />

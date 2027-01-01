@@ -1,51 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useServiceRequest } from '@hooks/useServiceRequest';
 
 // ============================================
 // SERVICE FAB (Floating Action Button)
 // Call Waiter / Request Bill from the customer menu
 // ============================================
 
-const API_BASE_URL = 'http://localhost:8181/restroly';
-
 const ServiceFAB = () => {
-  const { branchId } = useParams();
-  const [searchParams] = useSearchParams();
-  const tableNumber = parseInt(searchParams.get('table') || searchParams.get('tableId') || '0', 10);
+  const { tableNumber, available, isLoading, sendRequest } = useServiceRequest();
 
   const [isOpen, setIsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [toast, setToast] = useState(null);
-  const [serviceEnabled, setServiceEnabled] = useState(false);
-  const [restaurantId, setRestaurantId] = useState(null);
 
-  // Check if service requests are enabled for this restaurant
-  useEffect(() => {
-    const checkServiceStatus = async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/public/api/v1/restaurants/1`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.content) {
-            for (const restaurant of data.content) {
-              setRestaurantId(restaurant.restId);
-              setServiceEnabled(restaurant.serviceRequestEnabled === true);
-              break;
-            }
-          } else if (data && data.restId) {
-            setRestaurantId(data.restId);
-            setServiceEnabled(data.serviceRequestEnabled === true);
-          }
-          // Unknown restaurant: keep the button hidden rather than guess a tenant.
-        }
-      } catch (err) {
-        console.warn('Could not check service request status:', err);
-      }
-    };
-    checkServiceStatus();
-  }, [branchId]);
-
-  if (tableNumber <= 0 || !serviceEnabled) {
+  if (!available) {
     return null;
   }
 
@@ -55,34 +22,10 @@ const ServiceFAB = () => {
   };
 
   const handleRequest = async (requestType) => {
-    if (isLoading) return;
-
-    setIsLoading(true);
-    try {
-      const res = await fetch(`${API_BASE_URL}/public/api/v1/service-requests`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          restaurantId: restaurantId,
-          branchId: parseInt(branchId, 10),
-          tableNumber: tableNumber,
-          requestType: requestType,
-        }),
-      });
-
-      if (res.ok) {
-        const label = requestType === 'CALL_WAITER' ? 'Waiter called' : 'Bill requested';
-        showToast(`${label}! Staff will be with you shortly.`, 'success');
-        setIsOpen(false);
-      } else {
-        const err = await res.json().catch(() => null);
-        showToast(err?.message || 'Unable to send request. Please try again.', 'error');
-      }
-    } catch (err) {
-      showToast('Network error. Please try again.', 'error');
-    } finally {
-      setIsLoading(false);
-    }
+    const result = await sendRequest(requestType);
+    if (!result) return;
+    showToast(result.message, result.ok ? 'success' : 'error');
+    if (result.ok) setIsOpen(false);
   };
 
   return (

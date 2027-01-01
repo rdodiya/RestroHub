@@ -11,16 +11,16 @@ const OrderFilters = ({ filters, activeFilter, onFilterChange, orders }) => {
           <button
             key={filter.id}
             onClick={() => onFilterChange(filter.id)}
-            className={`flex shrink-0 items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all ${
+            className={`flex shrink-0 items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap btn-press ${
               isActive
-                ? 'bg-blue-50 border border-blue-200 text-blue-700'
-                : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
+                ? 'bg-accent-soft border border-accent-line text-accent-ink'
+                : 'bg-raised text-fg-2 hover:bg-surface-2 border border-line'
             }`}
           >
-            <span className={isActive ? 'text-blue-700' : 'text-gray-700'}>{filter.label}</span>
+            <span className={isActive ? 'text-accent-ink' : 'text-fg-2'}>{filter.label}</span>
             <span
               className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                isActive ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'
+                isActive ? 'bg-raised text-accent-ink' : 'bg-surface-2 text-fg-2'
               }`}
             >
               {count}

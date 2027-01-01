@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Copy, EyeOff, RefreshCw, Download, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import api from "@services/common/api";
+import api from '@services/common/api';
 
 const BulkActions = ({ onRefresh, allCategories = [] }) => {
   const [loadingAction, setLoadingAction] = useState(null);
@@ -13,8 +13,8 @@ const BulkActions = ({ onRefresh, allCategories = [] }) => {
         page: 0,
         size: 500,
         sortBy: 'name',
-        sortDirection: 'asc'
-      }
+        sortDirection: 'asc',
+      },
     });
 
     const data = response.data || {};
@@ -41,20 +41,21 @@ const BulkActions = ({ onRefresh, allCategories = [] }) => {
       }
 
       // Identify unavailable items and restore availability to activate yesterday's full catalog
-      const itemsToRestore = foods.filter(item => item.isAvailable === false);
+      const itemsToRestore = foods.filter((item) => item.isAvailable === false);
 
       if (itemsToRestore.length > 0) {
         await Promise.allSettled(
-          itemsToRestore.map(item =>
-            api.patch(`/secure/api/v1/foods/${item.foodId}/true`)
-          )
+          itemsToRestore.map((item) => api.patch(`/secure/api/v1/foods/${item.foodId}/true`))
         );
-        toast.success(`Copied yesterday's menu! Restored ${itemsToRestore.length} item(s) to active service.`, {
-          icon: '📋'
-        });
+        toast.success(
+          `Copied yesterday's menu! Restored ${itemsToRestore.length} item(s) to active service.`,
+          {
+            icon: '📋',
+          }
+        );
       } else {
         toast.success("Yesterday's menu structure copied and verified active!", {
-          icon: '✅'
+          icon: '✅',
         });
       }
 
@@ -83,7 +84,7 @@ const BulkActions = ({ onRefresh, allCategories = [] }) => {
       }
 
       // Check items that are currently unavailable (sold out) or explicitly marked
-      const soldOutItems = foods.filter(item => item.isAvailable === false);
+      const soldOutItems = foods.filter((item) => item.isAvailable === false);
 
       if (soldOutItems.length === 0) {
         toast('All menu items are currently in stock and visible!', { icon: '🍽️' });
@@ -91,13 +92,13 @@ const BulkActions = ({ onRefresh, allCategories = [] }) => {
       }
 
       // Ensure all sold-out items are hidden/switched off cleanly
-      const updatePromises = soldOutItems.map(item =>
+      const updatePromises = soldOutItems.map((item) =>
         api.patch(`/secure/api/v1/foods/${item.foodId}/false`)
       );
       await Promise.allSettled(updatePromises);
 
       toast.success(`Updated ${soldOutItems.length} sold-out item(s) to hidden status`, {
-        icon: '👁️‍🗨️'
+        icon: '👁️‍🗨️',
       });
 
       onRefresh?.();
@@ -127,7 +128,7 @@ const BulkActions = ({ onRefresh, allCategories = [] }) => {
       // Map category ID to category name for readable export
       const categoryMap = new Map();
       if (Array.isArray(allCategories)) {
-        allCategories.forEach(cat => {
+        allCategories.forEach((cat) => {
           if (cat?.categoryId && cat?.name) {
             categoryMap.set(cat.categoryId, cat.name);
           }
@@ -141,11 +142,12 @@ const BulkActions = ({ onRefresh, allCategories = [] }) => {
         'Price (INR)',
         'Dietary Type',
         'Availability Status',
-        'Description'
+        'Description',
       ];
 
-      const rows = foods.map(item => {
-        const catName = categoryMap.get(item.categoryId) || (item.category?.name || item.categoryId || 'General');
+      const rows = foods.map((item) => {
+        const catName =
+          categoryMap.get(item.categoryId) || item.category?.name || item.categoryId || 'General';
         const dietary = (item.isVeg ?? item.isVegetarian ?? true) ? 'Vegetarian' : 'Non-Vegetarian';
         const availability = (item.isAvailable ?? true) ? 'Available' : 'Hidden / Sold Out';
         const cleanName = (item.name || '').replace(/"/g, '""');
@@ -158,7 +160,7 @@ const BulkActions = ({ onRefresh, allCategories = [] }) => {
           `"${item.price || 0}"`,
           `"${dietary}"`,
           `"${availability}"`,
-          `"${cleanDesc}"`
+          `"${cleanDesc}"`,
         ].join(',');
       });
 
@@ -219,10 +221,10 @@ const BulkActions = ({ onRefresh, allCategories = [] }) => {
             key={action.id}
             onClick={action.onClick}
             disabled={Boolean(loadingAction)}
-            className="flex items-center gap-2 px-4 py-2 text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-blue-50 hover:border-blue-200 hover:text-blue-600 text-sm font-medium transition-all disabled:opacity-50 cursor-pointer shadow-sm"
+            className="flex items-center gap-2 px-4 py-2 text-fg-2 bg-raised border border-line rounded-xl hover:bg-accent-soft hover:border-accent-line hover:text-accent-ink text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
           >
             {isLoading ? (
-              <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+              <Loader2 className="w-4 h-4 animate-spin text-accent-ink" />
             ) : (
               <Icon className="w-4 h-4" />
             )}

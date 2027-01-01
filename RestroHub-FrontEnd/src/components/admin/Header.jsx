@@ -96,18 +96,20 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
   const completeRequest = isSuperAdmin ? supportTickets.resolve : serviceRequests.completeRequest;
 
   // Shared class helpers
-  const iconBtn = `inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
-    isDark ? 'text-gray-400 hover:bg-gray-700' : 'text-gray-600 hover:bg-gray-100'
-  }`;
+  const iconBtn =
+    'btn-press inline-flex h-9 w-9 items-center justify-center rounded-lg text-fg-2 hover:bg-surface-2 hover:text-fg';
 
-  const dropdownBase = `absolute right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border shadow-lg ${
-    isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white'
-  }`;
+  const dropdownBase =
+    'absolute right-0 top-full z-50 mt-2 animate-fade-up overflow-hidden rounded-xl border border-line bg-raised shadow-pop';
+
+  const searchBox =
+    'items-center gap-2 rounded-lg border border-line bg-surface transition-colors duration-150 focus-within:border-accent focus-within:bg-raised focus-within:ring-2 focus-within:ring-accent/20';
+
+  const searchInput =
+    'w-full border-0 bg-transparent p-0 text-sm text-fg outline-none placeholder:text-fg-3 focus:ring-0';
 
   return (
-    <header
-      className={`sticky top-0 z-30 border-b ${isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white'}`}
-    >
+    <header className="sticky top-0 z-30 border-b border-line bg-raised/95">
       <div className="flex items-center justify-between px-4 py-3 sm:px-5 lg:px-6">
         {/* ============================= */}
         {/* LEFT                          */}
@@ -125,9 +127,7 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
           {/* 🖥️ Desktop Only: Collapse/Expand toggle */}
           <button
             onClick={onCollapseToggle}
-            className={`hidden h-9 w-9 items-center justify-center rounded-lg transition-colors lg:inline-flex ${
-              isDark ? 'text-gray-400 hover:bg-gray-700' : 'text-gray-600 hover:bg-gray-100'
-            }`}
+            className="btn-press hidden h-9 w-9 items-center justify-center rounded-lg text-fg-2 hover:bg-surface-2 hover:text-fg lg:inline-flex"
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
@@ -146,25 +146,9 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
           </button>
 
           {/* Search - Desktop */}
-          <div
-            className={`
-              hidden items-center gap-2 rounded-lg border px-4 py-2
-              transition-all md:flex md:w-64 lg:w-80
-              ${
-                isDark
-                  ? 'border-gray-600 bg-gray-700 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-900'
-                  : 'border-gray-200 bg-gray-50 focus-within:border-blue-300 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100'
-              }
-            `}
-          >
-            <Search className={`h-4 w-4 shrink-0 ${isDark ? 'text-gray-500' : 'text-gray-400'}`} />
-            <input
-              type="text"
-              placeholder="Search..."
-              className={`w-full bg-transparent text-sm outline-none ${
-                isDark ? 'text-gray-200 placeholder-gray-500' : 'text-gray-800 placeholder-gray-400'
-              }`}
-            />
+          <div className={`hidden px-4 py-2 md:flex md:w-64 lg:w-80 ${searchBox}`}>
+            <Search className="h-4 w-4 shrink-0 text-fg-3" />
+            <input type="text" placeholder="Search..." className={searchInput} />
           </div>
 
           {/* Search - Mobile toggle */}
@@ -181,11 +165,7 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
             <select
               value={selectedBranchId}
               onChange={(e) => handleBranchChange(e.target.value)}
-              className={`max-w-[7.5rem] truncate rounded-lg border py-1.5 pl-3 pr-8 text-sm outline-none transition-colors sm:max-w-[12rem] ${
-                isDark
-                  ? 'border-gray-600 bg-gray-700 text-gray-200 focus:border-blue-500'
-                  : 'border-gray-200 bg-gray-50 text-gray-700 focus:border-blue-300'
-              }`}
+              className="max-w-[7.5rem] truncate rounded-lg border border-line bg-surface py-1.5 pl-3 pr-8 text-sm text-fg-2 outline-none transition-colors duration-150 hover:border-line-strong focus:border-accent sm:max-w-[12rem]"
             >
               <option value="all">All Branches</option>
               {branches.map((branch) => (
@@ -204,10 +184,8 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
           {/* Theme Toggle */}
           <button
             onClick={toggleAdminTheme}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
-              isDark ? 'text-yellow-400 hover:bg-gray-700' : 'text-gray-600 hover:bg-gray-100'
-            }`}
-            aria-label="Toggle dark mode"
+            className={iconBtn}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
@@ -228,8 +206,8 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
                 <span
                   className="
                     absolute right-1 top-1 flex h-4 w-4 items-center justify-center
-                    rounded-full bg-red-500 text-[10px] font-bold text-white
-                    ring-2 ring-white
+                    rounded-full bg-danger text-[10px] font-bold text-canvas
+                    ring-2 ring-raised
                   "
                 >
                   {unreadCount}
@@ -240,18 +218,10 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
             {/* Notification Dropdown */}
             {notifOpen && (
               <div className={`${dropdownBase} w-[calc(100vw-2rem)] max-w-sm sm:w-80`}>
-                <div
-                  className={`flex items-center justify-between border-b px-4 py-3 ${isDark ? 'border-gray-700' : 'border-gray-100'}`}
-                >
-                  <h4
-                    className={`text-sm font-semibold ${isDark ? 'text-gray-100' : 'text-gray-900'}`}
-                  >
-                    Notifications
-                  </h4>
+                <div className="flex items-center justify-between border-b border-line px-4 py-3">
+                  <h4 className="text-sm font-semibold text-fg">Notifications</h4>
                   {unreadCount > 0 && (
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${isDark ? 'bg-blue-900/50 text-blue-400' : 'bg-blue-50 text-blue-700'}`}
-                    >
+                    <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-ink">
                       {unreadCount} new
                     </span>
                   )}
@@ -259,9 +229,7 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
 
                 <div className="max-h-72 overflow-y-auto">
                   {notifications.length === 0 ? (
-                    <div
-                      className={`px-4 py-8 text-center text-sm ${isDark ? 'text-gray-500' : 'text-gray-400'}`}
-                    >
+                    <div className="px-4 py-8 text-center text-sm text-fg-3">
                       {isSuperAdmin ? 'No open support messages' : 'No active service requests'}
                     </div>
                   ) : (
@@ -269,49 +237,29 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
                       <div
                         key={notif.id}
                         className={`
-                          flex items-start gap-3 border-b px-4 py-3
+                          flex items-start gap-3 border-b border-line px-4 py-3
                           transition-colors
-                          ${
-                            isDark
-                              ? `border-gray-700 ${notif.unread ? 'bg-blue-900/20' : ''}`
-                              : `border-gray-50 ${notif.unread ? 'bg-blue-50/30' : ''}`
-                          }
+                          ${notif.unread ? 'bg-accent-soft/40' : ''}
                         `}
                       >
                         <div
                           className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                            notif.unread ? 'bg-blue-500' : 'bg-transparent'
+                            notif.unread ? 'bg-accent' : 'bg-transparent'
                           }`}
                         />
                         <div className="min-w-0 flex-1">
-                          <p
-                            className={`truncate text-sm font-medium ${isDark ? 'text-gray-100' : 'text-gray-900'}`}
-                          >
-                            {notif.title}
-                          </p>
-                          <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                            {notif.desc}
-                          </p>
+                          <p className="truncate text-sm font-medium text-fg">{notif.title}</p>
+                          <p className="text-xs text-fg-3">{notif.desc}</p>
                           {notif.detail && (
-                            <p
-                              className={`mt-1 line-clamp-3 whitespace-pre-line text-xs ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
-                            >
+                            <p className="mt-1 line-clamp-3 whitespace-pre-line text-xs text-fg-2">
                               {notif.detail}
                             </p>
                           )}
-                          <p
-                            className={`mt-0.5 text-xs ${isDark ? 'text-gray-600' : 'text-gray-400'}`}
-                          >
-                            {notif.time}
-                          </p>
+                          <p className="mt-0.5 text-xs text-fg-3">{notif.time}</p>
                         </div>
                         <button
                           onClick={() => completeRequest(notif.id)}
-                          className={`mt-1 shrink-0 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-                            isDark
-                              ? 'bg-green-900/40 text-green-400 hover:bg-green-900/60'
-                              : 'bg-green-50 text-green-700 hover:bg-green-100'
-                          }`}
+                          className="btn-press mt-1 shrink-0 rounded-md bg-ok-bg px-2 py-1 text-xs font-medium text-ok hover:opacity-80"
                           title="Mark as done"
                         >
                           <Check className="inline h-3 w-3 mr-0.5" />
@@ -322,10 +270,8 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
                   )}
                 </div>
 
-                <div
-                  className={`border-t px-4 py-2.5 text-center ${isDark ? 'border-gray-700' : 'border-gray-100'}`}
-                >
-                  <span className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
+                <div className="border-t border-line px-4 py-2.5 text-center">
+                  <span className="text-xs text-fg-3">
                     {isSuperAdmin ? 'Help & Support messages' : 'Live service requests'}
                   </span>
                 </div>
@@ -334,9 +280,7 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
           </div>
 
           {/* Divider */}
-          <div
-            className={`mx-1 hidden h-6 w-px sm:block ${isDark ? 'bg-gray-700' : 'bg-gray-200'}`}
-          />
+          <div className="mx-1 hidden h-6 w-px bg-line sm:block" />
 
           {/* Profile */}
           <div className="relative" ref={profileRef}>
@@ -345,11 +289,9 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
                 setProfileOpen(!profileOpen);
                 setNotifOpen(false);
               }}
-              className={`flex items-center gap-2 rounded-lg px-1.5 py-1 transition-colors sm:px-2 sm:py-1.5 ${
-                isDark ? 'hover:bg-gray-700' : 'hover:bg-gray-50'
-              }`}
+              className="btn-press flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-surface-2 sm:px-2 sm:py-1.5"
             >
-              <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-blue-600 sm:h-9 sm:w-9">
+              <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-accent sm:h-9 sm:w-9">
                 {userProfile.profileImage ? (
                   <img
                     src={`data:image/jpeg;base64,${userProfile.profileImage}`}
@@ -357,25 +299,18 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <User className="h-4 w-4 text-white" />
+                  <User className="h-4 w-4 text-on-accent" />
                 )}
               </div>
 
               <div className="hidden text-left sm:block">
-                <p
-                  className={`text-sm font-semibold ${isDark ? 'text-gray-100' : 'text-gray-900'}`}
-                >
-                  {userProfile.name}
-                </p>
-                <p className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>
-                  {userProfile.email}
-                </p>
+                <p className="text-sm font-semibold text-fg">{userProfile.name}</p>
+                <p className="text-xs text-fg-3">{userProfile.email}</p>
               </div>
 
               <ChevronDown
                 className={`
-                  hidden h-4 w-4 transition-transform duration-200 sm:block
-                  ${isDark ? 'text-gray-600' : 'text-gray-400'}
+                  hidden h-4 w-4 text-fg-3 transition-transform duration-200 ease-ui sm:block
                   ${profileOpen ? 'rotate-180' : ''}
                 `}
               />
@@ -385,17 +320,9 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
             {profileOpen && (
               <div className={`${dropdownBase} w-56`}>
                 {/* Mobile user info */}
-                <div
-                  className={`border-b px-4 py-3 sm:hidden ${isDark ? 'border-gray-700' : 'border-gray-100'}`}
-                >
-                  <p
-                    className={`text-sm font-semibold ${isDark ? 'text-gray-100' : 'text-gray-900'}`}
-                  >
-                    {userProfile.name}
-                  </p>
-                  <p className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>
-                    {userProfile.email}
-                  </p>
+                <div className="border-b border-line px-4 py-3 sm:hidden">
+                  <p className="text-sm font-semibold text-fg">{userProfile.name}</p>
+                  <p className="text-xs text-fg-3">{userProfile.email}</p>
                 </div>
 
                 <div className="py-1">
@@ -408,30 +335,24 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
                   ].map((item) => (
                     <button
                       key={item.label}
-                      className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-sm transition-colors ${
-                        isDark
-                          ? 'text-gray-300 hover:bg-gray-700'
-                          : 'text-gray-700 hover:bg-gray-50'
-                      }`}
+                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-fg-2 transition-colors duration-150 hover:bg-surface-2 hover:text-fg"
                       onClick={() => {
                         navigate(item.path);
                         setProfileOpen(false);
                       }}
                     >
-                      <item.icon
-                        className={`h-4 w-4 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}
-                      />
+                      <item.icon className="h-4 w-4 text-fg-3" />
                       {item.label}
                     </button>
                   ))}
                 </div>
 
-                <div className={`border-t py-1 ${isDark ? 'border-gray-700' : 'border-gray-100'}`}>
+                <div className="border-t border-line py-1">
                   <button
                     onClick={handleLogout}
                     className="
                       flex w-full items-center gap-2.5 px-4 py-2.5
-                      text-sm text-red-500 hover:bg-red-500/10 transition-colors
+                      text-sm text-danger hover:bg-danger-bg transition-colors duration-150
                     "
                   >
                     <LogOut className="h-4 w-4" />
@@ -448,31 +369,13 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
       {/* MOBILE SEARCH BAR             */}
       {/* ============================= */}
       {searchOpen && (
-        <div
-          className={`border-t px-4 py-3 md:hidden ${isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-100 bg-white'}`}
-        >
-          <div
-            className={`
-              flex items-center gap-2 rounded-lg border px-3 py-2
-              ${
-                isDark
-                  ? 'border-gray-600 bg-gray-700 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-900'
-                  : 'border-gray-200 bg-gray-50 focus-within:border-blue-300 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100'
-              }
-            `}
-          >
-            <Search className={`h-4 w-4 shrink-0 ${isDark ? 'text-gray-500' : 'text-gray-400'}`} />
-            <input
-              type="text"
-              placeholder="Search..."
-              className={`w-full bg-transparent text-sm outline-none ${
-                isDark ? 'text-gray-200 placeholder-gray-500' : 'text-gray-800 placeholder-gray-400'
-              }`}
-              autoFocus
-            />
+        <div className="animate-fade-up border-t border-line bg-raised px-4 py-3 md:hidden">
+          <div className={`flex px-3 py-2 ${searchBox}`}>
+            <Search className="h-4 w-4 shrink-0 text-fg-3" />
+            <input type="text" placeholder="Search..." className={searchInput} autoFocus />
             <button
               onClick={() => setSearchOpen(false)}
-              className={`shrink-0 ${isDark ? 'text-gray-500 hover:text-gray-300' : 'text-gray-400 hover:text-gray-600'}`}
+              className="shrink-0 text-fg-3 transition-colors duration-150 hover:text-fg-2"
             >
               <X className="h-4 w-4" />
             </button>

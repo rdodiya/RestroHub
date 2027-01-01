@@ -1,0 +1,123 @@
+/*
+  All app colours live here. Edit these values to re-theme admin and public pages.
+  Customer restaurant pages use variables.css and are not affected.
+
+  Values are RGB channels ("R G B") so Tailwind opacity modifiers work:
+  bg-accent/20 -> rgb(var(--ui-accent) / 0.2). Tailwind names are mapped in tailwind.config.js.
+  Light = :root, dark = :root.dark (toggled by ThemeContext and the inline script in index.html).
+*/
+:root {
+  --ui-canvas: 255 255 255;
+  --ui-surface: 248 250 252;
+  --ui-surface-2: 241 245 249;
+  --ui-raised: 255 255 255;
+  --ui-line: 233 234 236;
+  --ui-line-strong: 214 216 219;
+
+  --ui-fg: 15 23 42;
+  --ui-fg-2: 71 85 105;
+  --ui-fg-3: 100 116 139;
+
+  --ui-accent: 37 99 235;
+  --ui-accent-hover: 29 78 216;
+  --ui-on-accent: 255 255 255;
+  --ui-accent-ink: 29 78 216;
+  --ui-accent-soft: 239 246 255;
+  --ui-accent-line: 191 219 254;
+
+  --ui-ok: 21 128 61;
+  --ui-ok-bg: 220 252 231;
+  --ui-warn: 146 64 14;
+  --ui-warn-bg: 254 243 199;
+  --ui-danger: 185 28 28;
+  --ui-danger-bg: 254 226 226;
+  --ui-danger-line: 252 165 165;
+  --ui-veg: 21 128 61;
+  --ui-nonveg: 220 38 38;
+  --ui-scrim: 15 23 42;
+
+  --ui-st-pending: 146 64 14;
+  --ui-st-pending-bg: 254 243 199;
+  --ui-st-confirmed: 55 48 163;
+  --ui-st-confirmed-bg: 224 231 255;
+  --ui-st-preparing: 29 78 216;
+  --ui-st-preparing-bg: 219 234 254;
+  --ui-st-ready: 22 101 52;
+  --ui-st-ready-bg: 220 252 231;
+  --ui-st-served: 17 94 89;
+  --ui-st-served-bg: 204 251 241;
+  --ui-st-billed: 107 33 168;
+  --ui-st-billed-bg: 243 232 255;
+  --ui-st-completed: 51 65 85;
+  --ui-st-completed-bg: 241 245 249;
+  --ui-st-cancelled: 185 28 28;
+  --ui-st-cancelled-bg: 254 226 226;
+
+  --ui-shadow-card: 0 1px 2px rgb(15 23 42 / 0.06);
+  --ui-shadow-pop: 0 2px 4px rgb(15 23 42 / 0.04), 0 16px 40px -12px rgb(15 23 42 / 0.2);
+  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root.dark {
+  --ui-canvas: 15 23 42;
+  --ui-surface: 11 19 36;
+  --ui-surface-2: 30 41 59;
+  --ui-raised: 19 28 49;
+  --ui-line: 33 41 59;
+  --ui-line-strong: 51 59 75;
+
+  --ui-fg: 241 245 249;
+  --ui-fg-2: 203 213 225;
+  --ui-fg-3: 148 163 184;
+
+  --ui-accent: 96 165 250;
+  --ui-accent-hover: 147 197 253;
+  --ui-on-accent: 15 23 42;
+  --ui-accent-ink: 147 197 253;
+  --ui-accent-soft: 23 37 84;
+  --ui-accent-line: 30 64 175;
+
+  --ui-ok: 134 239 172;
+  --ui-ok-bg: 15 46 28;
+  --ui-warn: 252 211 77;
+  --ui-warn-bg: 58 42 10;
+  --ui-danger: 252 165 165;
+  --ui-danger-bg: 69 10 10;
+  --ui-danger-line: 127 29 29;
+  --ui-veg: 74 222 128;
+  --ui-nonveg: 248 113 113;
+  --ui-scrim: 2 6 23;
+
+  --ui-st-pending: 252 211 77;
+  --ui-st-pending-bg: 58 42 10;
+  --ui-st-confirmed: 199 210 254;
+  --ui-st-confirmed-bg: 30 27 75;
+  --ui-st-preparing: 147 197 253;
+  --ui-st-preparing-bg: 23 37 84;
+  --ui-st-ready: 134 239 172;
+  --ui-st-ready-bg: 15 46 28;
+  --ui-st-served: 94 234 212;
+  --ui-st-served-bg: 4 47 46;
+  --ui-st-billed: 216 180 254;
+  --ui-st-billed-bg: 46 16 101;
+  --ui-st-completed: 203 213 225;
+  --ui-st-completed-bg: 30 41 59;
+  --ui-st-cancelled: 252 165 165;
+  --ui-st-cancelled-bg: 69 10 10;
+
+  --ui-shadow-card: none;
+  --ui-shadow-pop: 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Scoped to app surfaces so customer restaurant pages keep the browser default. The document
+   scrollbar follows <html>, so pages that scroll the document carry .app-page. */
+.app-ui {
+  color-scheme: light;
+}
+.dark .app-ui {
+  color-scheme: dark;
+}
+:root.dark:has(.app-page) {
+  color-scheme: dark;
+}

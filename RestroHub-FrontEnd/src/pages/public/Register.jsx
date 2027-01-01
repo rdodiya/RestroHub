@@ -1,4 +1,5 @@
 import usePageMeta from '@hooks/usePageMeta';
+import FieldHint from '@components/common/FieldHint';
 // src/pages/public/Register.jsx
 
 import { useState } from 'react';
@@ -15,7 +16,7 @@ import { useTheme } from '@context/ThemeContext';
 
 const UserIcon = () => (
   <svg
-    className="fill-current text-gray-400"
+    className="fill-current text-fg-3"
     width="22"
     height="22"
     viewBox="0 0 24 24"
@@ -27,7 +28,7 @@ const UserIcon = () => (
 
 const EmailIcon = () => (
   <svg
-    className="fill-current text-gray-400"
+    className="fill-current text-fg-3"
     width="22"
     height="22"
     viewBox="0 0 22 22"
@@ -39,7 +40,7 @@ const EmailIcon = () => (
 
 const EyeIcon = () => (
   <svg
-    className="fill-current text-gray-400"
+    className="fill-current text-fg-3"
     width="22"
     height="22"
     viewBox="0 0 22 22"
@@ -52,7 +53,7 @@ const EyeIcon = () => (
 
 const EyeOffIcon = () => (
   <svg
-    className="fill-current text-gray-400"
+    className="fill-current text-fg-3"
     width="22"
     height="22"
     viewBox="0 0 24 24"
@@ -64,7 +65,7 @@ const EyeOffIcon = () => (
 
 const SpinnerIcon = () => (
   <svg
-    className="h-5 w-5 animate-spin text-white"
+    className="h-5 w-5 animate-spin text-on-accent"
     xmlns="http://www.w3.org/2000/svg"
     fill="none"
     viewBox="0 0 24 24"
@@ -88,39 +89,50 @@ const Illustration = () => (
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
   >
-    <ellipse cx="175" cy="230" rx="120" ry="30" fill="#E2E8F0" />
-    <ellipse cx="175" cy="226" rx="105" ry="24" fill="white" stroke="#3B82F6" strokeWidth="2" />
+    <ellipse className="fill-line" cx="175" cy="230" rx="120" ry="30" />
+    <ellipse
+      className="fill-raised stroke-accent"
+      cx="175"
+      cy="226"
+      rx="105"
+      ry="24"
+      strokeWidth="2"
+    />
     <path
+      className="stroke-accent"
       d="M105 222 C105 160 245 160 245 222"
       fill="none"
-      stroke="#3B82F6"
+
       strokeWidth="3"
       strokeLinecap="round"
     />
-    <circle cx="175" cy="130" r="6" fill="#3B82F6" />
+    <circle className="fill-accent" cx="175" cy="130" r="6" />
     <path
+      className="stroke-accent-line"
       d="M150 115 Q148 100 152 88"
-      stroke="#93C5FD"
+
       strokeWidth="2"
       fill="none"
       strokeLinecap="round"
     />
     <path
+      className="stroke-accent-line"
       d="M175 110 Q173 92 177 78"
-      stroke="#93C5FD"
+
       strokeWidth="2"
       fill="none"
       strokeLinecap="round"
     />
     <path
+      className="stroke-accent-line"
       d="M200 115 Q198 100 202 88"
-      stroke="#93C5FD"
+
       strokeWidth="2"
       fill="none"
       strokeLinecap="round"
     />
-    <circle cx="55" cy="100" r="5" fill="#3B82F6" opacity="0.15" />
-    <circle cx="295" cy="90" r="7" fill="#3B82F6" opacity="0.1" />
+    <circle className="fill-accent" cx="55" cy="100" r="5" opacity="0.15" />
+    <circle className="fill-accent" cx="295" cy="90" r="7" opacity="0.1" />
   </svg>
 );
 
@@ -205,31 +217,27 @@ const Register = () => {
   const inputClass = (field) =>
     `w-full rounded-lg border ${
       formik.touched[field] && formik.errors[field]
-        ? 'border-red-500 focus:ring-red-500'
-        : 'border-gray-300 focus:ring-blue-500 dark:border-gray-600'
-    } bg-transparent py-4 pl-6 pr-12 text-gray-800 placeholder-gray-400 outline-none transition focus:border-transparent focus:ring-2 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500`;
+        ? 'border-danger focus:ring-danger/20'
+        : 'border-line-strong focus:ring-accent/20'
+    } bg-transparent py-4 pl-6 pr-12 text-fg placeholder:text-fg-3 outline-none transition-colors focus:border-accent focus:ring-2`;
 
   if (showVerificationScreen) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-10 dark:bg-gray-900 sm:px-6 lg:px-8">
-        <div className="w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white p-10 shadow-xl dark:border-gray-700 dark:bg-gray-800 text-center">
+      <div className="flex min-h-screen items-center justify-center bg-surface-2 px-4 py-10 sm:px-6 lg:px-8">
+        <div className="w-full max-w-md overflow-hidden rounded-2xl border border-line bg-raised p-10 shadow-pop text-center">
           <div className="mb-6 flex justify-center">
             <span className="text-6xl">📧</span>
           </div>
-          <h2 className="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
-            Check your email
-          </h2>
-          <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-            We sent a verification link to
-          </p>
-          <p className="mb-6 font-medium text-blue-600 dark:text-blue-400">{registeredEmail}</p>
-          <p className="mb-8 text-sm text-gray-500 dark:text-gray-400">
+          <h2 className="mb-2 text-2xl font-bold text-fg">Check your email</h2>
+          <p className="mb-2 text-sm text-fg-3">We sent a verification link to</p>
+          <p className="mb-6 font-medium text-accent-ink">{registeredEmail}</p>
+          <p className="mb-8 text-sm text-fg-3">
             Didn&apos;t receive the email? Check your spam folder or resend it.
           </p>
           <button
             onClick={handleResendVerification}
             disabled={isResending}
-            className="mb-4 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-medium text-white transition hover:bg-blue-700 disabled:opacity-60 dark:bg-blue-500 dark:hover:bg-blue-600"
+            className="mb-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3 font-medium text-on-accent btn-press hover:bg-accent-hover disabled:opacity-60"
           >
             {isResending ? (
               <>
@@ -239,10 +247,7 @@ const Register = () => {
               'Resend Verification Email'
             )}
           </button>
-          <Link
-            to="/login"
-            className="text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
-          >
+          <Link to="/login" className="text-sm font-medium text-accent-ink hover:underline">
             Back to Sign In
           </Link>
         </div>
@@ -251,18 +256,18 @@ const Register = () => {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-10 dark:bg-gray-900 sm:px-6 lg:px-8">
-      <div className="w-full max-w-[1200px] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
+    <div className="flex min-h-screen items-center justify-center bg-surface-2 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="w-full max-w-[1200px] overflow-hidden rounded-2xl border border-line bg-raised shadow-pop">
         <div className="flex flex-wrap">
           {/* LEFT PANEL */}
-          <div className="hidden w-full items-center justify-center bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-600 p-12 xl:flex xl:w-1/2">
+          <div className="hidden w-full items-center justify-center bg-accent-soft p-12 xl:flex xl:w-1/2">
             <div className="text-center">
               <Link to="/" className="mb-6 inline-block">
-                <span className="text-4xl font-extrabold tracking-tight text-white">
+                <span className="text-4xl font-extrabold tracking-tight text-accent-ink">
                   🍽️ Restroly
                 </span>
               </Link>
-              <p className="mx-auto mb-10 max-w-sm text-lg leading-relaxed text-blue-100">
+              <p className="mx-auto mb-10 max-w-sm text-lg leading-relaxed text-fg-2">
                 Join our platform and take your restaurant to the next level.
               </p>
               <Illustration />
@@ -276,26 +281,24 @@ const Register = () => {
                 <button
                   type="button"
                   onClick={toggle}
-                  aria-label="Toggle dark mode"
-                  title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                  className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-gray-700"
+                  aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  title={'Switch to dark mode'}
+                  className="rounded-lg p-2 text-fg-3 hover:bg-surface-2 hover:text-fg btn-press"
                 >
                   {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
                 </button>
               </div>
               <div className="mb-8 flex items-center justify-center xl:hidden">
-                <span className="text-2xl font-bold text-blue-600">🍽️ Restroly</span>
+                <span className="text-2xl font-bold text-accent-ink">🍽️ Restroly</span>
               </div>
               <Link
                 to="/"
-                className="mb-4 inline-flex items-center text-sm text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-300 gap-2"
+                className="mb-4 inline-flex items-center text-sm text-fg-2 transition-colors hover:text-fg gap-2"
               >
                 <ArrowLeft size={15} />
                 Back to Home
               </Link>
-              <h2 className="mb-8 text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">
-                Create Account
-              </h2>
+              <h2 className="mb-8 text-2xl font-bold text-fg sm:text-3xl">Create Account</h2>
 
               <form
                 onSubmit={(e) => {
@@ -307,11 +310,21 @@ const Register = () => {
                 <SpamGuard />
                 <div className="flex flex-col gap-5 sm:flex-row">
                   <div className="w-full">
-                    <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      First Name
+                    <label
+                      htmlFor="reg-firstName"
+                      className="mb-2 block text-sm font-medium text-fg-2"
+                    >
+                      First Name{' '}
+                      <FieldHint
+                        id="hint-reg-firstName"
+                        label="First name"
+                        text="At least 2 characters"
+                      />
                     </label>
                     <div className="relative">
                       <input
+                        id="reg-firstName"
+                        aria-describedby="hint-reg-firstName"
                         name="firstName"
                         type="text"
                         placeholder="John"
@@ -323,15 +336,25 @@ const Register = () => {
                       </span>
                     </div>
                     {formik.touched.firstName && formik.errors.firstName && (
-                      <p className="mt-1.5 text-xs text-red-500">{formik.errors.firstName}</p>
+                      <p className="mt-1.5 text-xs text-danger">{formik.errors.firstName}</p>
                     )}
                   </div>
                   <div className="w-full">
-                    <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Last Name
+                    <label
+                      htmlFor="reg-lastName"
+                      className="mb-2 block text-sm font-medium text-fg-2"
+                    >
+                      Last Name{' '}
+                      <FieldHint
+                        id="hint-reg-lastName"
+                        label="Last name"
+                        text="At least 2 characters"
+                      />
                     </label>
                     <div className="relative">
                       <input
+                        id="reg-lastName"
+                        aria-describedby="hint-reg-lastName"
                         name="lastName"
                         type="text"
                         placeholder="Doe"
@@ -343,17 +366,24 @@ const Register = () => {
                       </span>
                     </div>
                     {formik.touched.lastName && formik.errors.lastName && (
-                      <p className="mt-1.5 text-xs text-red-500">{formik.errors.lastName}</p>
+                      <p className="mt-1.5 text-xs text-danger">{formik.errors.lastName}</p>
                     )}
                   </div>
                 </div>
 
                 <div className="mt-5">
-                  <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Email
+                  <label htmlFor="reg-email" className="mb-2 block text-sm font-medium text-fg-2">
+                    Email{' '}
+                    <FieldHint
+                      id="hint-reg-email"
+                      label="Email"
+                      text="We send a verification email to this address"
+                    />
                   </label>
                   <div className="relative">
                     <input
+                      id="reg-email"
+                      aria-describedby="hint-reg-email"
                       name="email"
                       type="email"
                       placeholder="john@example.com"
@@ -365,16 +395,26 @@ const Register = () => {
                     </span>
                   </div>
                   {formik.touched.email && formik.errors.email && (
-                    <p className="mt-1.5 text-xs text-red-500">{formik.errors.email}</p>
+                    <p className="mt-1.5 text-xs text-danger">{formik.errors.email}</p>
                   )}
                 </div>
 
                 <div className="mt-5">
-                  <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Password
+                  <label
+                    htmlFor="reg-password"
+                    className="mb-2 block text-sm font-medium text-fg-2"
+                  >
+                    Password{' '}
+                    <FieldHint
+                      id="hint-reg-password"
+                      label="Password"
+                      text="At least 8 characters, with an uppercase letter, a lowercase letter, a number and one of @ # $ % ^ & + = !"
+                    />
                   </label>
                   <div className="relative">
                     <input
+                      id="reg-password"
+                      aria-describedby="hint-reg-password"
                       name="password"
                       type={showPassword ? 'text' : 'password'}
                       placeholder="••••••••"
@@ -384,22 +424,32 @@ const Register = () => {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-fg-3"
                     >
                       {showPassword ? <EyeOffIcon /> : <EyeIcon />}
                     </button>
                   </div>
                   {formik.touched.password && formik.errors.password && (
-                    <p className="mt-1.5 text-xs text-red-500">{formik.errors.password}</p>
+                    <p className="mt-1.5 text-xs text-danger">{formik.errors.password}</p>
                   )}
                 </div>
 
                 <div className="mt-5">
-                  <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Confirm Password
+                  <label
+                    htmlFor="reg-confirmPassword"
+                    className="mb-2 block text-sm font-medium text-fg-2"
+                  >
+                    Confirm Password{' '}
+                    <FieldHint
+                      id="hint-reg-confirmPassword"
+                      label="Confirm password"
+                      text="Type the same password again"
+                    />
                   </label>
                   <div className="relative">
                     <input
+                      id="reg-confirmPassword"
+                      aria-describedby="hint-reg-confirmPassword"
                       name="confirmPassword"
                       type="password"
                       placeholder="••••••••"
@@ -408,35 +458,45 @@ const Register = () => {
                     />
                   </div>
                   {formik.touched.confirmPassword && formik.errors.confirmPassword && (
-                    <p className="mt-1.5 text-xs text-red-500">{formik.errors.confirmPassword}</p>
+                    <p className="mt-1.5 text-xs text-danger">{formik.errors.confirmPassword}</p>
                   )}
                 </div>
 
                 <div className="mt-5 mb-6">
-                  <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Restaurant Name
+                  <label
+                    htmlFor="reg-restaurantName"
+                    className="mb-2 block text-sm font-medium text-fg-2"
+                  >
+                    Restaurant Name{' '}
+                    <FieldHint
+                      id="hint-reg-restaurantName"
+                      label="Restaurant name"
+                      text="At least 2 characters. You can change it later in Profile"
+                    />
                   </label>
                   <div className="relative">
                     <input
+                      id="reg-restaurantName"
+                      aria-describedby="hint-reg-restaurantName"
                       name="restaurantName"
                       type="text"
                       placeholder="My Awesome Restaurant"
                       {...formik.getFieldProps('restaurantName')}
                       className={inputClass('restaurantName')}
                     />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
+                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-fg-3">
                       <Store size={22} />
                     </span>
                   </div>
                   {formik.touched.restaurantName && formik.errors.restaurantName && (
-                    <p className="mt-1.5 text-xs text-red-500">{formik.errors.restaurantName}</p>
+                    <p className="mt-1.5 text-xs text-danger">{formik.errors.restaurantName}</p>
                   )}
                 </div>
 
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="mb-5 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-4 text-base font-medium text-white transition hover:bg-blue-700 focus:outline-none disabled:opacity-60 dark:bg-blue-500 dark:hover:bg-blue-600"
+                  className="mb-5 flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-6 py-4 text-base font-medium text-on-accent btn-press hover:bg-accent-hover disabled:opacity-60"
                 >
                   {isLoading ? (
                     <>
@@ -447,12 +507,9 @@ const Register = () => {
                   )}
                 </button>
 
-                <p className="mt-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                <p className="mt-8 text-center text-sm text-fg-3">
                   Already have an account?{' '}
-                  <Link
-                    to="/login"
-                    className="font-medium text-blue-600 hover:underline dark:text-blue-400"
-                  >
+                  <Link to="/login" className="font-medium text-accent-ink hover:underline">
                     Sign In
                   </Link>
                 </p>
