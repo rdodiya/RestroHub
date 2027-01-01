@@ -466,7 +466,7 @@ const BranchFormModal = ({ isOpen, onClose, editingBranch, restaurantId }) => {
                                 border border-accent-line"
                 >
                   <p
-                    className="text-xs font-semibold text-accent-ink uppercase tracking-wider mb-2
+                    className="mb-2 text-xs font-semibold text-accent-ink
                                 flex items-center gap-1.5"
                   >
                     <MapPin className="w-3 h-3" />

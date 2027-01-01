@@ -369,7 +369,7 @@ const QuickActions = () => {
 
               {/* Quick Template Presets */}
               <div>
-                <p className="text-[11px] font-semibold text-fg-3 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                <p className="mb-1.5 flex items-center gap-1 text-xs font-medium text-fg-3">
                   <Sparkles className="w-3 h-3 text-warn" />
                   Quick Templates
                 </p>

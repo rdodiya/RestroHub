@@ -172,58 +172,66 @@ const UserRoleManagement = () => {
   return (
     <div className="space-y-6">
       {/* HEADER SECTION */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-fg">User Role Management</h1>
-          <p className="text-sm text-fg-3">
-            Assign and manage user roles across different restaurant branches.
+          <h1 className="font-display text-2xl leading-tight text-fg sm:text-[28px]">
+            User role management
+          </h1>
+          <p className="mt-1 text-sm text-fg-3">
+            Assign and manage team roles across restaurant branches
           </p>
         </div>
       </div>
 
       {/* STATS ROW */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* Card 1 */}
-        <div className="p-3 sm:p-5 rounded-xl border flex items-center gap-3 sm:gap-4 shadow-sm bg-raised border-line">
-          <div className="p-3 rounded-lg bg-accent-soft text-accent">
-            <ShieldCheck className="h-6 w-6" />
+        <div className="flex items-center gap-4 rounded-[20px] bg-rail p-5 text-rail-fg shadow-card">
+          <div className="rounded-xl bg-rail-2 p-3 text-turq">
+            <ShieldCheck className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <div>
-            <p className="text-xs font-medium text-fg-3">Total Assignments</p>
-            <p className="text-2xl font-bold text-fg">{totalAssignments}</p>
+            <p className="text-xs font-medium text-rail-muted">Total assignments</p>
+            <p className="font-display text-2xl leading-tight tabular-nums text-rail-fg">
+              {totalAssignments}
+            </p>
           </div>
         </div>
 
         {/* Card 2 */}
-        <div className="p-3 sm:p-5 rounded-xl border flex items-center gap-3 sm:gap-4 shadow-sm bg-raised border-line">
-          <div className="p-3 rounded-lg bg-accent-soft text-accent">
-            <Users className="h-6 w-6" />
+        <div className="flex items-center gap-4 rounded-[20px] bg-accent p-5 text-white shadow-card">
+          <div className="rounded-xl bg-white/20 p-3 text-white">
+            <Users className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <div>
-            <p className="text-xs font-medium text-fg-3">Users with Roles</p>
-            <p className="text-2xl font-bold text-fg">{uniqueUsersWithRoles}</p>
+            <p className="text-xs font-medium text-white/85">Users with roles</p>
+            <p className="font-display text-2xl leading-tight tabular-nums text-white">
+              {uniqueUsersWithRoles}
+            </p>
           </div>
         </div>
 
         {/* Card 3 */}
-        <div className="p-3 sm:p-5 rounded-xl border flex items-center gap-3 sm:gap-4 shadow-sm bg-raised border-line">
-          <div className="p-3 rounded-lg bg-accent-soft text-accent">
-            <Building2 className="h-6 w-6" />
+        <div className="bento-card flex items-center gap-4 p-5">
+          <div className="rounded-xl bg-accent-soft p-3 text-accent-ink">
+            <Building2 className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <div>
-            <p className="text-xs font-medium text-fg-3">Active Restaurants</p>
-            <p className="text-2xl font-bold text-fg">{uniqueRestaurantsWithRoles}</p>
+            <p className="text-xs font-medium text-fg-3">Active restaurants</p>
+            <p className="font-display text-2xl leading-tight tabular-nums text-fg">
+              {uniqueRestaurantsWithRoles}
+            </p>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* LEFT COLUMN: ASSIGN/EDIT FORM */}
-        <div className="lg:col-span-4 space-y-6">
-          <div className="p-6 rounded-xl border shadow-sm bg-raised border-line">
-            <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-fg">
-              <Plus className="h-5 w-5 text-accent" />
-              Assign New Role
+        <div className="space-y-5 lg:col-span-4">
+          <div className="bento-card p-6">
+            <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-fg">
+              <Plus className="h-4 w-4 text-accent-ink" strokeWidth={1.75} />
+              Assign new role
             </h2>
 
             <form onSubmit={handleSubmit} className="space-y-4">

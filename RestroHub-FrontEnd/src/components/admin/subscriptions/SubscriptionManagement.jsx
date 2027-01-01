@@ -285,20 +285,22 @@ const SubscriptionManagement = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 rounded-lg border border-line bg-raised p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="bento-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
-          <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-accent-ink">
-            <ShieldCheck className="h-4 w-4" />
-            SuperAdmin
-          </div>
-          <h1 className="mt-2 text-2xl font-bold text-fg">Subscription Management</h1>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-ink">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Platform admin
+          </span>
+          <h1 className="mt-2 font-display text-2xl leading-tight text-fg sm:text-[28px]">
+            Subscription management
+          </h1>
         </div>
         <button
           type="button"
           onClick={fetchSubscriptions}
-          className="inline-flex items-center justify-center gap-2 rounded-md border border-line-strong px-4 py-2 text-sm font-medium text-fg-2 btn-press hover:bg-surface-2"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-rail px-4 py-2 text-sm font-medium text-rail-fg shadow-card btn-press hover:bg-rail-2"
         >
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-4 w-4 text-turq ${loading ? 'animate-spin' : ''}`} />
           Refresh
         </button>
       </div>

@@ -75,16 +75,18 @@ export default function RegistrationRequests() {
     <div className="sm:p-6">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-fg">Registration Requests</h1>
-          <p className="text-sm text-fg-3">
-            Verified sign-ups waiting for approval. The user is emailed on your decision.
+          <h1 className="font-display text-2xl leading-tight text-fg sm:text-[28px]">
+            Registration requests
+          </h1>
+          <p className="mt-1 text-sm text-fg-3">
+            Verified sign-ups waiting for approval. Users are emailed on your decision.
           </p>
         </div>
         <button
           onClick={load}
-          className="flex shrink-0 items-center gap-2 rounded-lg border border-line-strong px-3 py-2 text-sm text-fg-2 hover:bg-surface-2 btn-press"
+          className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-raised px-4 py-2 text-sm font-medium text-fg shadow-card btn-press hover:border-line-strong hover:bg-surface-2"
         >
-          <RefreshCw size={16} /> Refresh
+          <RefreshCw className="h-4 w-4" /> Refresh
         </button>
       </div>
 
@@ -93,11 +95,11 @@ export default function RegistrationRequests() {
           <Loader2 className="animate-spin text-accent-ink" />
         </div>
       ) : requests.length === 0 ? (
-        <p className="py-16 text-center text-fg-3">No pending requests.</p>
+        <div className="bento-card py-16 text-center text-sm text-fg-3">No pending requests</div>
       ) : (
         <ul className="space-y-4">
           {requests.map((r) => (
-            <li key={r.id} className="rounded-xl border border-line bg-raised p-4 shadow-sm">
+            <li key={r.id} className="bento-card p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="font-semibold text-fg">

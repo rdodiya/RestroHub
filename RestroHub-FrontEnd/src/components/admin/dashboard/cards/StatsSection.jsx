@@ -149,107 +149,125 @@ const StatsSection = () => {
     todaysOrdersVal > 0 ? Math.max(0, (todaysOrdersVal - pendingVal) / todaysOrdersVal) : 0;
   const collectionRatio = grossVal > 0 ? Math.min(1, collectedVal / grossVal) : 0;
 
-  return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {availableKeys.map((key) => {
-        const meta = CARD_META[key];
-        const rawValue = stats[key];
-        const displayValue = meta.fmt
-          ? meta.fmt(rawValue)
-          : Number(rawValue).toLocaleString('en-IN');
+  const primaryKeys = availableKeys.slice(0, 4);
+  const secondaryKeys = availableKeys.slice(4);
 
-        // Azure blue hero card for Gross Order Value
-        if (key === 'grossOrderValue') {
-          return (
-            <div
-              key={key}
-              className="flex flex-col justify-between rounded-[20px] bg-accent p-5 text-white shadow-card"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-sm font-medium text-white/85">{meta.title}</p>
-                <span className="inline-flex items-center rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-medium text-white">
-                  Today
-                </span>
-              </div>
-              <p className="mt-3 font-display text-3xl leading-none tabular-nums text-white">
-                {displayValue}
-              </p>
-              <HeroPillBars />
-            </div>
-          );
-        }
+  const renderCard = (key) => {
+    const meta = CARD_META[key];
+    const rawValue = stats[key];
+    const displayValue = meta.fmt ? meta.fmt(rawValue) : Number(rawValue).toLocaleString('en-IN');
 
-        // Dark charcoal accent card for Verified Collected
-        if (key === 'verifiedCollectedAmount') {
-          const pct = Math.round(collectionRatio * 100);
-          return (
-            <div
-              key={key}
-              className="flex flex-col justify-between rounded-[20px] bg-rail p-5 text-rail-fg shadow-card"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-sm font-medium text-rail-muted">{meta.title}</p>
-                <span className="inline-flex items-center rounded-full bg-rail-2 px-2 py-0.5 text-[11px] font-medium tabular-nums text-turq">
-                  {pct}% settled
-                </span>
-              </div>
-              <p className="mt-3 font-display text-3xl leading-none tabular-nums text-rail-fg">
-                {displayValue}
-              </p>
-              <TickProgress filled={collectionRatio * 20} total={20} tone="rail" />
-            </div>
-          );
-        }
-
-        // Light bento cards with segmented tick bars for key ratios
-        const Icon = meta.icon;
-        let subLabel = null;
-        let tickProps = null;
-
-        if (key === 'todaysOrders') {
-          const pct = Math.round(completionRatio * 100);
-          subLabel = todaysOrdersVal > 0 ? `${pct}% fulfilled` : 'No orders yet';
-          tickProps = { filled: completionRatio * 20, total: 20, tone: 'turq' };
-        } else if (key === 'pendingOrders') {
-          subLabel = pendingVal > 0 ? 'Needs kitchen attention' : 'All clear';
-          const ratio = todaysOrdersVal > 0 ? Math.min(1, pendingVal / todaysOrdersVal) : 0;
-          tickProps = { filled: ratio * 20, total: 20, tone: 'accent' };
-        } else if (key === 'unpaidCount') {
-          subLabel = unpaidVal > 0 ? 'Awaiting settlement' : 'All settled';
-        }
-
-        return (
-          <div key={key} className="bento-card flex flex-col justify-between p-5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-medium text-fg-2">{meta.title}</p>
-              <GripHorizontal className="h-4 w-4 text-fg-3/50" aria-hidden="true" />
-            </div>
-
-            <div className="mt-3 flex items-baseline justify-between gap-2">
-              <p className="font-display text-3xl leading-none tabular-nums text-fg">
-                {displayValue}
-              </p>
-              {!tickProps && (
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
-                  <Icon className="h-4 w-4" strokeWidth={1.75} />
-                </span>
-              )}
-            </div>
-
-            {subLabel && (
-              <p
-                className={`mt-2 text-xs font-medium ${
-                  key === 'todaysOrders' && todaysOrdersVal > 0 ? 'text-turq-ink' : 'text-fg-3'
-                }`}
-              >
-                {subLabel}
-              </p>
-            )}
-
-            {tickProps && <TickProgress {...tickProps} />}
+    // Azure blue hero card for Gross Order Value
+    if (key === 'grossOrderValue') {
+      return (
+        <div
+          key={key}
+          className="flex flex-col justify-between rounded-[20px] bg-accent p-5 text-white shadow-card"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-sm font-medium text-white/85">{meta.title}</p>
+            <span className="inline-flex items-center rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-medium text-white">
+              Today
+            </span>
           </div>
-        );
-      })}
+          <p className="mt-3 font-display text-3xl leading-none tabular-nums text-white">
+            {displayValue}
+          </p>
+          <HeroPillBars />
+        </div>
+      );
+    }
+
+    // Dark charcoal accent card for Verified Collected
+    if (key === 'verifiedCollectedAmount') {
+      const pct = Math.round(collectionRatio * 100);
+      return (
+        <div
+          key={key}
+          className="flex flex-col justify-between rounded-[20px] bg-rail p-5 text-rail-fg shadow-card"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-sm font-medium text-rail-muted">{meta.title}</p>
+            <span className="inline-flex items-center rounded-full bg-rail-2 px-2 py-0.5 text-[11px] font-medium tabular-nums text-turq">
+              {pct}% settled
+            </span>
+          </div>
+          <p className="mt-3 font-display text-3xl leading-none tabular-nums text-rail-fg">
+            {displayValue}
+          </p>
+          <TickProgress filled={collectionRatio * 20} total={20} tone="rail" />
+        </div>
+      );
+    }
+
+    // Light bento cards with segmented tick bars for key ratios
+    const Icon = meta.icon;
+    let subLabel = null;
+    let tickProps = null;
+
+    if (key === 'todaysOrders') {
+      const pct = Math.round(completionRatio * 100);
+      subLabel = todaysOrdersVal > 0 ? `${pct}% fulfilled` : 'No orders yet';
+      tickProps = { filled: completionRatio * 20, total: 20, tone: 'turq' };
+    } else if (key === 'pendingOrders') {
+      subLabel = pendingVal > 0 ? 'Needs kitchen attention' : 'All clear';
+      const ratio = todaysOrdersVal > 0 ? Math.min(1, pendingVal / todaysOrdersVal) : 0;
+      tickProps = { filled: ratio * 20, total: 20, tone: 'accent' };
+    } else if (key === 'activeTables') {
+      subLabel = 'Currently dining';
+    } else if (key === 'averageOrderValue') {
+      subLabel = 'Per completed order';
+    } else if (key === 'unpaidCount') {
+      subLabel = unpaidVal > 0 ? 'Awaiting settlement' : 'All settled';
+    }
+
+    return (
+      <div key={key} className="bento-card flex flex-col justify-between p-5">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-medium text-fg-2">{meta.title}</p>
+          <GripHorizontal className="h-4 w-4 text-fg-3/50" aria-hidden="true" />
+        </div>
+
+        <div className="mt-3 flex items-center justify-between gap-2">
+          <p className="font-display text-3xl leading-none tabular-nums text-fg">{displayValue}</p>
+          {!tickProps && (
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
+              <Icon className="h-4 w-4" strokeWidth={1.75} />
+            </span>
+          )}
+        </div>
+
+        {subLabel && (
+          <p
+            className={`mt-2 text-xs font-medium ${
+              key === 'todaysOrders' && todaysOrdersVal > 0 ? 'text-turq-ink' : 'text-fg-3'
+            }`}
+          >
+            {subLabel}
+          </p>
+        )}
+
+        {tickProps && <TickProgress {...tickProps} />}
+      </div>
+    );
+  };
+
+  return (
+    <div className="space-y-4">
+      {primaryKeys.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {primaryKeys.map(renderCard)}
+        </div>
+      )}
+      {secondaryKeys.length > 0 && (
+        <div
+          className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${
+            secondaryKeys.length === 3 ? 'xl:grid-cols-3' : 'xl:grid-cols-4'
+          }`}
+        >
+          {secondaryKeys.map(renderCard)}
+        </div>
+      )}
     </div>
   );
 };

@@ -126,9 +126,9 @@ const WebsitePreview = () => {
               : 'bg-warn-bg text-warn border border-warn/30'
           }`}
         >
-          {isSiteDark ? '🌙 Dark Mode' : '☀️ Light Mode'}
+          {isSiteDark ? 'Dark mode' : 'Light mode'}
         </span>
-        <span className="rounded-lg px-2.5 py-1 text-xs font-medium uppercase tracking-wider bg-surface-2 text-fg-2 border border-line">
+        <span className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium text-fg-2">
           Viewport: {device}
         </span>
       </div>

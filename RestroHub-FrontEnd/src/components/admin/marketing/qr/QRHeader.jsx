@@ -23,33 +23,27 @@ const QRHeader = () => {
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       {/* Left */}
       <div>
-        <div className="flex items-center gap-2">
-          <QrCode className="hidden h-6 w-6 text-accent-ink sm:block" />
-          <h2 className="text-xl font-bold text-fg sm:text-2xl">QR Display Settings</h2>
+        <div className="flex items-center gap-2.5">
+          <QrCode className="hidden h-5 w-5 text-accent-ink sm:block" strokeWidth={1.75} />
+          <h1 className="font-display text-2xl leading-tight text-fg sm:text-[28px]">
+            QR display settings
+          </h1>
         </div>
-        <p className="mt-1 text-sm text-fg-3">Customize how your QR codes look</p>
+        <p className="mt-1 text-sm text-fg-3">Customize how table QR codes look</p>
       </div>
 
       {/* Right */}
       <button
         onClick={handleDownloadAll}
         disabled={downloading}
-        className="
-          inline-flex w-full items-center justify-center gap-2
-          rounded-lg bg-accent-soft px-5 py-2.5
-          text-sm font-medium text-accent-ink
-          border border-accent-line
-          hover:bg-accent-line/40 btn-press
-          disabled:opacity-50
-          sm:w-auto
-        "
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-rail px-5 py-2.5 text-sm font-medium text-rail-fg shadow-card btn-press hover:bg-rail-2 disabled:opacity-50 sm:w-auto"
       >
         {downloading ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <Loader2 className="h-4 w-4 animate-spin text-turq" />
         ) : (
-          <Download className="h-4 w-4" />
+          <Download className="h-4 w-4 text-turq" strokeWidth={1.75} />
         )}
-        Download All QRs
+        Download all QRs
       </button>
     </div>
   );
