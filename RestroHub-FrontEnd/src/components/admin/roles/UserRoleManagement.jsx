@@ -189,9 +189,7 @@ const UserRoleManagement = () => {
             <ShieldCheck className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-fg-3">
-              Total Assignments
-            </p>
+            <p className="text-xs font-medium text-fg-3">Total Assignments</p>
             <p className="text-2xl font-bold text-fg">{totalAssignments}</p>
           </div>
         </div>
@@ -202,9 +200,7 @@ const UserRoleManagement = () => {
             <Users className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-fg-3">
-              Users with Roles
-            </p>
+            <p className="text-xs font-medium text-fg-3">Users with Roles</p>
             <p className="text-2xl font-bold text-fg">{uniqueUsersWithRoles}</p>
           </div>
         </div>
@@ -215,9 +211,7 @@ const UserRoleManagement = () => {
             <Building2 className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-fg-3">
-              Active Restaurants
-            </p>
+            <p className="text-xs font-medium text-fg-3">Active Restaurants</p>
             <p className="text-2xl font-bold text-fg">{uniqueRestaurantsWithRoles}</p>
           </div>
         </div>
@@ -362,7 +356,7 @@ const UserRoleManagement = () => {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left border-collapse">
                 <thead>
-                  <tr className="border-b text-xs font-semibold uppercase tracking-wider border-line text-fg-3">
+                  <tr className="border-b text-xs font-semibold border-line text-fg-3">
                     <th className="pb-3 pl-3">User</th>
                     <th className="pb-3">Restaurant</th>
                     <th className="pb-3">Assigned Role</th>

@@ -483,9 +483,7 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                     <div className="w-8 h-8 bg-accent-soft rounded-lg flex items-center justify-center">
                       <FileText className="w-4 h-4 text-accent" />
                     </div>
-                    <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">
-                      Description
-                    </h3>
+                    <h3 className="text-xs font-semibold text-fg-2">Description</h3>
                   </div>
                   <div className="ml-10 p-4 bg-surface rounded-xl border border-line">
                     <p className="text-sm text-fg-2 leading-relaxed">
@@ -502,7 +500,7 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                     <div className="w-8 h-8 bg-ok-bg rounded-lg flex items-center justify-center">
                       <Building2 className="w-4 h-4 text-ok" />
                     </div>
-                    <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">Branch</h3>
+                    <h3 className="text-xs font-semibold text-fg-2">Branch</h3>
                   </div>
                   <div className="ml-10">
                     {menu.branch ? (
@@ -550,9 +548,7 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                       <div className="w-8 h-8 bg-accent-soft rounded-lg flex items-center justify-center">
                         <Layers className="w-4 h-4 text-accent" />
                       </div>
-                      <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">
-                        All Categories
-                      </h3>
+                      <h3 className="text-xs font-semibold text-fg-2">All Categories</h3>
                     </div>
                     {menu.categories && menu.categories.length > 0 && (
                       <span
@@ -607,9 +603,7 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                     <div className="w-8 h-8 bg-accent-soft rounded-lg flex items-center justify-center">
                       <Shield className="w-4 h-4 text-accent-ink" />
                     </div>
-                    <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">
-                      Status Info
-                    </h3>
+                    <h3 className="text-xs font-semibold text-fg-2">Status Info</h3>
                   </div>
                   <div className="ml-10 grid grid-cols-2 gap-3">
                     <div className="p-3 bg-surface rounded-xl border border-line">
@@ -652,9 +646,7 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                     <div className="w-8 h-8 bg-accent-soft rounded-lg flex items-center justify-center">
                       <CalendarRange className="w-4 h-4 text-accent-ink" />
                     </div>
-                    <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">
-                      Schedule & Recurrence
-                    </h3>
+                    <h3 className="text-xs font-semibold text-fg-2">Schedule & Recurrence</h3>
                   </div>
                   <div className="ml-10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="p-3 bg-accent-soft rounded-xl border border-accent-line">

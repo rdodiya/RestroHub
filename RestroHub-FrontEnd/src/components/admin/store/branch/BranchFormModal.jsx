@@ -169,7 +169,7 @@ const BranchFormModal = ({ isOpen, onClose, editingBranch, restaurantId }) => {
               {/* ========== BASIC INFO SECTION ========== */}
               <div className="space-y-4">
                 <h3
-                  className="text-sm font-semibold text-fg-3 uppercase tracking-wider
+                  className="text-sm font-semibold text-fg-2
                                flex items-center gap-2"
                 >
                   <Building2 className="w-4 h-4" />
@@ -253,7 +253,7 @@ const BranchFormModal = ({ isOpen, onClose, editingBranch, restaurantId }) => {
               {/* ========== ADDRESS SECTION ========== */}
               <div className="space-y-4">
                 <h3
-                  className="text-sm font-semibold text-fg-3 uppercase tracking-wider
+                  className="text-sm font-semibold text-fg-2
                                flex items-center gap-2"
                 >
                   <MapPinned className="w-4 h-4" />

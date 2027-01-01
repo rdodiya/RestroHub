@@ -147,27 +147,23 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
         <NavLink
           to={item.path}
           className={({ isActive }) => `
-            group relative flex items-center rounded-lg
-            btn-press
-            ${collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3 py-2.5'}
+            group relative flex items-center rounded-xl
+            btn-press transition-colors duration-150
+            ${collapsed ? 'mx-auto h-10 w-10 justify-center' : 'h-10 gap-3 px-3'}
             ${
               isActive
-                ? 'bg-accent-soft text-accent-ink font-medium'
-                : 'text-fg-2 hover:bg-surface-2 hover:text-fg'
+                ? 'bg-rail-fg text-rail font-medium shadow-card'
+                : 'text-rail-muted hover:bg-rail-2 hover:text-rail-fg'
             }
           `}
         >
           {({ isActive }) => (
             <>
-              {/* Left active bar */}
-              {isActive && (
-                <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-accent" />
-              )}
-
               <Icon
-                className={`h-5 w-5 shrink-0 transition-colors duration-150 ${
-                  isActive ? 'text-accent' : 'text-fg-3 group-hover:text-fg-2'
+                className={`h-[18px] w-[18px] shrink-0 transition-colors duration-150 ${
+                  isActive ? 'text-rail' : 'text-rail-muted group-hover:text-rail-fg'
                 }`}
+                strokeWidth={1.75}
               />
 
               {!collapsed && <span className="truncate text-sm">{item.name}</span>}
@@ -175,14 +171,13 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
               {/* Tooltip - collapsed only */}
               {collapsed && (
                 <div
-                  className={`
+                  className="
                     invisible absolute left-full top-1/2 z-[100] ml-3
                     -translate-y-1/2 whitespace-nowrap rounded-lg
-                    border px-3 py-1.5
-                    text-xs font-medium shadow-pop
+                    border border-line bg-raised px-2.5 py-1.5
+                    text-xs font-medium text-fg shadow-pop
                     group-hover:visible
-                    border-line bg-raised text-fg-2
-                  `}
+                  "
                 >
                   {item.name}
                 </div>
@@ -208,25 +203,22 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
         <button
           onClick={() => toggleMenu(item.menuKey)}
           className={`
-            group relative flex w-full items-center rounded-lg
-            btn-press
-            ${collapsed ? 'justify-center px-2 py-2.5' : 'justify-between gap-3 px-3 py-2.5'}
+            group relative flex w-full items-center rounded-xl
+            btn-press transition-colors duration-150
+            ${collapsed ? 'mx-auto h-10 w-10 justify-center' : 'h-10 justify-between gap-3 px-3'}
             ${
               isParentActive
-                ? 'bg-accent-soft text-accent-ink font-medium'
-                : 'text-fg-2 hover:bg-surface-2 hover:text-fg'
+                ? 'bg-rail-2 text-rail-fg font-medium'
+                : 'text-rail-muted hover:bg-rail-2 hover:text-rail-fg'
             }
           `}
         >
           <div className="flex items-center gap-3">
-            {isParentActive && (
-              <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-accent" />
-            )}
-
             <Icon
-              className={`h-5 w-5 shrink-0 transition-colors duration-150 ${
-                isParentActive ? 'text-accent' : 'text-fg-3 group-hover:text-fg-2'
+              className={`h-[18px] w-[18px] shrink-0 transition-colors duration-150 ${
+                isParentActive ? 'text-turq' : 'text-rail-muted group-hover:text-rail-fg'
               }`}
+              strokeWidth={1.75}
             />
 
             {!collapsed && <span className="truncate text-sm">{item.name}</span>}
@@ -234,7 +226,7 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
 
           {!collapsed && (
             <ChevronDown
-              className={`h-4 w-4 shrink-0 text-fg-3 transition-transform duration-200 ease-ui ${
+              className={`h-4 w-4 shrink-0 text-rail-muted transition-transform duration-200 ease-ui ${
                 isExpanded ? 'rotate-0' : '-rotate-90'
               }`}
             />
@@ -243,14 +235,13 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
           {/* Tooltip - collapsed only */}
           {collapsed && (
             <div
-              className={`
+              className="
                 invisible absolute left-full top-1/2 z-[100] ml-3
                 -translate-y-1/2 whitespace-nowrap rounded-lg
-                border px-3 py-1.5
-                text-xs font-medium shadow-pop
+                border border-line bg-raised px-2.5 py-1.5
+                text-xs font-medium text-fg shadow-pop
                 group-hover:visible
-                border-line bg-raised text-fg-2
-              `}
+              "
             >
               {item.name}
             </div>
@@ -259,7 +250,7 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
 
         {/* Children */}
         {isExpanded && !collapsed && (
-          <ul className="ml-4 mt-1 animate-fade-up space-y-0.5 border-l-2 border-line pl-3">
+          <ul className="ml-5 mt-1 animate-fade-up space-y-1 border-l border-rail-2 pl-3">
             {item.children.map((child) => {
               const ChildIcon = child.icon;
               return (
@@ -267,16 +258,16 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
                   <NavLink
                     to={child.path}
                     className={({ isActive }) => `
-                      flex items-center gap-3 rounded-lg px-3 py-2
-                      text-sm btn-press
+                      flex h-9 items-center gap-2.5 rounded-lg px-2.5
+                      text-sm btn-press transition-colors duration-150
                       ${
                         isActive
-                          ? 'bg-accent-soft font-medium text-accent-ink'
-                          : 'text-fg-3 hover:bg-surface-2 hover:text-fg'
+                          ? 'bg-rail-fg font-medium text-rail'
+                          : 'text-rail-muted hover:bg-rail-2 hover:text-rail-fg'
                       }
                     `}
                   >
-                    <ChildIcon className="h-4 w-4 shrink-0" />
+                    <ChildIcon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                     <span className="truncate">{child.name}</span>
                   </NavLink>
                 </li>
@@ -303,18 +294,17 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
         ref={sidebarRef}
         className={`
           absolute inset-y-0 left-0 z-50 flex flex-col
-          border-r overflow-x-hidden overflow-y-hidden
+          overflow-x-hidden overflow-y-hidden
           transition-transform duration-200 ease-ui
+          bg-rail text-rail-fg
 
           /* Mobile: slide in/out */
           ${open ? 'translate-x-0' : '-translate-x-full'}
-          w-72
+          w-64
 
-          /* Desktop: always visible, no translate */
-          lg:static lg:translate-x-0
-          ${collapsed ? 'lg:w-[80px]' : 'lg:w-72'}
-
-          border-line bg-raised
+          /* Desktop: floating dark charcoal rail */
+          lg:static lg:m-3 lg:mr-0 lg:h-[calc(100vh-1.5rem)] lg:translate-x-0 lg:rounded-[20px] lg:shadow-pop
+          ${collapsed ? 'lg:w-[72px]' : 'lg:w-64'}
         `}
       >
         {/* ================================= */}
@@ -322,7 +312,7 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
         {/* ================================= */}
         <div
           className={`
-            flex shrink-0 items-center border-b border-line
+            flex shrink-0 items-center border-b border-rail-2
             ${collapsed ? 'justify-center px-2 py-5' : 'justify-between px-4 py-5'}
           `}
         >
@@ -332,14 +322,20 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
               ${collapsed ? 'justify-center' : 'gap-3'}
             `}
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent">
-              <UtensilsCrossed className="h-5 w-5 text-on-accent" />
+            {/* Clean flat brand mark inspired by the 3-dot cluster */}
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rail-2">
+              <span className="grid grid-cols-2 gap-1" aria-hidden="true">
+                <span className="h-2 w-2 rounded-full bg-rail-fg" />
+                <span className="h-2 w-2 rounded-full bg-turq" />
+                <span className="h-2 w-2 rounded-full bg-accent" />
+                <span className="h-2 w-2 rounded-full bg-rail-fg/40" />
+              </span>
             </div>
 
             {!collapsed && (
               <div>
-                <h1 className="text-lg font-bold text-fg">Restroly</h1>
-                <p className="text-xs text-fg-3">Admin Panel</p>
+                <h1 className="font-display text-base leading-tight text-rail-fg">Restroly</h1>
+                <p className="text-[11px] text-rail-muted">Operations</p>
               </div>
             )}
           </div>
@@ -347,11 +343,12 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
           {/* Close - mobile only */}
           <button
             onClick={() => setOpen(false)}
-            className={`
+            className="
               inline-flex h-8 w-8 items-center justify-center
               rounded-lg lg:hidden
-              btn-press text-fg-2 hover:bg-surface-2 hover:text-fg
-            `}
+              btn-press text-rail-muted hover:bg-rail-2 hover:text-rail-fg
+            "
+            aria-label="Close menu"
           >
             <X className="h-5 w-5" />
           </button>
@@ -362,14 +359,12 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
         {/* ================================= */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
           {visibleNavSections.map((section, sectionIndex) => (
-            <div key={section.label} className={sectionIndex > 0 ? 'mt-4' : ''}>
+            <div key={section.label} className={sectionIndex > 0 ? 'mt-5' : ''}>
               {/* Section Label */}
               {!collapsed ? (
-                <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-fg-3">
-                  {section.label}
-                </p>
+                <p className="mb-2 px-3 text-[11px] font-medium text-rail-muted">{section.label}</p>
               ) : (
-                sectionIndex > 0 && <div className="mx-auto my-3 w-8 border-t border-line" />
+                sectionIndex > 0 && <div className="mx-auto my-3 w-7 border-t border-rail-2" />
               )}
 
               {/* Items */}
@@ -389,24 +384,25 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
         {/* ================================= */}
         {/* COLLAPSE TOGGLE - Desktop only    */}
         {/* ================================= */}
-        <div className="hidden shrink-0 border-t border-line px-3 py-3 lg:block">
+        <div className="hidden shrink-0 border-t border-rail-2 px-3 py-3 lg:block">
           <button
             onClick={() => setCollapsed(!collapsed)}
             className={`
-              flex w-full items-center rounded-lg
-              text-sm font-medium
-              btn-press
-              ${collapsed ? 'justify-center px-2 py-2' : 'gap-2 px-3 py-2'}
-              bg-surface text-fg-2 hover:bg-surface-2 hover:text-fg
+              flex w-full items-center rounded-xl
+              text-xs font-medium
+              btn-press transition-colors duration-150
+              ${collapsed ? 'mx-auto h-9 w-9 justify-center' : 'h-9 gap-2 px-3'}
+              bg-rail-2/70 text-rail-muted hover:bg-rail-2 hover:text-rail-fg
             `}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {collapsed ? (
               <ChevronsRight className="h-4 w-4" />
             ) : (
               <>
                 <ChevronsLeft className="h-4 w-4" />
-                <span>Collapse</span>
+                <span>Collapse rail</span>
               </>
             )}
           </button>
@@ -415,21 +411,21 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
         {/* ================================= */}
         {/* RESTAURANT INFO                   */}
         {/* ================================= */}
-        <div className="shrink-0 border-t border-line bg-surface px-3 py-3">
+        <div className="shrink-0 border-t border-rail-2 px-3 py-3">
           <div
             className={`
-              flex items-center rounded-xl border border-line bg-raised shadow-card
-              ${collapsed ? 'justify-center p-2' : 'gap-3 p-2.5'}
+              flex items-center rounded-xl bg-rail-2/80
+              ${collapsed ? 'justify-center p-2' : 'gap-2.5 p-2.5'}
             `}
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft">
-              <Store className="h-4 w-4 text-accent" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/20 text-turq">
+              <Store className="h-4 w-4" strokeWidth={1.75} />
             </div>
 
             {!collapsed && (
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-fg">{restaurantName}</p>
-                <p className="text-xs text-fg-3">{branchLabel}</p>
+                <p className="truncate text-xs font-semibold text-rail-fg">{restaurantName}</p>
+                <p className="truncate text-[11px] text-rail-muted">{branchLabel}</p>
               </div>
             )}
           </div>
