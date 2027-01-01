@@ -1,0 +1,65 @@
+name: Track A UI tests
+
+# Browser suite for a deployed or locally started RestroHub (RestroHub-Testing/playwright).
+# Secrets (repository settings): RH_SA_EMAIL, RH_SA_PASSWORD. Variable: RH_WEB_URL.
+# Never put credentials in this file.
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: smoke | regression | full
+        default: smoke
+        required: true
+      browsers:
+        description: comma list of chromium, firefox, webkit
+        default: chromium
+        required: true
+  schedule:
+    - cron: '30 20 * * *' # nightly full run (02:00 IST)
+
+concurrency:
+  group: track-a-ui
+  cancel-in-progress: false # one run at a time: auth endpoints are rate limited per IP
+
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: RestroHub-Testing/playwright
+    env:
+      CI: 'true' # retries: 1, a pass on retry is flagged flaky in findings.json
+      RH_SA_EMAIL: ${{ secrets.RH_SA_EMAIL }}
+      RH_SA_PASSWORD: ${{ secrets.RH_SA_PASSWORD }}
+      RH_WEB_URL: ${{ vars.RH_WEB_URL }}
+      RH_ALLOWED_HOSTS: ${{ vars.RH_ALLOWED_HOSTS }}
+      RH_ALLOW_WRITES: ${{ vars.RH_ALLOW_WRITES }}
+      RH_SUITE: ${{ github.event.inputs.suite || 'full' }}
+      RH_BROWSERS: ${{ github.event.inputs.browsers || 'chromium' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20 # plan said 18+; the pinned Playwright and TypeScript need 20
+          cache: npm
+          cache-dependency-path: RestroHub-Testing/playwright/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ github.event.inputs.browsers || 'chromium' }}
+      - run: npm run test:unit
+      - run: npm test
+      - name: Acceptance check
+        if: always()
+        run: npm run verify:acceptance
+      - name: Upload reports and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: track-a-reports
+          path: |
+            RestroHub-Testing/playwright/reports/
+            RestroHub-Testing/playwright/test-results/
+          retention-days: 14
+      - name: Clean up leftovers
+        if: always()
+        run: npm run sweep

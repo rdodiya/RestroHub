@@ -57,6 +57,21 @@ class PublicOrderIdempotencyTest {
   }
 
   @Test
+  void noBranchUpiIdMeansNoPayLink() {
+    PaymentService payments = mock(PaymentService.class);
+    PublicOrderController c = new PublicOrderController(whatsapp, payments, orders);
+    OrderResponse noUpi =
+        OrderResponse.builder().orderId(8L).totalAmount(java.math.BigDecimal.TEN).build();
+    when(orders.findByIdempotencyKey("k4")).thenReturn(Optional.empty());
+    when(orders.createOrder(any())).thenReturn(noUpi);
+
+    var res = c.createCustomerOrder(request(), "k4");
+
+    assertEquals(null, res.getBody().getPaymentLink());
+    verify(payments, never()).generatePaymentLink(any(), any(), any());
+  }
+
+  @Test
   void newKeyCreatesOrder() {
     when(orders.findByIdempotencyKey("k3")).thenReturn(Optional.empty());
     when(orders.createOrder(any())).thenReturn(existing);

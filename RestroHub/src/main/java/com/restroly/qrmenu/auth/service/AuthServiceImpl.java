@@ -212,7 +212,8 @@ public class AuthServiceImpl implements AuthService {
   }
 
   @Override
-  @org.springframework.transaction.annotation.Transactional
+  // Failures throw BusinessException after saving the attempt counter / burned token; keep those.
+  @org.springframework.transaction.annotation.Transactional(noRollbackFor = BusinessException.class)
   public Map<String, Object> verifyResetCode(VerifyResetCodeRequest request) {
     if (request.getEmail() == null || request.getEmail().isBlank()) {
       throw new BusinessException("Email is required");
@@ -242,7 +243,8 @@ public class AuthServiceImpl implements AuthService {
       tokenRecord.setIsResetCompleted(true); // Burn token
       passwordResetTokenRepository.save(tokenRecord);
       throw new BusinessException(
-          "Too many invalid attempts. This verification code has been locked. Please request a new code.");
+          "Too many invalid attempts. This verification code has been locked. Please request a new"
+              + " code.");
     }
 
     // Check expiration
@@ -286,7 +288,8 @@ public class AuthServiceImpl implements AuthService {
   }
 
   @Override
-  @org.springframework.transaction.annotation.Transactional
+  // The expired-session burn is saved before the BusinessException; keep it.
+  @org.springframework.transaction.annotation.Transactional(noRollbackFor = BusinessException.class)
   public void resetPassword(ResetPasswordRequest request) {
     if (request.getEmail() == null || request.getEmail().isBlank()) {
       throw new BusinessException("Email is required");
@@ -300,7 +303,8 @@ public class AuthServiceImpl implements AuthService {
             .matches(
                 "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&~#^()_\\-+=<>.,])[A-Za-z\\d@$!%*?&~#^()_\\-+=<>.,]{8,}$")) {
       throw new BusinessException(
-          "Password must be at least 8 characters and include uppercase, lowercase, number, and special character");
+          "Password must be at least 8 characters and include uppercase, lowercase, number, and"
+              + " special character");
     }
 
     String normalizedEmail = request.getEmail().trim().toLowerCase();
@@ -318,7 +322,8 @@ public class AuthServiceImpl implements AuthService {
             .orElseThrow(
                 () ->
                     new BusinessException(
-                        "Invalid or expired password reset session. Please verify your code again."));
+                        "Invalid or expired password reset session. Please verify your code"
+                            + " again."));
 
     // Verify token belongs to user
     if (tokenRecord.getUser().getUserId() != user.getUserId()) {

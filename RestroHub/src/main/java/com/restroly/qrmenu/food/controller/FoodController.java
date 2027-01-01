@@ -41,9 +41,8 @@ import org.springframework.web.multipart.MultipartFile;
 @Slf4j
 @Validated
 @Tag(name = "Food Management", description = "APIs for managing food items in the restaurant menu")
-// ponytail: role check only — Category/Food have no restaurant owner yet, so they are not
-// tenant-scoped.
-// Add a restaurant FK + backfill once the owner confirms the model (PRD §8 Open Questions).
+// Tenant scope: id routes check @access.food / @access.category; lists are filtered to the
+// caller's restaurants through the category owner.
 public class FoodController {
 
   private final FoodService foodService;
@@ -72,7 +71,7 @@ public class FoodController {
     @ApiResponse(responseCode = "401", description = "Unauthorized"),
     @ApiResponse(responseCode = "403", description = "Forbidden - Insufficient permissions")
   })
-  @PreAuthorize("@access.can('MENU_WRITE')")
+  @PreAuthorize("@access.can('MENU_WRITE') and @access.category(#requestDTO.categoryId)")
   public ResponseEntity<FoodResponseDTO> createFood(
       @Valid @ModelAttribute FoodRequestDTO requestDTO,
       @RequestParam(value = "image", required = false) MultipartFile image) {
@@ -100,7 +99,7 @@ public class FoodController {
         description = "Food item not found",
         content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
   })
-  @PreAuthorize("@access.can('OPERATIONS_READ')")
+  @PreAuthorize("@access.can('OPERATIONS_READ') and @access.food(#foodId)")
   public ResponseEntity<FoodResponseDTO> getFoodById(
       @Parameter(description = "Long Id of the food item", required = true) @PathVariable
           Long foodId) {
@@ -180,7 +179,7 @@ public class FoodController {
   @ApiResponses({
     @ApiResponse(responseCode = "200", description = "Successfully retrieved food items")
   })
-  @PreAuthorize("@access.can('OPERATIONS_READ')")
+  @PreAuthorize("@access.can('OPERATIONS_READ') and @access.category(#category)")
   public ResponseEntity<PageResponseDTO<FoodResponseDTO>> getFoodsByCategory(
       @Parameter(description = "Category name", required = true) @PathVariable Long category,
       @RequestParam(defaultValue = ApiConstants.DEFAULT_PAGE) int page,
@@ -268,7 +267,9 @@ public class FoodController {
         description = "Food name already exists",
         content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
   })
-  @PreAuthorize("@access.can('MENU_WRITE')")
+  @PreAuthorize(
+      "@access.can('MENU_WRITE') and @access.food(#foodId)"
+          + " and (#updateDTO.categoryId == null or @access.category(#updateDTO.categoryId))")
   public ResponseEntity<FoodResponseDTO> updateFood(
       @Parameter(description = "UUID of the food item", required = true) @PathVariable Long foodId,
       @RequestParam(value = "image", required = false) MultipartFile image,
@@ -289,7 +290,7 @@ public class FoodController {
     @ApiResponse(responseCode = "200", description = "Availability updated successfully"),
     @ApiResponse(responseCode = "404", description = "Food item not found")
   })
-  @PreAuthorize("@access.can('MENU_WRITE')")
+  @PreAuthorize("@access.can('MENU_WRITE') and @access.food(#foodId)")
   public ResponseEntity<FoodResponseDTO> updateAvailability(
       @Parameter(description = "UUID of the food item", required = true) @PathVariable Long foodId,
       @Parameter(description = "Availability status", required = true) @PathVariable
@@ -312,7 +313,7 @@ public class FoodController {
     @ApiResponse(responseCode = "401", description = "Unauthorized"),
     @ApiResponse(responseCode = "403", description = "Forbidden - Insufficient permissions")
   })
-  @PreAuthorize("@access.can('MENU_WRITE')")
+  @PreAuthorize("@access.can('MENU_WRITE') and @access.food(#foodId)")
   public ResponseEntity<Void> deleteFood(
       @Parameter(description = "UUID of the food item", required = true) @PathVariable
           Long foodId) {

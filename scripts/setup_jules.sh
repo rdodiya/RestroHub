@@ -150,7 +150,7 @@ if [ "${SEED_DEMO_DATA:-true}" = "true" ]; then
     export DB_PASSWORD="${DB_PASSWORD:-postgres}"
     export SPRING_DATASOURCE_URL="${SPRING_DATASOURCE_URL:-jdbc:postgresql://127.0.0.1:5432/RestroHub_DB}"
     # Dev-only secret for this one boot; set JWT_SECRET yourself to reuse tokens.
-    export JWT_SECRET="${JWT_SECRET:-$(openssl rand -hex 48 2>/dev/null || echo local-dev-only-jwt-secret-change-me-0123456789abcdef0123456789abcdef)}"
+    export JWT_SECRET="${JWT_SECRET:-$(openssl rand -hex 48 2>/dev/null || head -c 48 /dev/urandom | od -An -tx1 | tr -d ' \n')}"
     SEED_PORT="${SEED_PORT:-8181}"
 
     ./gradlew --no-daemon bootWar -x test

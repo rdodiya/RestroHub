@@ -108,9 +108,10 @@ if "!RECONFIGURE!"=="true" (
     if "!INPUT_FRONTEND_PORT!"=="" set "INPUT_FRONTEND_PORT=3000"
     set "FRONTEND_PORT=!INPUT_FRONTEND_PORT!"
 
-    set "DEFAULT_JWT=your-256-bit-secret-key-for-local-development-change-in-prod"
-    set /p "INPUT_JWT=JWT Secret (default: !DEFAULT_JWT!): "
-    if "!INPUT_JWT!"=="" set "INPUT_JWT=!DEFAULT_JWT!"
+    set /p "INPUT_JWT=JWT Secret (leave empty to generate one): "
+    if "!INPUT_JWT!"=="" (
+        for /f "delims=" %%S in ('powershell -NoProfile -Command "$b=New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [BitConverter]::ToString($b).Replace('-','')"') do set "INPUT_JWT=%%S"
+    )
     set "JWT_SECRET=!INPUT_JWT!"
 
     (
