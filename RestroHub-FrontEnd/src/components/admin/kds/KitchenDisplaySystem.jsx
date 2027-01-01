@@ -35,23 +35,26 @@ const KitchenDisplaySystem = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-surface-2 p-4 pt-20 lg:pt-4">
-      <div className="flex justify-between items-center mb-4 bg-raised p-4 rounded-xl border border-line shadow-card">
+    <div className="flex h-[calc(100vh-7.5rem)] flex-col gap-4">
+      <div className="bento-card flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6">
         <div>
-          <h1 className="text-2xl font-bold text-fg">Kitchen Display System</h1>
-          <div className="flex items-center mt-1">
-            <div
-              className={`w-2 h-2 rounded-full mr-2 ${isConnected ? 'bg-ok' : 'bg-danger animate-pulse'}`}
-            ></div>
-            <span className="text-sm text-fg-3 font-medium">
-              {isConnected ? 'Live Sync Active' : 'Polling every 15s'}
+          <h1 className="font-display text-2xl leading-tight text-fg sm:text-[26px]">
+            Kitchen display
+          </h1>
+          <div className="mt-1 flex items-center gap-2">
+            <span
+              className={`h-2 w-2 rounded-full ${isConnected ? 'bg-turq' : 'bg-danger'}`}
+              aria-hidden="true"
+            />
+            <span className="text-xs font-medium text-fg-3">
+              {isConnected ? 'Live sync active' : 'Polling every 15s'}
             </span>
           </div>
         </div>
-        <div className="flex space-x-3">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => fetchActiveOrders()}
-            className="px-4 py-2 bg-surface-2 hover:bg-line text-fg-2 rounded-lg font-bold btn-press"
+            className="rounded-full bg-rail px-4 py-2 text-xs font-medium text-rail-fg btn-press hover:bg-rail-2"
           >
             Refresh
           </button>

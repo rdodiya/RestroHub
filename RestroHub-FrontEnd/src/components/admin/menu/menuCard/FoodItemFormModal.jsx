@@ -680,7 +680,7 @@ const MenuFormModal = ({ isOpen, onClose, editingItem, allCategories }) => {
             >
               {/* Left side info */}
               <div className="hidden sm:flex items-center gap-2 text-xs text-fg-3">
-                <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+                <div className="h-2 w-2 rounded-full bg-turq" />
                 {editingItem ? `Editing item #${editingItem.foodId}` : 'Adding new food item'}
               </div>
 

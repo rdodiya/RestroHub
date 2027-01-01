@@ -414,9 +414,7 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                           className="sticky top-0 bg-raised border-b border-line px-4 py-2.5
                                                                 flex items-center justify-between"
                         >
-                          <span className="text-xs font-semibold text-fg-3 uppercase tracking-wider">
-                            All Categories
-                          </span>
+                          <span className="text-xs font-medium text-fg-3">All Categories</span>
                           <div className="flex gap-2">
                             <button
                               type="button"
@@ -684,7 +682,7 @@ const MenuCreation = ({ isOpen, onClose, editingMenu, allCategories, allBranches
                                         flex items-center justify-between"
             >
               <div className="hidden sm:flex items-center gap-2 text-xs text-fg-3">
-                <div className="w-2 h-2 rounded-full bg-ok animate-pulse" />
+                <div className="h-2 w-2 rounded-full bg-turq" />
                 {editingMenu ? `Editing menu #${editingMenu.menuId}` : 'Creating new menu'}
               </div>
 

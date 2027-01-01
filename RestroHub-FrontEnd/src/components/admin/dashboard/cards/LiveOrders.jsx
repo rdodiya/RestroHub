@@ -134,26 +134,31 @@ const LiveOrders = () => {
   };
 
   return (
-    <div className="rounded-2xl p-6 shadow-sm border bg-raised border-line">
+    <div className="bento-card p-5 sm:p-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <h2 className="text-lg font-semibold text-fg">Live Orders Feed</h2>
-          {refreshing && <RefreshCw className="w-4 h-4 text-fg-3 animate-spin" />}
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <h2 className="text-base font-semibold text-fg">Live orders</h2>
+          {orders.length > 0 && (
+            <span className="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-accent-ink">
+              {orders.length} active
+            </span>
+          )}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             onClick={fetchOrders}
             disabled={refreshing}
-            className="rounded-lg p-1 text-sm text-fg-3 hover:bg-surface-2 hover:text-fg btn-press"
+            aria-label="Refresh live orders"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-raised text-fg-3 btn-press hover:border-line-strong hover:text-fg"
           >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-accent' : ''}`} />
           </button>
           <a
             href="/admin/orders"
-            className="text-sm font-medium text-accent-ink underline-offset-2 hover:underline"
+            className="rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-accent-ink btn-press hover:bg-accent-soft"
           >
-            View All →
+            View all
           </a>
         </div>
       </div>

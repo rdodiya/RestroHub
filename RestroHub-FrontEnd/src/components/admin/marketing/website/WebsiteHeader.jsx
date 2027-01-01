@@ -31,9 +31,9 @@ const WebsiteHeader = ({ onSave }) => {
   };
 
   const btnStyle = {
-    idle: 'bg-accent text-on-accent border-transparent hover:bg-accent-hover shadow-sm',
-    saving: 'bg-accent text-on-accent border-transparent cursor-not-allowed opacity-75',
-    success: 'bg-ok text-canvas border-transparent',
+    idle: 'bg-rail text-rail-fg border-transparent hover:bg-rail-2 shadow-card',
+    saving: 'bg-rail text-rail-fg border-transparent cursor-not-allowed opacity-75',
+    success: 'bg-turq-soft text-turq-ink border-turq/30',
     error: 'bg-danger text-canvas border-transparent',
   };
 
@@ -41,14 +41,16 @@ const WebsiteHeader = ({ onSave }) => {
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       {/* Left */}
       <div>
-        <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-accent-soft text-accent-ink">
-            <Globe className="h-5 w-5" />
+        <div className="flex items-center gap-2.5">
+          <div className="rounded-xl bg-accent-soft p-2 text-accent-ink">
+            <Globe className="h-5 w-5" strokeWidth={1.75} />
           </div>
-          <h2 className="text-xl font-bold sm:text-2xl text-fg">Website Customization</h2>
+          <h1 className="font-display text-2xl leading-tight text-fg sm:text-[28px]">
+            Website customization
+          </h1>
         </div>
         <p className="mt-1.5 text-sm text-fg-3">
-          Configure colors, typography, brand sections, and view your live restaurant website.
+          Configure colors, typography, brand sections, and preview the live restaurant site
         </p>
         {status === 'error' && (
           <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-danger">
@@ -62,35 +64,27 @@ const WebsiteHeader = ({ onSave }) => {
       <button
         onClick={handleSave}
         disabled={status === 'saving'}
-        className={`
-          inline-flex w-full items-center justify-center gap-2
-          rounded-xl px-5 py-2.5
-          text-sm font-semibold
-          border btn-press
-          disabled:opacity-50
-          sm:w-auto
-          ${btnStyle[status]}
-        `}
+        className={`inline-flex w-full items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium btn-press disabled:opacity-50 sm:w-auto ${btnStyle[status]}`}
       >
         {status === 'saving' ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Saving Changes…
+            <Loader2 className="h-4 w-4 animate-spin text-turq" />
+            Saving changes
           </>
         ) : status === 'success' ? (
           <>
             <CheckCircle className="h-4 w-4" />
-            Saved Successfully!
+            Saved
           </>
         ) : status === 'error' ? (
           <>
             <AlertCircle className="h-4 w-4" />
-            Retry Save
+            Retry save
           </>
         ) : (
           <>
-            <Save className="h-4 w-4" />
-            Save Changes
+            <Save className="h-4 w-4 text-turq" strokeWidth={1.75} />
+            Save changes
           </>
         )}
       </button>

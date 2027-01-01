@@ -120,7 +120,7 @@ const FoodItemRow = ({ food, isLast }) => {
               {!food.isAvailable && (
                 <span
                   className="px-2 py-0.5 bg-danger-bg text-danger text-[10px] font-bold
-                                 rounded-full uppercase tracking-wider shrink-0"
+                                 rounded-full shrink-0"
                 >
                   Unavailable
                 </span>
@@ -343,7 +343,7 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                     >
                       <span
                         className={`w-2 h-2 rounded-full ${
-                          menu.isDeleted ? 'bg-on-accent/60' : 'bg-on-accent animate-pulse'
+                          menu.isDeleted ? 'bg-on-accent/60' : 'bg-on-accent'
                         }`}
                       />
                       {menu.isDeleted ? 'Deleted' : 'Active'}
@@ -483,9 +483,7 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                     <div className="w-8 h-8 bg-accent-soft rounded-lg flex items-center justify-center">
                       <FileText className="w-4 h-4 text-accent" />
                     </div>
-                    <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">
-                      Description
-                    </h3>
+                    <h3 className="text-xs font-semibold text-fg-2">Description</h3>
                   </div>
                   <div className="ml-10 p-4 bg-surface rounded-xl border border-line">
                     <p className="text-sm text-fg-2 leading-relaxed">
@@ -502,7 +500,7 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                     <div className="w-8 h-8 bg-ok-bg rounded-lg flex items-center justify-center">
                       <Building2 className="w-4 h-4 text-ok" />
                     </div>
-                    <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">Branch</h3>
+                    <h3 className="text-xs font-semibold text-fg-2">Branch</h3>
                   </div>
                   <div className="ml-10">
                     {menu.branch ? (
@@ -550,9 +548,7 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                       <div className="w-8 h-8 bg-accent-soft rounded-lg flex items-center justify-center">
                         <Layers className="w-4 h-4 text-accent" />
                       </div>
-                      <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">
-                        All Categories
-                      </h3>
+                      <h3 className="text-xs font-semibold text-fg-2">All Categories</h3>
                     </div>
                     {menu.categories && menu.categories.length > 0 && (
                       <span
@@ -607,9 +603,7 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                     <div className="w-8 h-8 bg-accent-soft rounded-lg flex items-center justify-center">
                       <Shield className="w-4 h-4 text-accent-ink" />
                     </div>
-                    <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">
-                      Status Info
-                    </h3>
+                    <h3 className="text-xs font-semibold text-fg-2">Status Info</h3>
                   </div>
                   <div className="ml-10 grid grid-cols-2 gap-3">
                     <div className="p-3 bg-surface rounded-xl border border-line">
@@ -621,7 +615,7 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                       <div className="flex items-center gap-1.5">
                         <span
                           className={`w-2 h-2 rounded-full ${
-                            menu.isDeleted ? 'bg-danger' : 'bg-ok animate-pulse'
+                            menu.isDeleted ? 'bg-danger' : 'bg-turq'
                           }`}
                         />
                         <p
@@ -652,9 +646,7 @@ const MenuDetailModal = ({ isOpen, onClose, menu, onEdit, onDelete }) => {
                     <div className="w-8 h-8 bg-accent-soft rounded-lg flex items-center justify-center">
                       <CalendarRange className="w-4 h-4 text-accent-ink" />
                     </div>
-                    <h3 className="text-sm font-bold text-fg-2 uppercase tracking-wider">
-                      Schedule & Recurrence
-                    </h3>
+                    <h3 className="text-xs font-semibold text-fg-2">Schedule & Recurrence</h3>
                   </div>
                   <div className="ml-10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="p-3 bg-accent-soft rounded-xl border border-accent-line">
@@ -845,9 +837,7 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
               `}
             >
               <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  menu.isDeleted ? 'bg-danger' : 'bg-ok animate-pulse'
-                }`}
+                className={`w-1.5 h-1.5 rounded-full ${menu.isDeleted ? 'bg-danger' : 'bg-turq'}`}
               />
               {menu.isDeleted ? 'Deleted' : 'Active'}
             </span>
@@ -941,9 +931,7 @@ const MenuCard = ({ menu, onEdit, onDelete, onView, deleting }) => {
         <div className="mb-1">
           <div className="flex items-center gap-1.5 mb-2">
             <Tag className="w-3.5 h-3.5 text-fg-3/70" />
-            <span className="text-[11px] font-bold text-fg-3 uppercase tracking-widest">
-              Categories
-            </span>
+            <span className="text-xs font-medium text-fg-3">Categories</span>
           </div>
           {menu.categories && menu.categories.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">

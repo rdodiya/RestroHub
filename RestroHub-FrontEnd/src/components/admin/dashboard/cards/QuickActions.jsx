@@ -18,17 +18,21 @@ import { useBranch } from '@context/BranchContext';
 // ============================================
 // ACTION BUTTON (Private to this file)
 // ============================================
-const ActionButton = ({ label, icon: Icon, onClick, loading: isLoading }) => (
+const ActionButton = ({ label, icon: Icon, onClick, loading: isLoading, primary }) => (
   <button
     type="button"
     onClick={onClick}
     disabled={isLoading}
-    className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-line bg-raised text-fg font-medium hover:bg-surface-2 hover:border-line-strong btn-press disabled:opacity-50 disabled:cursor-not-allowed"
+    className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium btn-press disabled:cursor-not-allowed disabled:opacity-50 ${
+      primary
+        ? 'bg-rail text-rail-fg hover:bg-rail-2'
+        : 'border border-line bg-surface text-fg hover:border-line-strong hover:bg-surface-2'
+    }`}
   >
     {isLoading ? (
-      <Loader2 className="w-4 h-4 animate-spin text-accent" />
+      <Loader2 className={`h-4 w-4 animate-spin ${primary ? 'text-turq' : 'text-accent'}`} />
     ) : (
-      <Icon className="w-4 h-4 text-accent" />
+      <Icon className={`h-4 w-4 ${primary ? 'text-turq' : 'text-accent-ink'}`} strokeWidth={1.75} />
     )}
     <span>{label}</span>
   </button>
@@ -222,31 +226,32 @@ const QuickActions = () => {
   const actions = [
     {
       id: 'new-order',
-      label: 'New Order',
+      label: 'New order',
       icon: Plus,
       onClick: handleNewOrder,
+      primary: true,
     },
     {
       id: 'mark-ready',
-      label: 'Mark All Ready',
+      label: 'Mark all ready',
       icon: CheckCheck,
       onClick: handleMarkAllReady,
     },
     {
       id: 'menu-editor',
-      label: 'Menu Editor',
+      label: 'Menu editor',
       icon: Edit3,
       onClick: handleMenuEditor,
     },
     {
       id: 'whatsapp',
-      label: 'Send Broadcast',
+      label: 'Send broadcast',
       icon: Send,
       onClick: handleOpenBroadcast,
     },
     {
       id: 'export',
-      label: 'Export Report',
+      label: 'Export report',
       icon: Download,
       onClick: handleExportReport,
     },
@@ -257,13 +262,13 @@ const QuickActions = () => {
   // ------------------------------------
   return (
     <>
-      <div className="rounded-2xl p-6 shadow-sm border bg-raised border-line">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-fg">Quick Actions</h2>
-          <span className="text-xs text-fg-3">Shortcuts to frequent tasks</span>
+      <div className="bento-card p-5 sm:p-6">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-fg">Quick actions</h2>
+          <span className="text-xs text-fg-3">Frequent operations</span>
         </div>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2.5">
           {actions.map((action) => (
             <ActionButton key={action.id} {...action} loading={loadingAction === action.id} />
           ))}
@@ -302,9 +307,7 @@ const QuickActions = () => {
             <form onSubmit={handleSendBroadcast} className="mt-4 space-y-4">
               {/* Audience Selector */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-fg-3">
-                  Target Audience
-                </label>
+                <label className="block text-xs font-medium text-fg-3">Target Audience</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -366,7 +369,7 @@ const QuickActions = () => {
 
               {/* Quick Template Presets */}
               <div>
-                <p className="text-[11px] font-semibold text-fg-3 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                <p className="mb-1.5 flex items-center gap-1 text-xs font-medium text-fg-3">
                   <Sparkles className="w-3 h-3 text-warn" />
                   Quick Templates
                 </p>

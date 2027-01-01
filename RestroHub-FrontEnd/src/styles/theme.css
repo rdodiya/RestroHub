@@ -8,77 +8,95 @@
 */
 :root {
   --ui-canvas: 255 255 255;
-  --ui-surface: 248 250 252;
-  --ui-surface-2: 241 245 249;
+  --ui-surface: 245 247 250;
+  --ui-surface-2: 236 239 244;
   --ui-raised: 255 255 255;
-  --ui-line: 233 234 236;
-  --ui-line-strong: 214 216 219;
+  --ui-line: 229 233 240;
+  --ui-line-strong: 210 216 226;
 
-  --ui-fg: 15 23 42;
-  --ui-fg-2: 71 85 105;
-  --ui-fg-3: 100 116 139;
+  --ui-rail: 34 32 38;
+  --ui-rail-2: 49 46 55;
+  --ui-rail-fg: 255 255 255;
+  --ui-rail-muted: 166 164 174;
 
-  --ui-accent: 37 99 235;
-  --ui-accent-hover: 29 78 216;
+  --ui-fg: 34 32 38;
+  --ui-fg-2: 82 88 102;
+  --ui-fg-3: 116 123 137;
+
+  --ui-accent: 27 135 225;
+  --ui-accent-hover: 21 112 189;
   --ui-on-accent: 255 255 255;
-  --ui-accent-ink: 29 78 216;
-  --ui-accent-soft: 239 246 255;
-  --ui-accent-line: 191 219 254;
+  --ui-accent-ink: 18 102 174;
+  --ui-accent-soft: 235 244 252;
+  --ui-accent-line: 182 216 246;
 
-  --ui-ok: 21 128 61;
-  --ui-ok-bg: 220 252 231;
-  --ui-warn: 146 64 14;
+  --ui-turq: 67 231 212;
+  --ui-turq-ink: 15 118 110;
+  --ui-turq-soft: 230 251 248;
+
+  --ui-ok: 15 118 110;
+  --ui-ok-bg: 230 251 248;
+  --ui-warn: 161 74 10;
   --ui-warn-bg: 254 243 199;
   --ui-danger: 185 28 28;
   --ui-danger-bg: 254 226 226;
   --ui-danger-line: 252 165 165;
   --ui-veg: 21 128 61;
   --ui-nonveg: 220 38 38;
-  --ui-scrim: 15 23 42;
+  --ui-scrim: 34 32 38;
 
-  --ui-st-pending: 146 64 14;
+  --ui-st-pending: 161 74 10;
   --ui-st-pending-bg: 254 243 199;
-  --ui-st-confirmed: 55 48 163;
-  --ui-st-confirmed-bg: 224 231 255;
-  --ui-st-preparing: 29 78 216;
-  --ui-st-preparing-bg: 219 234 254;
-  --ui-st-ready: 22 101 52;
-  --ui-st-ready-bg: 220 252 231;
+  --ui-st-confirmed: 18 102 174;
+  --ui-st-confirmed-bg: 235 244 252;
+  --ui-st-preparing: 27 110 190;
+  --ui-st-preparing-bg: 220 238 252;
+  --ui-st-ready: 15 118 110;
+  --ui-st-ready-bg: 230 251 248;
   --ui-st-served: 17 94 89;
   --ui-st-served-bg: 204 251 241;
-  --ui-st-billed: 107 33 168;
-  --ui-st-billed-bg: 243 232 255;
-  --ui-st-completed: 51 65 85;
-  --ui-st-completed-bg: 241 245 249;
+  --ui-st-billed: 52 50 58;
+  --ui-st-billed-bg: 236 239 244;
+  --ui-st-completed: 82 88 102;
+  --ui-st-completed-bg: 236 239 244;
   --ui-st-cancelled: 185 28 28;
   --ui-st-cancelled-bg: 254 226 226;
 
-  --ui-shadow-card: 0 1px 2px rgb(15 23 42 / 0.06);
-  --ui-shadow-pop: 0 2px 4px rgb(15 23 42 / 0.04), 0 16px 40px -12px rgb(15 23 42 / 0.2);
+  --ui-shadow-card: 0 1px 2px rgb(34 32 38 / 0.04), 0 8px 24px -16px rgb(34 32 38 / 0.08);
+  --ui-shadow-pop: 0 2px 6px rgb(34 32 38 / 0.06), 0 18px 40px -12px rgb(34 32 38 / 0.18);
   --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root.dark {
-  --ui-canvas: 15 23 42;
-  --ui-surface: 11 19 36;
-  --ui-surface-2: 30 41 59;
-  --ui-raised: 19 28 49;
-  --ui-line: 33 41 59;
-  --ui-line-strong: 51 59 75;
+  --ui-canvas: 20 19 23;
+  --ui-surface: 20 19 23;
+  --ui-surface-2: 38 36 44;
+  --ui-raised: 30 29 35;
+  --ui-line: 46 45 54;
+  --ui-line-strong: 64 62 74;
 
-  --ui-fg: 241 245 249;
-  --ui-fg-2: 203 213 225;
-  --ui-fg-3: 148 163 184;
+  --ui-rail: 17 16 20;
+  --ui-rail-2: 34 32 38;
+  --ui-rail-fg: 245 247 250;
+  --ui-rail-muted: 148 146 158;
 
-  --ui-accent: 96 165 250;
-  --ui-accent-hover: 147 197 253;
-  --ui-on-accent: 15 23 42;
-  --ui-accent-ink: 147 197 253;
-  --ui-accent-soft: 23 37 84;
-  --ui-accent-line: 30 64 175;
+  --ui-fg: 245 247 250;
+  --ui-fg-2: 203 207 216;
+  --ui-fg-3: 142 148 162;
 
-  --ui-ok: 134 239 172;
-  --ui-ok-bg: 15 46 28;
+  --ui-accent: 59 160 242;
+  --ui-accent-hover: 96 180 246;
+  --ui-on-accent: 17 16 20;
+  --ui-accent-ink: 125 196 249;
+  --ui-accent-soft: 21 43 66;
+  --ui-accent-line: 30 82 132;
+
+  --ui-turq: 67 231 212;
+  --ui-turq-ink: 94 234 212;
+  --ui-turq-soft: 13 46 45;
+
+  --ui-ok: 94 234 212;
+  --ui-ok-bg: 13 46 45;
   --ui-warn: 252 211 77;
   --ui-warn-bg: 58 42 10;
   --ui-danger: 252 165 165;
@@ -86,27 +104,27 @@
   --ui-danger-line: 127 29 29;
   --ui-veg: 74 222 128;
   --ui-nonveg: 248 113 113;
-  --ui-scrim: 2 6 23;
+  --ui-scrim: 8 7 10;
 
   --ui-st-pending: 252 211 77;
   --ui-st-pending-bg: 58 42 10;
-  --ui-st-confirmed: 199 210 254;
-  --ui-st-confirmed-bg: 30 27 75;
-  --ui-st-preparing: 147 197 253;
-  --ui-st-preparing-bg: 23 37 84;
-  --ui-st-ready: 134 239 172;
-  --ui-st-ready-bg: 15 46 28;
+  --ui-st-confirmed: 125 196 249;
+  --ui-st-confirmed-bg: 21 43 66;
+  --ui-st-preparing: 96 180 246;
+  --ui-st-preparing-bg: 21 43 66;
+  --ui-st-ready: 94 234 212;
+  --ui-st-ready-bg: 13 46 45;
   --ui-st-served: 94 234 212;
   --ui-st-served-bg: 4 47 46;
-  --ui-st-billed: 216 180 254;
-  --ui-st-billed-bg: 46 16 101;
-  --ui-st-completed: 203 213 225;
-  --ui-st-completed-bg: 30 41 59;
+  --ui-st-billed: 203 207 216;
+  --ui-st-billed-bg: 38 36 44;
+  --ui-st-completed: 182 187 199;
+  --ui-st-completed-bg: 38 36 44;
   --ui-st-cancelled: 252 165 165;
   --ui-st-cancelled-bg: 69 10 10;
 
   --ui-shadow-card: none;
-  --ui-shadow-pop: 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  --ui-shadow-pop: 0 18px 40px -12px rgb(0 0 0 / 0.65);
   --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 

@@ -38,7 +38,7 @@ const OrderCard = ({ order, onStatusUpdate }) => {
   let borderColor = 'border-line';
   let bgColor = 'bg-raised';
   if (isUrgent) {
-    borderColor = 'border-danger animate-pulse';
+    borderColor = 'border-danger border-2';
     bgColor = 'bg-danger-bg';
   } else if (isWarning) {
     borderColor = 'border-warn';

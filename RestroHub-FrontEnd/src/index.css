@@ -54,6 +54,30 @@
   .btn-press {
     @apply transition-[color,background-color,border-color,opacity,transform] duration-150 ease-ui active:scale-[0.98];
   }
+
+  .bento-card {
+    @apply rounded-[20px] border border-line bg-raised shadow-card;
+  }
+
+  .hatch-on-accent {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgb(255 255 255 / 0.92),
+      rgb(255 255 255 / 0.92) 3px,
+      rgb(255 255 255 / 0.32) 3px,
+      rgb(255 255 255 / 0.32) 6px
+    );
+  }
+
+  .hatch-muted {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgb(var(--ui-line-strong) / 0.85),
+      rgb(var(--ui-line-strong) / 0.85) 2.5px,
+      rgb(var(--ui-surface-2) / 0.5) 2.5px,
+      rgb(var(--ui-surface-2) / 0.5) 5px
+    );
+  }
 }
 
 html {

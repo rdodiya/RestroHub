@@ -97,46 +97,46 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
 
   // Shared class helpers
   const iconBtn =
-    'btn-press inline-flex h-9 w-9 items-center justify-center rounded-lg text-fg-2 hover:bg-surface-2 hover:text-fg';
+    'btn-press inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-raised text-fg-2 shadow-card transition-colors duration-150 hover:border-line-strong hover:text-fg';
 
   const dropdownBase =
-    'absolute right-0 top-full z-50 mt-2 animate-fade-up overflow-hidden rounded-xl border border-line bg-raised shadow-pop';
+    'absolute right-0 top-full z-50 mt-2 animate-fade-up overflow-hidden rounded-2xl border border-line bg-raised shadow-pop';
 
   const searchBox =
-    'items-center gap-2 rounded-lg border border-line bg-surface transition-colors duration-150 focus-within:border-accent focus-within:bg-raised focus-within:ring-2 focus-within:ring-accent/20';
+    'items-center gap-2 rounded-full border border-line bg-raised shadow-card transition-colors duration-150 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15';
 
   const searchInput =
     'w-full border-0 bg-transparent p-0 text-sm text-fg outline-none placeholder:text-fg-3 focus:ring-0';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-raised/95">
+    <header className="sticky top-0 z-30 border-b border-line/70 bg-surface/90 backdrop-blur-sm">
       <div className="flex items-center justify-between px-4 py-3 sm:px-5 lg:px-6">
         {/* ============================= */}
         {/* LEFT                          */}
         {/* ============================= */}
-        <div className="flex items-center gap-3">
-          {/* 📱 Mobile Only: Hamburger to open drawer */}
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          {/* Mobile Only: Hamburger to open drawer */}
           <button
             onClick={onMobileMenuClick}
             className={`${iconBtn} lg:hidden`}
             aria-label="Open menu"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-4 w-4" />
           </button>
 
-          {/* 🖥️ Desktop Only: Collapse/Expand toggle */}
+          {/* Desktop Only: Collapse/Expand toggle */}
           <button
             onClick={onCollapseToggle}
-            className="btn-press hidden h-9 w-9 items-center justify-center rounded-lg text-fg-2 hover:bg-surface-2 hover:text-fg lg:inline-flex"
+            className="btn-press hidden h-9 w-9 items-center justify-center rounded-full border border-line bg-raised text-fg-2 shadow-card transition-colors duration-150 hover:border-line-strong hover:text-fg lg:inline-flex"
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             <svg
-              className="h-5 w-5"
+              className="h-4 w-4"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.75"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -146,9 +146,9 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
           </button>
 
           {/* Search - Desktop */}
-          <div className={`hidden px-4 py-2 md:flex md:w-64 lg:w-80 ${searchBox}`}>
+          <div className={`hidden px-3.5 py-2 md:flex md:w-60 lg:w-72 ${searchBox}`}>
             <Search className="h-4 w-4 shrink-0 text-fg-3" />
-            <input type="text" placeholder="Search..." className={searchInput} />
+            <input type="text" placeholder="Search" className={searchInput} />
           </div>
 
           {/* Search - Mobile toggle */}
@@ -157,17 +157,18 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
             className={`${iconBtn} md:hidden`}
             aria-label="Search"
           >
-            <Search className="h-5 w-5" />
+            <Search className="h-4 w-4" />
           </button>
 
           {/* Branch Selector */}
-          <div className="ml-1 sm:ml-4">
+          <div>
             <select
               value={selectedBranchId}
               onChange={(e) => handleBranchChange(e.target.value)}
-              className="max-w-[7.5rem] truncate rounded-lg border border-line bg-surface py-1.5 pl-3 pr-8 text-sm text-fg-2 outline-none transition-colors duration-150 hover:border-line-strong focus:border-accent sm:max-w-[12rem]"
+              aria-label="Select branch"
+              className="max-w-[8.5rem] truncate rounded-full border border-line bg-raised py-2 pl-3.5 pr-8 text-xs font-medium text-fg shadow-card outline-none transition-colors duration-150 hover:border-line-strong focus:border-accent sm:max-w-[13rem]"
             >
-              <option value="all">All Branches</option>
+              <option value="all">All branches</option>
               {branches.map((branch) => (
                 <option key={branch.branchId} value={branch.branchId}>
                   {branch.name}
@@ -180,7 +181,13 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
         {/* ============================= */}
         {/* RIGHT                         */}
         {/* ============================= */}
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-2">
+          {/* Signature live-sync indicator */}
+          <div className="hidden items-center gap-2 rounded-full border border-line bg-raised px-3 py-1.5 text-xs text-fg-2 shadow-card xl:flex">
+            <span className="h-2 w-2 rounded-full bg-turq" aria-hidden="true" />
+            <span className="font-medium text-fg">Live sync</span>
+          </div>
+
           {/* Theme Toggle */}
           <button
             onClick={toggleAdminTheme}
@@ -188,7 +195,7 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           >
-            {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
           {/* Notifications */}
@@ -201,12 +208,12 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
               className={`relative ${iconBtn}`}
               aria-label="Notifications"
             >
-              <Bell className="h-5 w-5" />
+              <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
                 <span
                   className="
-                    absolute right-1 top-1 flex h-4 w-4 items-center justify-center
-                    rounded-full bg-danger text-[10px] font-bold text-canvas
+                    absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center
+                    rounded-full bg-accent px-1 text-[10px] font-semibold text-on-accent tabular-nums
                     ring-2 ring-raised
                   "
                 >
@@ -289,9 +296,10 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
                 setProfileOpen(!profileOpen);
                 setNotifOpen(false);
               }}
-              className="btn-press flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-surface-2 sm:px-2 sm:py-1.5"
+              className="btn-press flex items-center gap-2 rounded-full border border-line bg-raised py-1 pl-1 pr-2 shadow-card transition-colors duration-150 hover:border-line-strong sm:pr-3"
+              aria-label="Open profile menu"
             >
-              <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-accent sm:h-9 sm:w-9">
+              <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-rail text-rail-fg sm:h-8 sm:w-8">
                 {userProfile.profileImage ? (
                   <img
                     src={`data:image/jpeg;base64,${userProfile.profileImage}`}
@@ -299,18 +307,22 @@ const Header = ({ onMobileMenuClick, collapsed, onCollapseToggle }) => {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <User className="h-4 w-4 text-on-accent" />
+                  <User className="h-4 w-4" />
                 )}
               </div>
 
               <div className="hidden text-left sm:block">
-                <p className="text-sm font-semibold text-fg">{userProfile.name}</p>
-                <p className="text-xs text-fg-3">{userProfile.email}</p>
+                <p className="max-w-[9rem] truncate text-xs font-semibold leading-tight text-fg">
+                  {userProfile.name}
+                </p>
+                <p className="max-w-[9rem] truncate text-[11px] leading-tight text-fg-3">
+                  {userProfile.email}
+                </p>
               </div>
 
               <ChevronDown
                 className={`
-                  hidden h-4 w-4 text-fg-3 transition-transform duration-200 ease-ui sm:block
+                  hidden h-3.5 w-3.5 text-fg-3 transition-transform duration-200 ease-ui sm:block
                   ${profileOpen ? 'rotate-180' : ''}
                 `}
               />

@@ -415,7 +415,7 @@ const RestaurantInfoCard = ({ profile, onSave }) => {
                   <p className="text-xs font-semibold text-fg-3">Service Requests (FAB)</p>
                   <div className="mt-1.5 flex items-center gap-2">
                     <span
-                      className={`inline-flex h-2.5 w-2.5 rounded-full ${formData.serviceRequestEnabled ? 'bg-ok animate-pulse' : 'bg-danger'}`}
+                      className={`inline-flex h-2.5 w-2.5 rounded-full ${formData.serviceRequestEnabled ? 'bg-turq' : 'bg-danger'}`}
                     />
                     <span className="text-sm font-medium text-fg">
                       {formData.serviceRequestEnabled

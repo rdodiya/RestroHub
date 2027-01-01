@@ -9,6 +9,10 @@ const names = [
   'raised',
   'line',
   'line-strong',
+  'rail',
+  'rail-2',
+  'rail-fg',
+  'rail-muted',
   'fg',
   'fg-2',
   'fg-3',
@@ -18,6 +22,9 @@ const names = [
   'accent-ink',
   'accent-soft',
   'accent-line',
+  'turq',
+  'turq-ink',
+  'turq-soft',
   'ok',
   'ok-bg',
   'warn',
@@ -71,7 +78,10 @@ export default {
         },
       },
       boxShadow: { card: 'var(--ui-shadow-card)', pop: 'var(--ui-shadow-pop)' },
-      fontFamily: { ui: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+      fontFamily: {
+        ui: ['"Plus Jakarta Sans"', 'Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Arbutus Slab"', 'Georgia', 'serif'],
+      },
       transitionTimingFunction: { ui: 'cubic-bezier(0.22, 1, 0.36, 1)' },
       keyframes: {
         'fade-up': {

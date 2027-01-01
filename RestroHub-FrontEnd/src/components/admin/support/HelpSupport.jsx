@@ -42,21 +42,18 @@ const HelpSupport = () => {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="flex items-center gap-3">
-        <div className="rounded-lg bg-accent-soft p-3 text-accent">
-          <LifeBuoy className="h-6 w-6" />
+        <div className="rounded-xl bg-rail p-3 text-turq shadow-card">
+          <LifeBuoy className="h-5 w-5" strokeWidth={1.75} />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-fg">Help &amp; Support</h1>
-          <p className="text-sm text-fg-3">
-            Tell us what you need help with. Your message goes straight to the RestroHub team.
-          </p>
+          <h1 className="font-display text-2xl leading-tight text-fg sm:text-[28px]">
+            Help &amp; support
+          </h1>
+          <p className="mt-0.5 text-sm text-fg-3">Send a message straight to the Restroly team.</p>
         </div>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4 rounded-xl border border-line bg-raised p-6 shadow-card"
-      >
+      <form onSubmit={handleSubmit} className="bento-card space-y-4 p-6">
         <div>
           <label htmlFor="support-title" className={label}>
             Title <FieldHint id="hint-support-title" label="Title" text="Up to 150 characters" />
