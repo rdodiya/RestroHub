@@ -22,7 +22,7 @@ function App() {
   return (
     <GoogleOAuthProvider clientId={googleClientId || ''}>
       <ThemeProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
           <AppRoutes />
           <AnalyticsTracker />
           <CookieConsent />
